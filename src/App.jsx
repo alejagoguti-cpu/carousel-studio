@@ -270,8 +270,10 @@ export default function App() {
           headline: currentSlide.headline || currentSlide.title || 'Titular',
           body: currentSlide.body || currentSlide.subtext || currentSlide.subtitle || 'Texto editable',
           handle: currentSlide.handle || '@alejita_makeup',
-          pill: currentSlide.pill || currentSlide.label1 || 'Destacado',
-          tag: currentSlide.tag || 'Nuevo',
+          pill: currentSlide.pillLabel || currentSlide.pill || currentSlide.label1 || 'Destacado',
+          tag: currentSlide.tag || 'Makeup Notes',
+          follow: currentSlide.followLabel || 'Follow',
+          profileBar: currentSlide.handle || '@alejita_makeup',
           caption: currentSlide.caption || 'Nota editorial',
           header: currentSlide.scriptTitle || currentSlide.tag || 'Sección',
         };
@@ -879,6 +881,7 @@ export default function App() {
                   );
                   const builtInFieldMap = {
                     tag: 'tag',
+                    follow: 'followLabel',
                     headline: currentSlide.headline !== undefined ? 'headline' : 'title',
                     body: currentSlide.body !== undefined ? 'body' : 'subtext',
                     handle: 'handle',
@@ -889,7 +892,7 @@ export default function App() {
                   const val = customTextEl
                     ? customTextEl.text || ''
                     : field
-                      ? currentSlide[field] ?? (selectedEl === 'tag' ? 'Makeup Notes' : '')
+                      ? currentSlide[field] ?? (selectedEl === 'tag' ? 'Makeup Notes' : selectedEl === 'follow' ? 'Follow' : '')
                       : null;
 
                   if (val === null) {

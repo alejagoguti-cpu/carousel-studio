@@ -644,9 +644,7 @@ export function renderThemeSpecificSlide({
             }}
           />
 
-          <CanvaBox
-            elementKey="profileBar"
-            {...boxProps}
+          <div
             style={{
               position: 'relative',
               zIndex: 2,
@@ -656,7 +654,7 @@ export function renderThemeSpecificSlide({
               color: '#FFFFFF',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <CanvaBox elementKey="profileBar" {...boxProps} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div
                 style={{
                   width: '34px',
@@ -666,7 +664,7 @@ export function renderThemeSpecificSlide({
                   overflow: 'hidden',
                 }}
               >
-                <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img src={photo} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
               </div>
               <div>
                 <div style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
@@ -676,20 +674,24 @@ export function renderThemeSpecificSlide({
                   <div style={{ fontSize: '11px', fontStyle: 'italic', opacity: 0.9 }}>{handle}</div>
                 </InlineText>
               </div>
-            </div>
-            <div
-              style={{
-                backgroundColor: '#2E9BF0',
-                color: '#FFFFFF',
-                padding: '6px 14px',
-                borderRadius: '999px',
-                fontSize: '12px',
-                fontWeight: 700,
-              }}
-            >
-              Follow
-            </div>
-          </CanvaBox>
+            </CanvaBox>
+            <CanvaBox elementKey="follow" {...boxProps}>
+              <InlineText value={slide.followLabel || 'Follow'} field="followLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    backgroundColor: '#2E9BF0',
+                    color: '#FFFFFF',
+                    padding: '6px 14px',
+                    borderRadius: '999px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                  }}
+                >
+                  {slide.followLabel || 'Follow'}
+                </div>
+              </InlineText>
+            </CanvaBox>
+          </div>
 
           <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
             <CanvaBox elementKey="pill" {...boxProps}>
