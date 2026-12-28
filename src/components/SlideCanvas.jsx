@@ -4,6 +4,9 @@ import {
   FavsFolderSticker,
   RetroCameraSticker,
   LightingDiagramSVG,
+  WebPortfolioBrowserIllustration,
+  BoringPdfIllustration,
+  InteractiveWebMobileIllustration,
 } from './Stickers';
 
 function HandleBadge({ handle, theme, rotate = -2.5, style = {} }) {
@@ -69,7 +72,42 @@ function SectionHeader({ tag, scriptTitle, theme }) {
   );
 }
 
-function PhotoFrame({ src, label, theme, rotateLabel = -3, height = '330px', placeholder = 'Sube tu foto' }) {
+function renderIllustration(key, theme) {
+  switch (key) {
+    case 'web-browser':
+      return (
+        <WebPortfolioBrowserIllustration
+          ink={theme.ink}
+          accentBg={theme.accentBg}
+          accentInk={theme.accentInk}
+          secondary={theme.secondary}
+        />
+      );
+    case 'boring-pdf':
+      return <BoringPdfIllustration ink={theme.ink} />;
+    case 'interactive-web':
+      return (
+        <InteractiveWebMobileIllustration
+          ink={theme.ink}
+          accentBg={theme.accentBg}
+          accentInk={theme.accentInk}
+          secondary={theme.secondary}
+        />
+      );
+    default:
+      return null;
+  }
+}
+
+function PhotoFrame({
+  src,
+  illustration,
+  label,
+  theme,
+  rotateLabel = -3,
+  height = '330px',
+  placeholder = 'Sube tu foto',
+}) {
   return (
     <div style={{ position: 'relative', width: '100%', height }}>
       {/* Washi tape top accent */}
@@ -108,6 +146,8 @@ function PhotoFrame({ src, label, theme, rotateLabel = -3, height = '330px', pla
             alt={label || 'Slide image'}
             style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
           />
+        ) : illustration ? (
+          renderIllustration(illustration, theme)
         ) : (
           <div
             style={{
@@ -296,6 +336,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
             <div style={{ margin: '12px 0' }}>
               <PhotoFrame
                 src={slide.image1}
+                illustration={slide.illustration1}
                 label={slide.label1}
                 theme={theme}
                 height="275px"
@@ -406,6 +447,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
             >
               <PhotoFrame
                 src={slide.image1}
+                illustration={slide.illustration1}
                 label={slide.label1 || 'Opción A'}
                 theme={theme}
                 rotateLabel={-2.5}
@@ -414,6 +456,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               />
               <PhotoFrame
                 src={slide.image2}
+                illustration={slide.illustration2}
                 label={slide.label2 || 'Opción B'}
                 theme={theme}
                 rotateLabel={2.5}

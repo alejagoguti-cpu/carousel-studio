@@ -208,3 +208,162 @@ export function LightingDiagramSVG({
     </svg>
   );
 }
+
+export function WebPortfolioBrowserIllustration({
+  ink = '#1E1E1E',
+  accentBg = '#F5C7D8',
+  accentInk = '#6B2D46',
+  secondary = '#F9D448',
+}) {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 420 260" fill="none" aria-label="Ilustración de portafolio web">
+      {/* Soft backdrop */}
+      <rect width="420" height="260" fill="#FAF8F5" />
+      <circle cx="48" cy="48" r="22" fill={accentBg} fillOpacity="0.45" />
+      <circle cx="378" cy="212" r="28" fill={secondary} fillOpacity="0.3" />
+
+      {/* Browser Window */}
+      <rect x="34" y="24" width="352" height="212" rx="12" fill="#FFFFFF" stroke={ink} strokeWidth="2.4" />
+      {/* Top Bar */}
+      <path d="M34 36C34 29.373 39.373 24 46 24H374C380.627 24 386 29.373 386 36V56H34V36Z" fill={accentBg} stroke={ink} strokeWidth="2.4" />
+      <circle cx="52" cy="40" r="4.5" fill="#FFFFFF" stroke={ink} strokeWidth="1.6" />
+      <circle cx="67" cy="40" r="4.5" fill={secondary} stroke={ink} strokeWidth="1.6" />
+      <circle cx="82" cy="40" r="4.5" fill="#FFFFFF" stroke={ink} strokeWidth="1.6" />
+
+      {/* URL bar */}
+      <rect x="102" y="31" width="216" height="18" rx="9" fill="#FFFFFF" stroke={ink} strokeWidth="1.6" />
+      <text x="210" y="43.5" textAnchor="middle" fill={accentInk} fontSize="10" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+        alejita-makeup.com
+      </text>
+
+      {/* Hero inside browser */}
+      <rect x="52" y="70" width="196" height="62" rx="8" fill="#FDF5F8" stroke={ink} strokeWidth="1.8" />
+      <rect x="64" y="82" width="110" height="10" rx="5" fill={ink} />
+      <rect x="64" y="98" width="84" height="7" rx="3.5" fill={accentInk} fillOpacity="0.45" />
+      <rect x="64" y="111" width="66" height="13" rx="6.5" fill={accentBg} stroke={ink} strokeWidth="1.4" />
+
+      {/* Avatar card right */}
+      <rect x="260" y="70" width="108" height="62" rx="8" fill={accentBg} stroke={ink} strokeWidth="1.8" />
+      <circle cx="314" cy="95" r="14" fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+      <path d="M294 126C294 116 303 111 314 111C325 111 334 116 334 126" fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+
+      {/* 3 Portfolio Look Cards */}
+      <rect x="52" y="144" width="96" height="76" rx="8" fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+      <rect x="60" y="152" width="80" height="42" rx="5" fill={accentBg} fillOpacity="0.7" />
+      <rect x="60" y="201" width="56" height="6" rx="3" fill={ink} />
+      <rect x="60" y="210" width="38" height="4" rx="2" fill={ink} fillOpacity="0.35" />
+
+      <rect x="162" y="144" width="96" height="76" rx="8" fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+      <rect x="170" y="152" width="80" height="42" rx="5" fill={secondary} fillOpacity="0.55" />
+      <rect x="170" y="201" width="62" height="6" rx="3" fill={ink} />
+      <rect x="170" y="210" width="42" height="4" rx="2" fill={ink} fillOpacity="0.35" />
+
+      <rect x="272" y="144" width="96" height="76" rx="8" fill="#FFFFFF" stroke={ink} strokeWidth="1.8" />
+      <rect x="280" y="152" width="80" height="42" rx="5" fill={accentBg} fillOpacity="0.9" />
+      <rect x="280" y="201" width="52" height="6" rx="3" fill={ink} />
+      <rect x="280" y="210" width="34" height="4" rx="2" fill={ink} fillOpacity="0.35" />
+
+      {/* Cursor click */}
+      <path d="M236 120L244 144L250 135L260 137L236 120Z" fill={secondary} stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function BoringPdfIllustration({ ink = '#1E1E1E' }) {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 220 320" fill="none" aria-label="Ilustración de PDF estático">
+      <rect width="220" height="320" fill="#F2F0EC" />
+
+      {/* Paper Sheet */}
+      <path
+        d="M34 32H154L186 64V286C186 290.418 182.418 294 178 294H34C29.582 294 26 290.418 26 286V40C26 35.582 29.582 32 34 32Z"
+        fill="#FFFFFF"
+        stroke={ink}
+        strokeWidth="2.4"
+        strokeLinejoin="round"
+      />
+      {/* Folded corner */}
+      <path d="M154 32V64H186" fill="#E4E0D8" stroke={ink} strokeWidth="2.4" strokeLinejoin="round" />
+
+      {/* PDF Red/Gray Badge */}
+      <rect x="42" y="52" width="54" height="24" rx="5" fill="#D9534F" stroke={ink} strokeWidth="1.8" />
+      <text x="69" y="68" textAnchor="middle" fill="#FFFFFF" fontSize="12" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+        .PDF
+      </text>
+
+      {/* Heavy file size pill */}
+      <rect x="104" y="54" width="62" height="20" rx="10" fill="#ECEAE4" stroke={ink} strokeOpacity="0.35" strokeWidth="1.4" />
+      <text x="135" y="67.5" textAnchor="middle" fill={ink} fontSize="9.5" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+        28.4 MB
+      </text>
+
+      {/* Tiny cramped unreadable text lines */}
+      <rect x="42" y="96" width="124" height="8" rx="4" fill="#B8B4AC" />
+      <rect x="42" y="114" width="110" height="5" rx="2.5" fill="#D5D2CA" />
+      <rect x="42" y="125" width="126" height="5" rx="2.5" fill="#D5D2CA" />
+      <rect x="42" y="136" width="98" height="5" rx="2.5" fill="#D5D2CA" />
+
+      <rect x="42" y="158" width="128" height="44" rx="4" fill="#ECEAE4" stroke="#C5C1B8" strokeWidth="1.5" />
+      <line x1="42" y1="158" x2="170" y2="202" stroke="#C5C1B8" strokeWidth="1.4" />
+      <line x1="170" y1="158" x2="42" y2="202" stroke="#C5C1B8" strokeWidth="1.4" />
+
+      <rect x="42" y="216" width="118" height="5" rx="2.5" fill="#D5D2CA" />
+      <rect x="42" y="227" width="126" height="5" rx="2.5" fill="#D5D2CA" />
+      <rect x="42" y="238" width="92" height="5" rx="2.5" fill="#D5D2CA" />
+      <rect x="42" y="249" width="114" height="5" rx="2.5" fill="#D5D2CA" />
+
+      {/* Sleepy / dull cross */}
+      <circle cx="156" cy="244" r="18" fill="#FAF8F5" stroke={ink} strokeWidth="2" />
+      <path d="M149 237L163 251M163 237L149 251" stroke="#D9534F" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function InteractiveWebMobileIllustration({
+  ink = '#1E1E1E',
+  accentBg = '#F5C7D8',
+  accentInk = '#6B2D46',
+  secondary = '#F9D448',
+}) {
+  return (
+    <svg width="100%" height="100%" viewBox="0 0 220 320" fill="none" aria-label="Ilustración de portafolio web móvil">
+      <rect width="220" height="320" fill="#FDF7F9" />
+      <circle cx="36" cy="54" r="18" fill={accentBg} fillOpacity="0.65" />
+      <circle cx="186" cy="268" r="22" fill={secondary} fillOpacity="0.4" />
+
+      {/* Phone Body */}
+      <rect x="34" y="20" width="152" height="280" rx="24" fill="#FFFFFF" stroke={ink} strokeWidth="2.8" />
+      {/* Dynamic Island */}
+      <rect x="86" y="30" width="48" height="10" rx="5" fill={ink} />
+
+      {/* Header */}
+      <rect x="46" y="50" width="128" height="44" rx="10" fill={accentBg} stroke={ink} strokeWidth="1.8" />
+      <circle cx="68" cy="72" r="12" fill="#FFFFFF" stroke={ink} strokeWidth="1.6" />
+      <rect x="88" y="63" width="70" height="8" rx="4" fill={accentInk} />
+      <rect x="88" y="76" width="48" height="6" rx="3" fill={accentInk} fillOpacity="0.5" />
+
+      {/* 2x2 Visual Makeup Cards */}
+      <rect x="46" y="104" width="60" height="66" rx="10" fill="#FAF8F5" stroke={ink} strokeWidth="1.8" />
+      <circle cx="76" cy="130" r="14" fill={accentBg} stroke={ink} strokeWidth="1.5" />
+      <rect x="56" y="152" width="40" height="6" rx="3" fill={ink} />
+
+      <rect x="114" y="104" width="60" height="66" rx="10" fill="#FAF8F5" stroke={ink} strokeWidth="1.8" />
+      <circle cx="144" cy="130" r="14" fill={secondary} fillOpacity="0.7" stroke={ink} strokeWidth="1.5" />
+      <rect x="124" y="152" width="40" height="6" rx="3" fill={ink} />
+
+      <rect x="46" y="178" width="60" height="58" rx="10" fill="#FAF8F5" stroke={ink} strokeWidth="1.8" />
+      <rect x="56" y="190" width="40" height="24" rx="5" fill={accentBg} />
+      <rect x="56" y="220" width="32" height="5" rx="2.5" fill={ink} />
+
+      <rect x="114" y="178" width="60" height="58" rx="10" fill="#FAF8F5" stroke={ink} strokeWidth="1.8" />
+      <rect x="124" y="190" width="40" height="24" rx="5" fill={accentBg} fillOpacity="0.65" />
+      <rect x="124" y="220" width="32" height="5" rx="2.5" fill={ink} />
+
+      {/* Interactive CTA Button */}
+      <rect x="54" y="248" width="112" height="28" rx="14" fill={accentInk} />
+      <text x="110" y="266" textAnchor="middle" fill="#FFFFFF" fontSize="10.5" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+        Ver Portafolio ✨
+      </text>
+    </svg>
+  );
+}
