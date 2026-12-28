@@ -2156,6 +2156,873 @@ export function renderThemeSpecificSlide({
       );
     }
 
+    case 'reel-gingham': {
+      const ginghamWorlds = [
+        'gingham-yellow',
+        'denim',
+        'gingham-pink',
+        'kraft-clipboard',
+        'butter-paws',
+        'navy-stitched',
+        'yellow-grid',
+        'browser-outro',
+      ];
+      const world = ginghamWorlds.includes(slide.sceneBg)
+        ? slide.sceneBg
+        : ginghamWorlds[(slideIndex || 0) % ginghamWorlds.length];
+      const isAnimated = slide.animated !== false;
+      const isFrameB = isAnimated && animFrame === 1;
+      const isDarkWorld = world === 'denim' || world === 'navy-stitched' || world === 'browser-outro';
+
+      const worldBgStyle = (() => {
+        switch (world) {
+          case 'gingham-yellow':
+            return {
+              backgroundColor: '#FCF4CE',
+              backgroundImage:
+                'linear-gradient(90deg, rgba(247,227,141,0.55) 50%, transparent 50%), linear-gradient(rgba(247,227,141,0.55) 50%, transparent 50%)',
+              backgroundSize: '36px 36px',
+            };
+          case 'denim':
+            return {
+              backgroundColor: '#5B7BA0',
+              backgroundImage:
+                'repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 2px, transparent 2px 5px), radial-gradient(circle at 50% 45%, rgba(114,147,184,0.45), rgba(41,71,122,0.5))',
+            };
+          case 'gingham-pink':
+            return {
+              backgroundColor: '#FCEBF1',
+              backgroundImage:
+                'linear-gradient(90deg, rgba(244,195,212,0.58) 50%, transparent 50%), linear-gradient(rgba(244,195,212,0.58) 50%, transparent 50%)',
+              backgroundSize: '34px 34px',
+            };
+          case 'kraft-clipboard':
+            return {
+              backgroundColor: '#F6D7DF',
+              backgroundImage:
+                'repeating-linear-gradient(90deg, #F6D7DF 0px, #F6D7DF 22px, #FFF8FA 22px, #FFF8FA 44px)',
+            };
+          case 'butter-paws':
+            return {
+              backgroundColor: '#F5E5B0',
+              backgroundImage:
+                'radial-gradient(rgba(223,75,56,0.07) 2px, transparent 2px)',
+              backgroundSize: '26px 26px',
+            };
+          case 'navy-stitched':
+            return {
+              backgroundColor: '#1F355E',
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            };
+          case 'yellow-grid':
+            return {
+              backgroundColor: '#F9E8A2',
+              backgroundImage:
+                'linear-gradient(to right, rgba(26,26,26,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(26,26,26,0.09) 1px, transparent 1px)',
+              backgroundSize: '24px 24px',
+            };
+          case 'browser-outro':
+          default:
+            return {
+              backgroundColor: '#29477A',
+              backgroundImage:
+                'radial-gradient(rgba(255,255,255,0.16) 1.5px, transparent 1.5px)',
+              backgroundSize: '28px 28px',
+            };
+        }
+      })();
+
+      const fallbackBodies = [
+        './images/reel/body-stand-beige.png',
+        './images/reel/body-stand-blue.png',
+        './images/reel/body-sit-beige.png',
+        './images/reel/body-jump-blue.png',
+        './images/reel/body-stand-stripes-front.png',
+        './images/reel/body-sit-stripes.png',
+      ];
+      const fallbackHeads = [
+        './images/reel/head-smile-big.png',
+        './images/reel/head-smirk-1.png',
+        './images/reel/head-laugh.png',
+        './images/reel/head-sweet.png',
+        './images/reel/head-calm.png',
+        './images/reel/head-grin.png',
+      ];
+      const charBody = slide.reelBody || fallbackBodies[(slideIndex || 0) % fallbackBodies.length];
+      const charHead = slide.reelHead || fallbackHeads[(slideIndex || 0) % fallbackHeads.length];
+      const stickerOutline =
+        'drop-shadow(2px 0 0 #FFFFFF) drop-shadow(-2px 0 0 #FFFFFF) drop-shadow(0 2px 0 #FFFFFF) drop-shadow(0 -2px 0 #FFFFFF) drop-shadow(0 8px 14px rgba(0,0,0,0.22))';
+
+      return (
+        <div
+          style={{
+            ...fillStyle,
+            ...worldBgStyle,
+            padding: '22px 20px 26px',
+            justifyContent: 'space-between',
+            overflow: 'hidden',
+          }}
+        >
+          {/* World-specific craft overlays */}
+          {world === 'denim' && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: '14px',
+                border: '2px dashed rgba(247,227,141,0.55)',
+                borderRadius: '18px',
+                pointerEvents: 'none',
+                zIndex: 1,
+              }}
+            />
+          )}
+
+          {world === 'navy-stitched' && (
+            <div
+              style={{
+                position: 'absolute',
+                inset: '14px',
+                border: '2.5px dashed #FCF4CE',
+                borderRadius: '20px',
+                pointerEvents: 'none',
+                zIndex: 1,
+              }}
+            />
+          )}
+
+          {world === 'kraft-clipboard' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '76px',
+                left: '26px',
+                right: '26px',
+                bottom: '54px',
+                backgroundColor: '#DDD7C8',
+                borderRadius: '18px',
+                border: '2px solid #B8AF9C',
+                boxShadow: '0 12px 28px rgba(0,0,0,0.14)',
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            >
+              {/* Brass clipboard clip */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '-14px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '104px',
+                  height: '26px',
+                  borderRadius: '8px',
+                  background: 'linear-gradient(180deg, #EAB308, #CA8A04)',
+                  border: '2px solid #854D0E',
+                }}
+              />
+            </div>
+          )}
+
+          {world === 'browser-outro' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '78px',
+                left: '18px',
+                right: '18px',
+                bottom: '44px',
+                borderRadius: '16px',
+                border: '2.5px solid #1A1A1A',
+                backgroundColor: '#B2C9E8',
+                backgroundImage:
+                  'linear-gradient(90deg, rgba(255,255,255,0.45) 50%, transparent 50%), linear-gradient(rgba(255,255,255,0.45) 50%, transparent 50%)',
+                backgroundSize: '30px 30px',
+                boxShadow: '6px 6px 0 #1A1A1A',
+                overflow: 'hidden',
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            >
+              <div
+                style={{
+                  height: '32px',
+                  backgroundColor: '#FCF4CE',
+                  borderBottom: '2px solid #1A1A1A',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '0 10px',
+                }}
+              >
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#DF4B38', border: '1.5px solid #1A1A1A' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#F7E38D', border: '1.5px solid #1A1A1A' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#7EC242', border: '1.5px solid #1A1A1A' }} />
+                <div
+                  style={{
+                    flex: 1,
+                    marginLeft: '6px',
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '999px',
+                    border: '1.5px solid #1A1A1A',
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    color: '#1A1A1A',
+                    padding: '2px 10px',
+                    textAlign: 'center',
+                  }}
+                >
+                  {(slide.handle || '@alejita_makeup').replace('@', '')}&apos;s little corner ♡
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Top handle + handwritten note */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 6 }}>
+            <CanvaBox elementKey="tag" {...boxProps}>
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  color: '#1A1A1A',
+                  padding: '4px 11px',
+                  borderRadius: '999px',
+                  border: '2px solid #1A1A1A',
+                  boxShadow: '2px 2px 0 #DF4B38',
+                  fontSize: '11px',
+                  fontWeight: 800,
+                }}
+              >
+                {slide.tag || 'note to self ♡'}
+              </div>
+            </CanvaBox>
+            <CanvaBox elementKey="follow" {...boxProps}>
+              <div
+                style={{
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  color: isDarkWorld && world !== 'browser-outro' ? '#F7E38D' : '#1A1A1A',
+                }}
+              >
+                {slide.handle || '@alejita_makeup'}
+              </div>
+            </CanvaBox>
+          </div>
+
+          {/* Upper-third kinetic headline (Sans + Italic Serif mix) */}
+          <CanvaBox
+            elementKey="headline"
+            {...boxProps}
+            style={{
+              textAlign: 'center',
+              position: 'relative',
+              zIndex: 6,
+              marginTop: world === 'browser-outro' ? '14px' : '6px',
+              padding: '0 10px',
+            }}
+          >
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <h2
+                className={slide.elementStyles?.headline?.animation ? '' : 'reel-anim-text'}
+                style={{
+                  margin: 0,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: `${Math.round(31 * fontScale)}px`,
+                  fontWeight: 800,
+                  lineHeight: 1.06,
+                  letterSpacing: '-0.025em',
+                  color: isDarkWorld ? '#FFFFFF' : '#1A1A1A',
+                  textShadow: isDarkWorld ? '0 2px 8px rgba(0,0,0,0.45)' : '0 1px 0 rgba(255,255,255,0.8)',
+                }}
+              >
+                {headlineText}
+              </h2>
+            </InlineText>
+            {slide.scriptTitle && (
+              <InlineText value={slide.scriptTitle} field="scriptTitle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  className="reel-anim-pop"
+                  style={{
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontStyle: 'italic',
+                    fontSize: `${Math.round(42 * fontScale)}px`,
+                    fontWeight: 400,
+                    lineHeight: 0.96,
+                    color: isDarkWorld ? '#F7E38D' : '#1D4ED8',
+                    textShadow: isDarkWorld ? '0 2px 0 #1A1A1A' : '1.5px 1.5px 0 #FFFFFF',
+                    marginTop: '2px',
+                  }}
+                >
+                  {slide.scriptTitle}
+                </div>
+              </InlineText>
+            )}
+          </CanvaBox>
+
+          {/* Center Die-Cut Sticker Character + Craft Stickers */}
+          <div
+            className="reel-anim-pop"
+            style={{
+              position: 'relative',
+              zIndex: 5,
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              minHeight: '300px',
+            }}
+          >
+            {world === 'denim' && (
+              <StarburstBackdrop
+                color="#DF4B38"
+                size={270}
+                style={{
+                  position: 'absolute',
+                  top: '52%',
+                  left: '50%',
+                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 14 : 0}deg)`,
+                  zIndex: 1,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+
+            {world === 'gingham-pink' && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '22px',
+                  right: '18px',
+                  backgroundColor: '#A7D3F5',
+                  border: '2px solid #1A1A1A',
+                  padding: '4px 12px',
+                  fontWeight: 800,
+                  fontSize: '12px',
+                  color: '#1A1A1A',
+                  transform: 'rotate(7deg)',
+                  boxShadow: '2px 2px 0 #1A1A1A',
+                  zIndex: 2,
+                  pointerEvents: 'none',
+                }}
+              >
+                {slide.pillLabel || 'Makeup & Vibes'}
+              </div>
+            )}
+
+            {world === 'butter-paws' && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '18px',
+                  left: '16px',
+                  border: '3px double #DF4B38',
+                  color: '#DF4B38',
+                  padding: '3px 9px',
+                  fontSize: '10.5px',
+                  fontWeight: 900,
+                  letterSpacing: '0.08em',
+                  transform: 'rotate(-8deg)',
+                  zIndex: 4,
+                  pointerEvents: 'none',
+                }}
+              >
+                NON-NEGOTIABLE
+              </div>
+            )}
+
+            <div style={{ position: 'relative', width: '250px', height: '315px', zIndex: 3 }}>
+              <CanvaBox
+                elementKey="photo1"
+                {...boxProps}
+                style={{
+                  position: 'absolute',
+                  bottom: '0px',
+                  left: '50%',
+                  transform: `translateX(-50%) rotate(${isFrameB ? 1.5 : -1.5}deg)`,
+                  width: '225px',
+                  zIndex: 2,
+                }}
+              >
+                <img
+                  src={charBody}
+                  alt="Outfit"
+                  draggable={false}
+                  style={{
+                    width: '100%',
+                    height: '225px',
+                    objectFit: 'contain',
+                    filter: stickerOutline,
+                    pointerEvents: 'none',
+                  }}
+                />
+              </CanvaBox>
+
+              <CanvaBox
+                elementKey="head"
+                {...boxProps}
+                style={{
+                  position: 'absolute',
+                  top: '0px',
+                  left: '50%',
+                  transform: `translateX(-50%) rotate(${isFrameB ? -5 : 5}deg)`,
+                  width: '136px',
+                  zIndex: 3,
+                  transformOrigin: '50% 85%',
+                }}
+              >
+                <img
+                  src={charHead}
+                  alt="Alejandra Gómez"
+                  draggable={false}
+                  style={{
+                    width: '100%',
+                    height: '136px',
+                    objectFit: 'contain',
+                    filter: stickerOutline,
+                    pointerEvents: 'none',
+                  }}
+                />
+              </CanvaBox>
+            </div>
+          </div>
+
+          {/* Bottom pill + star */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', position: 'relative', zIndex: 6 }}>
+            <CanvaBox
+              elementKey="body"
+              {...boxProps}
+              style={{
+                backgroundColor: world === 'butter-paws' ? '#1E88E5' : '#FFFFFF',
+                color: world === 'butter-paws' ? '#FFFFFF' : '#1A1A1A',
+                padding: '8px 14px',
+                borderRadius: '18px',
+                border: '2px solid #1A1A1A',
+                boxShadow: '3px 3px 0 #1A1A1A',
+                flex: 1,
+                textAlign: 'center',
+              }}
+            >
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p style={{ margin: 0, fontSize: '13px', fontWeight: 700, lineHeight: 1.3 }}>
+                  {subText || slide.pillLabel || 'note to self ♡'}
+                </p>
+              </InlineText>
+            </CanvaBox>
+
+            <CanvaBox elementKey="star" {...boxProps}>
+              <div className={slide.elementStyles?.star?.animation ? '' : 'reel-anim-float'}>
+                <PinkStarDoodle color="#DF4B38" size={44} />
+              </div>
+            </CanvaBox>
+          </div>
+        </div>
+      );
+    }
+
+    case 'reel-wardrobe': {
+      const isAnimated = slide.animated !== false;
+      const isFrameB = isAnimated && animFrame === 1;
+      const isBwOpening =
+        slide.sceneBg === 'wardrobe-bw' ||
+        (!['wardrobe-open', 'wardrobe-closed'].includes(slide.sceneBg) && slideIndex === 0);
+      const isClosedDoors = slide.sceneBg === 'wardrobe-closed';
+
+      const fallbackBodies = [
+        './images/reel/body-stand-beige.png',
+        './images/reel/body-stand-blue.png',
+        './images/reel/body-stand-stripes-front.png',
+        './images/reel/body-stand-beige-heels.png',
+        './images/reel/body-jump-blue.png',
+        './images/reel/body-sit-beige.png',
+      ];
+      const fallbackHeads = [
+        './images/reel/head-smile-big.png',
+        './images/reel/head-smirk-1.png',
+        './images/reel/head-laugh.png',
+        './images/reel/head-sweet.png',
+        './images/reel/head-calm.png',
+        './images/reel/head-grin.png',
+      ];
+      const charBody = slide.reelBody || fallbackBodies[(slideIndex || 0) % fallbackBodies.length];
+      const charHead = slide.reelHead || fallbackHeads[(slideIndex || 0) % fallbackHeads.length];
+
+      return (
+        <div
+          style={{
+            ...fillStyle,
+            backgroundColor: isBwOpening ? '#FFFFFF' : '#FDF2F7',
+            backgroundImage: isBwOpening
+              ? 'repeating-linear-gradient(90deg, #FFFFFF 0 26px, #F5F5F5 26px 52px)'
+              : 'repeating-linear-gradient(90deg, #F7C5DF 0 26px, #FFFFFF 26px 52px)',
+            padding: '16px 14px 20px',
+            justifyContent: 'space-between',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Planked wood floor */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: '132px',
+              backgroundColor: isBwOpening ? '#FFFFFF' : '#F5EFE6',
+              borderTop: '2.5px solid #1A1A1A',
+              backgroundImage:
+                'repeating-linear-gradient(90deg, transparent 0 58px, rgba(26,26,26,0.22) 58px 60px)',
+              zIndex: 1,
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Hand-drawn chandelier at top */}
+          <svg
+            width="230"
+            height="66"
+            viewBox="0 0 230 66"
+            style={{
+              position: 'absolute',
+              top: '0px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 2,
+              pointerEvents: 'none',
+            }}
+          >
+            <line x1="115" y1="0" x2="115" y2="24" stroke="#1A1A1A" strokeWidth="2.5" />
+            <path d="M40 34 Q115 56 190 34" fill="none" stroke="#1A1A1A" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M72 32 Q115 48 158 32" fill="none" stroke="#1A1A1A" strokeWidth="2" strokeLinecap="round" />
+            {[40, 76, 115, 154, 190].map((cx, i) => (
+              <g key={i}>
+                <rect x={cx - 4} y={i === 2 ? 18 : 20} width="8" height="16" rx="2" fill={isBwOpening ? '#FFFFFF' : '#93C5FD'} stroke="#1A1A1A" strokeWidth="1.8" />
+                <path d={`M${cx} ${i === 2 ? 9 : 11} Q${cx + 4} ${i === 2 ? 14 : 16} ${cx} ${i === 2 ? 18 : 20} Q${cx - 4} ${i === 2 ? 14 : 16} ${cx} ${i === 2 ? 9 : 11} Z`} fill={isBwOpening ? '#FFFFFF' : '#FDE047'} stroke="#1A1A1A" strokeWidth="1.3" />
+              </g>
+            ))}
+          </svg>
+
+          {/* Cropped wall frame (left) & coral fringed lamp (right) */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '126px',
+              left: '-14px',
+              width: '44px',
+              height: '88px',
+              backgroundColor: isBwOpening ? '#FFFFFF' : '#FDE2D2',
+              border: '2.5px solid #1A1A1A',
+              borderRadius: '4px',
+              zIndex: 1,
+              pointerEvents: 'none',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '84px',
+              right: '-10px',
+              width: '46px',
+              height: '62px',
+              backgroundColor: isBwOpening ? '#FFFFFF' : '#F48C8C',
+              border: '2.5px solid #1A1A1A',
+              borderRadius: '18px 18px 4px 4px',
+              zIndex: 1,
+              pointerEvents: 'none',
+            }}
+          />
+
+          {/* Top subtle handle + optional headline */}
+          <div style={{ position: 'relative', zIndex: 7, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <CanvaBox elementKey="tag" {...boxProps}>
+              <div
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  color: '#1A1A1A',
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                  border: '2px solid #1A1A1A',
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                }}
+              >
+                {slide.tag || `LOOK 0${(slideIndex || 0) + 1}`}
+              </div>
+            </CanvaBox>
+            <CanvaBox elementKey="follow" {...boxProps}>
+              <div
+                style={{
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: '18px',
+                  fontWeight: 700,
+                  color: '#1A1A1A',
+                  backgroundColor: 'rgba(255,255,255,0.85)',
+                  padding: '1px 8px',
+                  borderRadius: '999px',
+                }}
+              >
+                {slide.handle || '@alejita_makeup'}
+              </div>
+            </CanvaBox>
+          </div>
+
+          <CanvaBox
+            elementKey="headline"
+            {...boxProps}
+            style={{
+              textAlign: 'center',
+              position: 'relative',
+              zIndex: 7,
+              marginTop: '14px',
+              padding: '0 10px',
+            }}
+          >
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <h2
+                className={slide.elementStyles?.headline?.animation ? '' : 'reel-anim-text'}
+                style={{
+                  margin: 0,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: `${Math.round(25 * fontScale)}px`,
+                  fontWeight: 800,
+                  lineHeight: 1.08,
+                  color: '#1A1A1A',
+                  backgroundColor: 'rgba(255,255,255,0.86)',
+                  display: 'inline-block',
+                  padding: '4px 12px',
+                  borderRadius: '12px',
+                  border: '2px solid #1A1A1A',
+                }}
+              >
+                {headlineText}
+              </h2>
+            </InlineText>
+          </CanvaBox>
+
+          {/* Ornate Arched-Crown Pistachio Wardrobe */}
+          <div
+            style={{
+              position: 'relative',
+              zIndex: 4,
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              transform: isClosedDoors ? `rotate(${isFrameB ? 5 : -5}deg)` : 'none',
+              transition: 'transform 0.16s steps(2, end)',
+              marginTop: '6px',
+            }}
+          >
+            <div
+              style={{
+                position: 'relative',
+                width: '258px',
+                height: '382px',
+                backgroundColor: isBwOpening ? '#FFFFFF' : '#C7E88B',
+                border: '3px solid #1A1A1A',
+                borderRadius: '26px 26px 10px 10px',
+                boxShadow: '0 10px 24px rgba(0,0,0,0.16)',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                padding: '28px 14px 16px',
+              }}
+            >
+              {/* Carved smiling crest motif */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '-18px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '86px',
+                  height: '34px',
+                  backgroundColor: isBwOpening ? '#FFFFFF' : '#C7E88B',
+                  border: '3px solid #1A1A1A',
+                  borderRadius: '44px 44px 8px 8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '12px',
+                  fontWeight: 900,
+                  color: '#1A1A1A',
+                }}
+              >
+                ◡‿◡
+              </div>
+
+              {isClosedDoors ? (
+                /* Closed sky-blue doors with coral-red hand-painted hearts */
+                <div
+                  style={{
+                    width: '100%',
+                    flex: 1,
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: '6px',
+                  }}
+                >
+                  {[0, 1].map((door) => (
+                    <div
+                      key={door}
+                      style={{
+                        backgroundColor: '#B5D8EB',
+                        border: '2.5px solid #1A1A1A',
+                        borderRadius: '10px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'space-around',
+                        padding: '16px 4px',
+                        fontSize: '20px',
+                        color: '#DF6B52',
+                      }}
+                    >
+                      <span>♥</span>
+                      <span>♥</span>
+                      <span>♥</span>
+                      <span>♥</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                /* Open Wardrobe Portal with Alejandra's full-color character inside */
+                <div
+                  style={{
+                    position: 'relative',
+                    width: '100%',
+                    flex: 1,
+                    backgroundColor: '#F5EFE6',
+                    border: '2.5px solid #1A1A1A',
+                    borderRadius: '10px',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    justifyContent: 'center',
+                  }}
+                >
+                  {/* Inner door left sticker flap */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      left: '6px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                      fontSize: '15px',
+                      zIndex: 2,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <span>✋</span>
+                    <span>🌸</span>
+                  </div>
+                  {/* Inner door right sticker flap */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: '10px',
+                      right: '6px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '8px',
+                      fontSize: '15px',
+                      zIndex: 2,
+                      pointerEvents: 'none',
+                    }}
+                  >
+                    <span>☮️</span>
+                    <span>🌷</span>
+                  </div>
+
+                  {/* Character inside the wardrobe portal (always full-color) */}
+                  <div style={{ position: 'relative', width: '210px', height: '300px', zIndex: 4 }}>
+                    <CanvaBox
+                      elementKey="photo1"
+                      {...boxProps}
+                      style={{
+                        position: 'absolute',
+                        bottom: '0px',
+                        left: '50%',
+                        transform: `translateX(-50%) rotate(${isFrameB ? 1.5 : -1.5}deg)`,
+                        width: '195px',
+                        zIndex: 2,
+                      }}
+                    >
+                      <img
+                        src={charBody}
+                        alt="Outfit"
+                        draggable={false}
+                        style={{
+                          width: '100%',
+                          height: '205px',
+                          objectFit: 'contain',
+                          filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.2))',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    </CanvaBox>
+                    <CanvaBox
+                      elementKey="head"
+                      {...boxProps}
+                      style={{
+                        position: 'absolute',
+                        top: '4px',
+                        left: '50%',
+                        transform: `translateX(-50%) rotate(${isFrameB ? -5 : 5}deg)`,
+                        width: '122px',
+                        zIndex: 3,
+                        transformOrigin: '50% 85%',
+                      }}
+                    >
+                      <img
+                        src={charHead}
+                        alt="Alejandra Gómez"
+                        draggable={false}
+                        style={{
+                          width: '100%',
+                          height: '122px',
+                          objectFit: 'contain',
+                          filter: 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))',
+                          pointerEvents: 'none',
+                        }}
+                      />
+                    </CanvaBox>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom editable pill */}
+          <div style={{ position: 'relative', zIndex: 7, display: 'flex', justifyContent: 'center' }}>
+            <CanvaBox
+              elementKey="body"
+              {...boxProps}
+              style={{
+                backgroundColor: '#FFFFFF',
+                color: '#1A1A1A',
+                padding: '7px 14px',
+                borderRadius: '999px',
+                border: '2px solid #1A1A1A',
+                boxShadow: '2px 2px 0 #1A1A1A',
+                textAlign: 'center',
+              }}
+            >
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p style={{ margin: 0, fontSize: '12.5px', fontWeight: 700, lineHeight: 1.25 }}>
+                  {subText || slide.pillLabel || 'Dejando que mi clóset elija hoy 🪄💝'}
+                </p>
+              </InlineText>
+            </CanvaBox>
+          </div>
+        </div>
+      );
+    }
+
     default:
       return null;
   }

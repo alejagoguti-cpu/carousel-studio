@@ -144,6 +144,30 @@ export const THEME_PRESETS = [
     scriptFont: "'Caveat', cursive",
     serifFont: "'Instrument Serif', Georgia, serif",
   },
+  {
+    id: 'reel-gingham',
+    name: 'Reel Gingham Sticker 9:16',
+    bg: '#F7E38D',
+    ink: '#1A1A1A',
+    accentBg: '#DF4B38',
+    accentInk: '#FFFFFF',
+    secondary: '#A7D3F5',
+    headingFont: "'Plus Jakarta Sans', sans-serif",
+    scriptFont: "'Caveat', cursive",
+    serifFont: "'Instrument Serif', Georgia, serif",
+  },
+  {
+    id: 'reel-wardrobe',
+    name: 'Reel Clóset Ilustrado 9:16',
+    bg: '#F7C5DF',
+    ink: '#1A1A1A',
+    accentBg: '#C7E88B',
+    accentInk: '#1A1A1A',
+    secondary: '#B5D8EB',
+    headingFont: "'Plus Jakarta Sans', sans-serif",
+    scriptFont: "'Caveat', cursive",
+    serifFont: "'Instrument Serif', Georgia, serif",
+  },
 ];
 
 export const SLIDE_TEMPLATES = [

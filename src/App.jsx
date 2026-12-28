@@ -1737,6 +1737,47 @@ export default function App() {
                     </div>
                   )}
 
+                  {theme.id === 'reel-gingham' && (
+                    <div className="form-group" style={{ marginTop: '10px' }}>
+                      <label className="form-label" htmlFor="reel-gingham-bg-select">
+                        Mundo / Fondo Gingham
+                      </label>
+                      <select
+                        id="reel-gingham-bg-select"
+                        className="form-select"
+                        value={currentSlide.sceneBg || 'gingham-yellow'}
+                        onChange={(e) => updateCurrentSlide({ sceneBg: e.target.value })}
+                      >
+                        <option value="gingham-yellow">Gingham Mantequilla</option>
+                        <option value="denim">Denim + Starburst Coral</option>
+                        <option value="gingham-pink">Gingham Rosa Pastel</option>
+                        <option value="kraft-clipboard">Tabla Kraft + Rayas Rosa</option>
+                        <option value="butter-paws">Crema + Sello NON-NEGOTIABLE</option>
+                        <option value="navy-stitched">Cartulina Azul Marino Cosida</option>
+                        <option value="yellow-grid">Hoja Cuadriculada Amarilla</option>
+                        <option value="browser-outro">Ventana Browser Retro (Outro)</option>
+                      </select>
+                    </div>
+                  )}
+
+                  {theme.id === 'reel-wardrobe' && (
+                    <div className="form-group" style={{ marginTop: '10px' }}>
+                      <label className="form-label" htmlFor="reel-wardrobe-bg-select">
+                        Estado del Clóset
+                      </label>
+                      <select
+                        id="reel-wardrobe-bg-select"
+                        className="form-select"
+                        value={currentSlide.sceneBg || 'wardrobe-open'}
+                        onChange={(e) => updateCurrentSlide({ sceneBg: e.target.value })}
+                      >
+                        <option value="wardrobe-open">Puertas Abiertas (Color)</option>
+                        <option value="wardrobe-bw">Inicio B&amp;N (Tinta Negra)</option>
+                        <option value="wardrobe-closed">Puertas Cerradas (Corazones)</option>
+                      </select>
+                    </div>
+                  )}
+
                   {currentSlide.template === 'diagram' && (
                     <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <label className="toggle-row">
@@ -2096,6 +2137,8 @@ export default function App() {
                   onChange={(e) => setTopicStyle(e.target.value)}
                 >
                   <option value="reel-scrapbook">Reel Scrapbook 9:16 (Recortes)</option>
+                  <option value="reel-gingham">Reel Gingham Sticker 9:16 (Stickers + Browser)</option>
+                  <option value="reel-wardrobe">Reel Clóset Ilustrado 9:16 (Lookbook)</option>
                   <option value="figma-social">Figma Social UI (Tu favorito)</option>
                   <option value="ios-notes">Apple Notes Beauty</option>
                   <option value="preppy-stripes">Rayas Azules &amp; Chic</option>
@@ -2671,6 +2714,8 @@ export default function App() {
                     onChange={(e) => setTopicStyle(e.target.value)}
                   >
                     <option value="reel-scrapbook">Reel Scrapbook 9:16 (Recortes)</option>
+                    <option value="reel-gingham">Reel Gingham Sticker 9:16 (Stickers + Browser)</option>
+                    <option value="reel-wardrobe">Reel Clóset Ilustrado 9:16 (Lookbook)</option>
                     <option value="figma-social">Figma Social UI</option>
                     <option value="ios-notes">Apple Notes Beauty</option>
                     <option value="butter-sticker">Sticker Mantequilla</option>
