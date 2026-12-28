@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Copy,
   Download,
+  Film,
   FolderArchive,
   ImagePlus,
   Plus,
@@ -26,11 +27,12 @@ import {
 import {
   canShareFiles,
   exportAllSlidesZip,
+  exportAnimatedSlideVideo,
   exportSingleSlidePng,
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v10';
+const STORAGE_KEY = 'carousel_studio_v11';
 
 function readInitialState() {
   try {
@@ -62,6 +64,7 @@ export default function App() {
   const [previewScale, setPreviewScale] = useState(0.76);
   const [igPreview, setIgPreview] = useState(false);
   const [selectedEl, setSelectedEl] = useState(null);
+  const [animFrame, setAnimFrame] = useState(0);
   const [viewportWidth, setViewportWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -69,6 +72,8 @@ export default function App() {
   const [statusMsg, setStatusMsg] = useState('');
 
   const exportRefs = useRef([]);
+  const animRefA = useRef(null);
+  const animRefB = useRef(null);
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -105,6 +110,42 @@ export default function App() {
   };
 
   const currentSlide = slides[activeIndex] || slides[0];
+
+  useEffect(() => {
+    if (!currentSlide?.animated) {
+      setAnimFrame(0);
+      return undefined;
+    }
+    const id = setInterval(() => {
+      setAnimFrame((f) => (f === 0 ? 1 : 0));
+    }, 220);
+    return () => clearInterval(id);
+  }, [currentSlide?.animated, activeIndex]);
+
+  const handleExportVideo = async () => {
+    try {
+      setExporting(true);
+      setStatusMsg('Grabando video Stop-Motion (4s)...');
+      const result = await exportAnimatedSlideVideo(
+        animRefA.current,
+        animRefB.current,
+        `alejita-slide-${activeIndex + 1}-animado`,
+        viewportWidth <= 860
+      );
+      if (result === 'shared') {
+        setStatusMsg('Toca "Guardar video" para enviarlo a Fotos');
+      } else if (result === 'downloaded') {
+        setStatusMsg('Video animado descargado (4 seg)');
+      } else {
+        setStatusMsg('');
+      }
+    } catch (err) {
+      setStatusMsg(err.message || 'Error al grabar video');
+    } finally {
+      setExporting(false);
+      setTimeout(() => setStatusMsg(''), 3400);
+    }
+  };
 
   const updateCurrentSlide = (patch) => {
     setSlides((prev) =>
@@ -287,6 +328,18 @@ export default function App() {
             <Download size={15} />
             PNG
           </button>
+          {currentSlide?.animated && (
+            <button
+              type="button"
+              className="btn btn-soft"
+              onClick={handleExportVideo}
+              disabled={exporting}
+              title="Descargar este slide como video animado (Stop-Motion)"
+            >
+              <Film size={15} />
+              Video
+            </button>
+          )}
           {viewportWidth <= 860 || canShareFiles(slides.length) ? (
             <button
               type="button"
@@ -469,6 +522,16 @@ export default function App() {
 
             <button
               type="button"
+              className={`ig-toggle-btn ${currentSlide?.animated ? 'active' : ''}`}
+              onClick={() => updateCurrentSlide({ animated: !currentSlide?.animated })}
+              title="Activar animación Stop-Motion estilo Pinterest"
+            >
+              <Sparkles size={13} />
+              Stop-Motion
+            </button>
+
+            <button
+              type="button"
               className={`ig-toggle-btn ${igPreview ? 'active' : ''}`}
               onClick={() => setIgPreview((v) => !v)}
               title="Previsualizar en marco de Instagram"
@@ -523,6 +586,7 @@ export default function App() {
                   selectedEl={selectedEl}
                   onSelectEl={setSelectedEl}
                   onUpdateSlide={updateCurrentSlide}
+                  animFrame={animFrame}
                 />
               </div>
             </div>
@@ -536,6 +600,7 @@ export default function App() {
                 selectedEl={selectedEl}
                 onSelectEl={setSelectedEl}
                 onUpdateSlide={updateCurrentSlide}
+                animFrame={animFrame}
               />
             </div>
           )}
@@ -1018,7 +1083,7 @@ export default function App() {
       {/* Floating Toast */}
       {statusMsg && <div className="studio-toast">{statusMsg}</div>}
 
-      {/* Offscreen 1:1 Export Stage (540x675 -> exported at 2x = 1080x1350) */}
+      {/* Offscreen 1:1 Export Stage (540x675 -> exported at 2x/3x) */}
       <div className="export-stage-hidden" aria-hidden="true">
         {slides.map((s, idx) => (
           <SlideCanvas
@@ -1031,6 +1096,22 @@ export default function App() {
             }}
           />
         ))}
+        <SlideCanvas
+          key="export-anim-a"
+          slide={currentSlide}
+          theme={theme}
+          scale={1}
+          animFrame={0}
+          slideRef={animRefA}
+        />
+        <SlideCanvas
+          key="export-anim-b"
+          slide={currentSlide}
+          theme={theme}
+          scale={1}
+          animFrame={1}
+          slideRef={animRefB}
+        />
       </div>
     </div>
   );

@@ -350,8 +350,10 @@ export default function SlideCanvas({
   selectedEl = null,
   onSelectEl = null,
   onUpdateSlide = null,
+  animFrame = 0,
 }) {
   const fontScale = slide.fontScale || 1;
+  const isFrameB = Boolean(slide.animated) && animFrame === 1;
   const baseStyle = {
     width: '540px',
     height: '675px',
@@ -382,7 +384,7 @@ export default function SlideCanvas({
                   position: 'absolute',
                   top: '50%',
                   left: '50%',
-                  transform: 'translate(-50%, -50%)',
+                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 18 : 0}deg)`,
                   zIndex: 0,
                   pointerEvents: 'none',
                 }}
@@ -396,7 +398,7 @@ export default function SlideCanvas({
                   <ReceiptDoodle
                     title="Alejita MUA"
                     ink={theme.ink}
-                    style={{ transform: 'rotate(-7deg)' }}
+                    style={{ transform: `rotate(${isFrameB ? 5 : -7}deg) translateY(${isFrameB ? 4 : 0}px)` }}
                   />
                 </CanvaBox>
               ) : slide.showCamera ? (
@@ -405,7 +407,7 @@ export default function SlideCanvas({
                     ink={theme.ink}
                     burstColor={theme.secondary}
                     accentBg={theme.accentBg}
-                    style={{ transform: 'rotate(-8deg)' }}
+                    style={{ transform: `rotate(${isFrameB ? 6 : -8}deg)` }}
                   />
                 </CanvaBox>
               ) : (
@@ -414,8 +416,16 @@ export default function SlideCanvas({
 
               {slide.collageStyle ? (
                 <CanvaBox elementKey="bubbles" {...boxProps} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-                  <SkyBlueBubble text="HAVE A NICE DAY" color="#64B5E8" style={{ fontSize: '18px', transform: 'rotate(2deg)' }} />
-                  <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '20px', transform: 'rotate(-3deg)' }} />
+                  <SkyBlueBubble
+                    text="HAVE A NICE DAY"
+                    color="#64B5E8"
+                    style={{ fontSize: '18px', transform: `rotate(${isFrameB ? -5 : 2}deg) translateY(${isFrameB ? -4 : 0}px)` }}
+                  />
+                  <SkyBlueBubble
+                    text=":)"
+                    color="#64B5E8"
+                    style={{ fontSize: '20px', transform: `rotate(${isFrameB ? 6 : -3}deg)` }}
+                  />
                 </CanvaBox>
               ) : slide.showFolder ? (
                 <CanvaBox elementKey="folder" {...boxProps}>
@@ -423,7 +433,7 @@ export default function SlideCanvas({
                     accentBg={theme.accentBg}
                     accentInk={theme.accentInk}
                     label="favs"
-                    style={{ transform: 'rotate(5deg)' }}
+                    style={{ transform: `rotate(${isFrameB ? -6 : 5}deg)` }}
                   />
                 </CanvaBox>
               ) : (
@@ -560,6 +570,7 @@ export default function SlideCanvas({
                     objectPosition: 'center 22%',
                     mixBlendMode: 'multiply',
                     pointerEvents: 'none',
+                    transform: isFrameB ? 'rotate(3.5deg) translateY(-5px)' : 'rotate(0deg)',
                   }}
                 />
               </CanvaBox>
@@ -572,7 +583,10 @@ export default function SlideCanvas({
                   <ReceiptDoodle
                     title={slide.label1 || 'Alejita'}
                     ink="#3A261E"
-                    style={{ transform: 'rotate(-7deg)', marginTop: '14px' }}
+                    style={{
+                      transform: `rotate(${isFrameB ? 5 : -7}deg) translateY(${isFrameB ? 4 : 0}px)`,
+                      marginTop: '14px',
+                    }}
                   />
                 </InlineText>
               </CanvaBox>
@@ -815,7 +829,7 @@ export default function SlideCanvas({
                   position: 'absolute',
                   top: '52%',
                   left: '50%',
-                  transform: 'translate(-50%, -50%)',
+                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 18 : 0}deg)`,
                   zIndex: 0,
                   pointerEvents: 'none',
                 }}
@@ -827,14 +841,18 @@ export default function SlideCanvas({
               </CanvaBox>
               {slide.collageStyle ? (
                 <CanvaBox elementKey="bubble" {...boxProps}>
-                  <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(5deg)' }} />
+                  <SkyBlueBubble
+                    text=":)"
+                    color="#64B5E8"
+                    style={{ fontSize: '22px', transform: `rotate(${isFrameB ? -6 : 5}deg) translateY(${isFrameB ? -3 : 0}px)` }}
+                  />
                 </CanvaBox>
               ) : slide.showStars && (
                 <PinkStarDoodle
                   color={theme.accentBg}
                   stroke={theme.accentInk}
                   size={34}
-                  style={{ transform: 'rotate(-10deg)' }}
+                  style={{ transform: `rotate(${isFrameB ? 8 : -10}deg)` }}
                 />
               )}
             </div>
@@ -916,7 +934,7 @@ export default function SlideCanvas({
                   position: 'absolute',
                   top: '50%',
                   left: '50%',
-                  transform: 'translate(-50%, -50%)',
+                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 18 : 0}deg)`,
                   zIndex: 0,
                   pointerEvents: 'none',
                 }}
@@ -925,7 +943,11 @@ export default function SlideCanvas({
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
               {slide.collageStyle ? (
                 <CanvaBox elementKey="receipt" {...boxProps}>
-                  <ReceiptDoodle title="Gracias!" ink={theme.ink} style={{ transform: 'rotate(-6deg)' }} />
+                  <ReceiptDoodle
+                    title="Gracias!"
+                    ink={theme.ink}
+                    style={{ transform: `rotate(${isFrameB ? 5 : -6}deg) translateY(${isFrameB ? 3 : 0}px)` }}
+                  />
                 </CanvaBox>
               ) : slide.showStars ? (
                 <PinkStarDoodle

@@ -113,3 +113,92 @@ export async function exportAllSlidesZip(nodes, prefix = 'carrusel-ig') {
   triggerDownload(blobUrl, `${prefix}.zip`);
   setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
 }
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+export async function exportAnimatedSlideVideo(
+  nodeA,
+  nodeB,
+  filenameBase = 'slide-animado',
+  preferShare = false
+) {
+  if (!nodeA || !nodeB) {
+    throw new Error('No se encontraron los frames para el video.');
+  }
+  if (typeof MediaRecorder === 'undefined') {
+    throw new Error('Tu navegador no soporta grabación de video.');
+  }
+
+  const videoOpts = { width: 540, height: 675, pixelRatio: 2, cacheBust: true };
+  const [urlA, urlB] = await Promise.all([toPng(nodeA, videoOpts), toPng(nodeB, videoOpts)]);
+  const [imgA, imgB] = await Promise.all([loadImage(urlA), loadImage(urlB)]);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(imgA, 0, 0, 1080, 1350);
+
+  const mimeTypes = [
+    'video/mp4;codecs=avc1.42E01E',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm',
+  ];
+  const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+  const stream = canvas.captureStream(30);
+  const recorder = mimeType
+    ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 })
+    : new MediaRecorder(stream);
+
+  const chunks = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  const donePromise = new Promise((resolve) => {
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+      resolve(blob);
+    };
+  });
+
+  recorder.start();
+
+  // Alternate Frame A <-> Frame B every 220ms for ~3.96s (18 beats)
+  let frame = 0;
+  const timer = setInterval(() => {
+    frame = frame === 0 ? 1 : 0;
+    ctx.drawImage(frame === 0 ? imgA : imgB, 0, 0, 1080, 1350);
+  }, 220);
+
+  await new Promise((r) => setTimeout(r, 3960));
+  clearInterval(timer);
+  recorder.stop();
+
+  const blob = await donePromise;
+  const file = new File([blob], `${filenameBase}.${ext}`, { type: blob.type });
+
+  if (preferShare && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Reel / Slide Animado' });
+      return 'shared';
+    } catch (err) {
+      if (err?.name === 'AbortError') return 'cancelled';
+    }
+  }
+
+  const blobUrl = URL.createObjectURL(blob);
+  triggerDownload(blobUrl, `${filenameBase}.${ext}`);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+  return 'downloaded';
+}
