@@ -11,6 +11,7 @@ import {
   SkyBlueBubble,
   ReceiptDoodle,
 } from './Stickers';
+import { renderThemeSpecificSlide } from './ThemeLayouts';
 
 function CanvaBox({
   elementKey,
@@ -378,6 +379,19 @@ export default function SlideCanvas({
   const boxProps = { slide, scale, editable, selectedEl, onSelectEl, onUpdateSlide };
 
   const renderContent = () => {
+    const customThemeView = renderThemeSpecificSlide({
+      theme,
+      slide,
+      fontScale,
+      isFrameB,
+      CanvaBox,
+      InlineText,
+      boxProps,
+      editable,
+      onUpdateSlide,
+    });
+    if (customThemeView) return customThemeView;
+
     switch (slide.template) {
       case 'cover':
         return (
