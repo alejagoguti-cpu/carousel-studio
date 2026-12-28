@@ -367,3 +367,79 @@ export function InteractiveWebMobileIllustration({
     </svg>
   );
 }
+
+export function StarburstBackdrop({ color = '#FBE8A6', size = 340, style = {} }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 200 200"
+      fill="none"
+      style={style}
+      aria-hidden="true"
+    >
+      <path
+        d="M100 4L118 54L168 24L142 74L196 78L150 108L188 152L134 140L138 194L100 154L62 194L66 140L12 152L50 108L4 78L58 74L32 24L82 54L100 4Z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+export function SkyBlueBubble({ text = ':)', color = '#64B5E8', style = {} }) {
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'inline-block',
+        backgroundColor: color,
+        color: '#FFFFFF',
+        padding: '8px 16px',
+        borderRadius: '18px',
+        fontFamily: "'Caveat', cursive",
+        fontSize: '22px',
+        fontWeight: 700,
+        lineHeight: 1.05,
+        boxShadow: '0 3px 10px rgba(0,0,0,0.06)',
+        ...style,
+      }}
+    >
+      {text}
+      <svg
+        width="16"
+        height="12"
+        viewBox="0 0 16 12"
+        fill="none"
+        style={{ position: 'absolute', bottom: '-7px', left: '14px' }}
+        aria-hidden="true"
+      >
+        <path d="M2 0L0 12L14 2Z" fill={color} />
+      </svg>
+    </div>
+  );
+}
+
+export function ReceiptDoodle({ title = 'Makeup Log', ink = '#3A261E', style = {} }) {
+  return (
+    <svg width="78" height="96" viewBox="0 0 78 96" fill="none" style={style} aria-hidden="true">
+      <path
+        d="M8 6L15 2L22 6L29 2L36 6L43 2L50 6L57 2L64 6L70 3V90L63 94L56 90L49 94L42 90L35 94L28 90L21 94L14 90L8 94V6Z"
+        fill="#FFFFFF"
+        stroke={ink}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <circle cx="39" cy="22" r="8" fill="#FBE8A6" stroke={ink} strokeWidth="1.5" />
+      <circle cx="36.5" cy="20.5" r="1" fill={ink} />
+      <circle cx="41.5" cy="20.5" r="1" fill={ink} />
+      <path d="M36 24C37.5 26 40.5 26 42 24" stroke={ink} strokeWidth="1.3" strokeLinecap="round" />
+      <text x="39" y="40" textAnchor="middle" fill={ink} fontSize="8" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+        {title}
+      </text>
+      <line x1="16" y1="48" x2="62" y2="48" stroke={ink} strokeOpacity="0.4" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="16" y1="56" x2="54" y2="56" stroke={ink} strokeOpacity="0.4" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="16" y1="64" x2="58" y2="64" stroke={ink} strokeOpacity="0.4" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="16" y1="74" x2="62" y2="74" stroke={ink} strokeWidth="2.5" strokeDasharray="2 2" />
+    </svg>
+  );
+}

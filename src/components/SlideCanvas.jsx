@@ -7,6 +7,9 @@ import {
   WebPortfolioBrowserIllustration,
   BoringPdfIllustration,
   InteractiveWebMobileIllustration,
+  StarburstBackdrop,
+  SkyBlueBubble,
+  ReceiptDoodle,
 } from './Stickers';
 
 function HandleBadge({ handle, theme, rotate = -2.5, style = {} }) {
@@ -217,9 +220,30 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
       case 'cover':
         return (
           <>
+            {slide.collageStyle && (
+              <StarburstBackdrop
+                color="#FBE8A6"
+                size={410}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  zIndex: 0,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+
             {/* Top decorations */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              {slide.showCamera ? (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
+              {slide.collageStyle ? (
+                <ReceiptDoodle
+                  title="Alejita MUA"
+                  ink={theme.ink}
+                  style={{ transform: 'rotate(-7deg)' }}
+                />
+              ) : slide.showCamera ? (
                 <RetroCameraSticker
                   ink={theme.ink}
                   burstColor={theme.secondary}
@@ -229,7 +253,13 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               ) : (
                 <div />
               )}
-              {slide.showFolder ? (
+
+              {slide.collageStyle ? (
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                  <SkyBlueBubble text="HAVE A NICE DAY" color="#64B5E8" style={{ fontSize: '18px', transform: 'rotate(2deg)' }} />
+                  <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '20px', transform: 'rotate(-3deg)' }} />
+                </div>
+              ) : slide.showFolder ? (
                 <FavsFolderSticker
                   accentBg={theme.accentBg}
                   accentInk={theme.accentInk}
@@ -245,6 +275,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
             <div
               style={{
                 position: 'relative',
+                zIndex: 1,
                 textAlign: 'center',
                 padding: '10px 8px',
                 display: 'flex',
@@ -284,26 +315,30 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               </h1>
 
               {slide.pillLabel && (
-                <div
-                  style={{
-                    backgroundColor: theme.accentBg,
-                    color: theme.accentInk,
-                    padding: '8px 20px',
-                    borderRadius: '6px',
-                    fontFamily: theme.serifFont,
-                    fontStyle: 'italic',
-                    fontSize: '25px',
-                    transform: 'rotate(-2deg)',
-                    boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-                  }}
-                >
-                  {slide.pillLabel}
-                </div>
+                slide.collageStyle ? (
+                  <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '26px', transform: 'rotate(-2deg)' }} />
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: theme.accentBg,
+                      color: theme.accentInk,
+                      padding: '8px 20px',
+                      borderRadius: '6px',
+                      fontFamily: theme.serifFont,
+                      fontStyle: 'italic',
+                      fontSize: '25px',
+                      transform: 'rotate(-2deg)',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                    }}
+                  >
+                    {slide.pillLabel}
+                  </div>
+                )
               )}
             </div>
 
             {/* Bottom Handle */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', position: 'relative', zIndex: 1 }}>
               {slide.showStars && (
                 <PinkStarDoodle
                   color={theme.accentBg}
@@ -495,9 +530,25 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
       case 'quote':
         return (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            {slide.collageStyle && (
+              <StarburstBackdrop
+                color="#FBE8A6"
+                size={400}
+                style={{
+                  position: 'absolute',
+                  top: '52%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  zIndex: 0,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
               <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
-              {slide.showStars && (
+              {slide.collageStyle ? (
+                <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(5deg)' }} />
+              ) : slide.showStars && (
                 <PinkStarDoodle
                   color={theme.accentBg}
                   stroke={theme.accentInk}
@@ -507,7 +558,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               )}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '10px 0' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '10px 0', position: 'relative', zIndex: 1 }}>
               {(slide.bullets && slide.bullets.length > 0
                 ? slide.bullets
                 : ['Punto clave 1', 'Punto clave 2', 'Punto clave 3']
@@ -546,7 +597,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               ))}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
               <HandleBadge handle={slide.handle} theme={theme} rotate={-2} />
               {slide.pillLabel && (
                 <span
@@ -568,8 +619,24 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
       default:
         return (
           <>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              {slide.showStars ? (
+            {slide.collageStyle && (
+              <StarburstBackdrop
+                color="#FBE8A6"
+                size={400}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  zIndex: 0,
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
+              {slide.collageStyle ? (
+                <ReceiptDoodle title="Gracias!" ink={theme.ink} style={{ transform: 'rotate(-6deg)' }} />
+              ) : slide.showStars ? (
                 <PinkStarDoodle
                   color={theme.accentBg}
                   stroke={theme.accentInk}
@@ -584,6 +651,8 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
 
             <div
               style={{
+                position: 'relative',
+                zIndex: 1,
                 textAlign: 'center',
                 display: 'flex',
                 flexDirection: 'column',
@@ -606,24 +675,28 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               </h2>
 
               {slide.pillLabel && (
-                <div
-                  style={{
-                    backgroundColor: theme.accentBg,
-                    color: theme.accentInk,
-                    padding: '8px 22px',
-                    borderRadius: '6px',
-                    fontFamily: theme.serifFont,
-                    fontStyle: 'italic',
-                    fontSize: '24px',
-                    transform: 'rotate(-1.5deg)',
-                  }}
-                >
-                  {slide.pillLabel}
-                </div>
+                slide.collageStyle ? (
+                  <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '25px', transform: 'rotate(-2deg)' }} />
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: theme.accentBg,
+                      color: theme.accentInk,
+                      padding: '8px 22px',
+                      borderRadius: '6px',
+                      fontFamily: theme.serifFont,
+                      fontStyle: 'italic',
+                      fontSize: '24px',
+                      transform: 'rotate(-1.5deg)',
+                    }}
+                  >
+                    {slide.pillLabel}
+                  </div>
+                )
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', position: 'relative', zIndex: 1 }}>
               {slide.showStars ? (
                 <PinkStarDoodle
                   color={theme.accentBg}
@@ -634,7 +707,9 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               ) : (
                 <div />
               )}
-              {slide.showCamera && (
+              {slide.collageStyle ? (
+                <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(4deg)' }} />
+              ) : slide.showCamera && (
                 <RetroCameraSticker
                   ink={theme.ink}
                   burstColor={theme.secondary}

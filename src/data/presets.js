@@ -515,6 +515,7 @@ export const FOLCLORE_STORY_CAROUSEL = [
   {
     id: 'folc-slide-1',
     template: 'cover',
+    collageStyle: true,
     headline: 'cómo empezó mi pasión por el maquillaje',
     pillLabel: 'de bailarina a mua ✨',
     tag: '',
@@ -535,6 +536,7 @@ export const FOLCLORE_STORY_CAROUSEL = [
   {
     id: 'folc-slide-2',
     template: 'image-tip',
+    collageStyle: true,
     headline: '',
     pillLabel: '',
     tag: '[Mis inicios]',
@@ -555,6 +557,7 @@ export const FOLCLORE_STORY_CAROUSEL = [
   {
     id: 'folc-slide-3',
     template: 'image-tip',
+    collageStyle: true,
     headline: '',
     pillLabel: '',
     tag: '[El ritual diario]',
@@ -575,6 +578,7 @@ export const FOLCLORE_STORY_CAROUSEL = [
   {
     id: 'folc-slide-4',
     template: 'quote',
+    collageStyle: true,
     headline: '',
     pillLabel: 'mi esencia ✨',
     tag: '[Lo que me enseñó el baile]',
@@ -599,6 +603,7 @@ export const FOLCLORE_STORY_CAROUSEL = [
   {
     id: 'folc-slide-5',
     template: 'cta',
+    collageStyle: true,
     headline: '¿Qué recuerdo o hobby despertó tu amor por el makeup?',
     pillLabel: 'cuéntame abajo 👇',
     tag: '',
