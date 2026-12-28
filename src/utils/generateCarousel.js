@@ -57,6 +57,7 @@ export function generateCarouselFromTopic({
   styleId = 'collage',
   animated = true,
   handle = '@alejita_makeup',
+  images = [],
 }) {
   const cleaned = cleanTopic(topic) || 'cómo lograr un maquillaje luminoso y natural';
   const category = detectCategory(cleaned);
@@ -248,6 +249,11 @@ export function generateCarouselFromTopic({
   const c = contentMap[category];
   const uid = Date.now().toString(36);
 
+  const imgSlide2 = images[0] || c.img2;
+  const imgSlide4a = images[1] || images[0] || c.img4a;
+  const imgSlide4b = images[2] || images[0] || c.img4b;
+  const slide2IsCutout = !images[0] && isCollage && category === 'story';
+
   const slides = [
     {
       id: `gen-${uid}-1`,
@@ -273,10 +279,10 @@ export function generateCarouselFromTopic({
     },
     {
       id: `gen-${uid}-2`,
-      template: isCollage && category === 'story' ? 'full-collage' : 'image-tip',
+      template: slide2IsCutout ? 'full-collage' : 'image-tip',
       collageStyle: isCollage,
       animated,
-      cutoutPrefix: isCollage && category === 'story' ? 'dancer' : undefined,
+      cutoutPrefix: slide2IsCutout ? 'dancer' : undefined,
       headline: '',
       pillLabel: isCollage ? 'TIP 01' : '',
       tag: c.tag2,
@@ -284,7 +290,7 @@ export function generateCarouselFromTopic({
       body: c.body2,
       caption: c.cap2,
       handle,
-      image1: c.img2,
+      image1: imgSlide2,
       image2: '',
       label1: c.label2,
       label2: '',
@@ -328,8 +334,8 @@ export function generateCarouselFromTopic({
       body: '',
       caption: c.cap4,
       handle,
-      image1: c.img4a,
-      image2: c.img4b,
+      image1: imgSlide4a,
+      image2: imgSlide4b,
       label1: c.label4a,
       label2: c.label4b,
       bullets: [],

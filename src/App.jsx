@@ -73,6 +73,7 @@ export default function App() {
   const [topicInput, setTopicInput] = useState('');
   const [topicStyle, setTopicStyle] = useState('collage');
   const [topicAnimated, setTopicAnimated] = useState(true);
+  const [topicImages, setTopicImages] = useState([]);
   const [viewportWidth, setViewportWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -118,6 +119,19 @@ export default function App() {
     setTimeout(() => setStatusMsg(''), 2200);
   };
 
+  const handleTopicImagesUpload = (fileList) => {
+    const files = Array.from(fileList || []).slice(0, 4);
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (ev.target?.result) {
+          setTopicImages((prev) => [...prev.slice(0, 3), ev.target.result]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleGenerateFromTopic = (e) => {
     if (e) e.preventDefault();
     if (!topicInput.trim()) return;
@@ -126,6 +140,7 @@ export default function App() {
       styleId: topicStyle,
       animated: topicAnimated,
       handle: currentSlide?.handle || '@alejita_makeup',
+      images: topicImages,
     });
     setCustomPacks((prev) => [generated, ...prev]);
     setActivePackId(generated.id);
@@ -137,6 +152,7 @@ export default function App() {
     setSelectedEl(null);
     setShowTopicModal(false);
     setTopicInput('');
+    setTopicImages([]);
     setStatusMsg(`¡Carrusel "${generated.name}" creado!`);
     setTimeout(() => setStatusMsg(''), 3000);
   };
@@ -1174,6 +1190,73 @@ export default function App() {
                     {idea}
                   </button>
                 ))}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Adjuntar tus fotos (opcional, hasta 4)</label>
+                <label className="upload-box" style={{ display: 'block', padding: '10px' }}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    style={{ display: 'none' }}
+                    onChange={(e) => handleTopicImagesUpload(e.target.files)}
+                  />
+                  <ImagePlus size={18} style={{ color: 'var(--ui-accent)', marginBottom: '3px' }} />
+                  <div style={{ fontSize: '12px', fontWeight: 600 }}>
+                    {topicImages.length > 0
+                      ? `${topicImages.length} foto(s) lista(s) — toca para añadir más`
+                      : 'Toca aquí para subir fotos de tu galería'}
+                  </div>
+                </label>
+
+                {topicImages.length > 0 && (
+                  <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+                    {topicImages.map((src, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          position: 'relative',
+                          width: '54px',
+                          height: '54px',
+                          borderRadius: '8px',
+                          overflow: 'hidden',
+                          border: '1.5px solid var(--ui-border-strong)',
+                        }}
+                      >
+                        <img
+                          src={src}
+                          alt={`Adjunta ${idx + 1}`}
+                          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setTopicImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={`Quitar foto ${idx + 1}`}
+                          style={{
+                            position: 'absolute',
+                            top: '2px',
+                            right: '2px',
+                            width: '18px',
+                            height: '18px',
+                            borderRadius: '50%',
+                            border: 'none',
+                            background: 'rgba(28,25,23,0.75)',
+                            color: '#fff',
+                            fontSize: '11px',
+                            display: 'grid',
+                            placeItems: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="form-group">
