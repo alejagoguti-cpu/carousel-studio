@@ -1012,3 +1012,56 @@ select {
 .reel-anim-float {
   animation: reelFloat 2.2s ease-in-out infinite;
 }
+
+/* Per-component selectable animations */
+@keyframes elPop {
+  0% { opacity: 0; transform: scale(0.55) rotate(-5deg); }
+  65% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes elBounce {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-12px) scale(1.03); }
+  75% { transform: translateY(3px) scale(0.98); }
+}
+@keyframes elFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+@keyframes elWiggle {
+  0% { transform: rotate(-3deg) scale(1); }
+  50% { transform: rotate(3deg) scale(1.03); }
+  100% { transform: rotate(-3deg) scale(1); }
+}
+@keyframes elSlideUp {
+  0% { opacity: 0; transform: translateY(28px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes elSlideLeft {
+  0% { opacity: 0; transform: translateX(32px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+@keyframes elZoom {
+  0% { opacity: 0; transform: scale(0.4); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes elPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+@keyframes elSpin {
+  0% { opacity: 0; transform: rotate(-180deg) scale(0.6); }
+  100% { opacity: 1; transform: rotate(0deg) scale(1); }
+}
+
+.el-anim-none { animation: none !important; }
+.el-anim-pop { animation: elPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.el-anim-bounce { animation: elBounce 1.3s ease-in-out infinite; }
+.el-anim-float { animation: elFloat 2.2s ease-in-out infinite; }
+.el-anim-wiggle { animation: elWiggle 0.75s steps(2, end) infinite; }
+.el-anim-slide-up { animation: elSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.el-anim-slide-left { animation: elSlideLeft 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.el-anim-zoom { animation: elZoom 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.el-anim-pulse { animation: elPulse 1.5s ease-in-out infinite; }
+.el-anim-spin { animation: elSpin 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+

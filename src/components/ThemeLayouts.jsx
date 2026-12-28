@@ -1966,7 +1966,7 @@ export function renderThemeSpecificSlide({
           >
             <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
-                className="reel-anim-text"
+                className={slide.elementStyles?.headline?.animation ? '' : 'reel-anim-text'}
                 style={{
                   margin: 0,
                   fontFamily: "'Plus Jakarta Sans', sans-serif",
@@ -2147,7 +2147,7 @@ export function renderThemeSpecificSlide({
             </CanvaBox>
 
             <CanvaBox elementKey="star" {...boxProps}>
-              <div className="reel-anim-float">
+              <div className={slide.elementStyles?.star?.animation ? '' : 'reel-anim-float'}>
                 <PinkStarDoodle color="#FDE047" size={50} />
               </div>
             </CanvaBox>

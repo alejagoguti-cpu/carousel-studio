@@ -36,6 +36,8 @@ function CanvaBox({
   const elRotate = tr.rotate ?? 0;
   const elZ = tr.zIndex;
   const elStyle = slide.elementStyles?.[elementKey] || {};
+  const customEl = (slide.customElements || []).find((item) => item.id === elementKey);
+  const elAnim = elStyle.animation || customEl?.animation || '';
   const dragRef = useRef(null);
   const boxRef = useRef(null);
 
@@ -174,7 +176,13 @@ function CanvaBox({
         touchAction: editable ? 'none' : undefined,
       }}
     >
-      {children}
+      {elAnim ? (
+        <div key={elAnim} className={`el-anim-${elAnim}`} style={{ width: '100%', height: '100%' }}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
       {isSelected && (
         <>
           {/* 4 Canva corner resize handles */}

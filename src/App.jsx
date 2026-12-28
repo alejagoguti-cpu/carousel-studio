@@ -1200,6 +1200,39 @@ export default function App() {
                     style={{ width: '20px', height: '20px', border: 'none', background: 'none', cursor: 'pointer', padding: 0 }}
                   />
                 </label>
+                <select
+                  aria-label="Animación del componente"
+                  title="Cambiar animación del componente"
+                  value={
+                    currentSlide.elementStyles?.[selectedEl]?.animation ||
+                    (currentSlide.customElements || []).find((el) => el.id === selectedEl)?.animation ||
+                    ''
+                  }
+                  onChange={(e) => handleStyleElement(selectedEl, { animation: e.target.value })}
+                  style={{
+                    height: '26px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--ui-border)',
+                    backgroundColor: '#FFF7F4',
+                    color: 'var(--ui-ink)',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    padding: '0 6px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value="">✨ Animación</option>
+                  <option value="none">Sin animación</option>
+                  <option value="pop">Pop ✨</option>
+                  <option value="bounce">Rebote 🏀</option>
+                  <option value="float">Flotar 🎈</option>
+                  <option value="wiggle">Stop-Motion 🎞️</option>
+                  <option value="slide-up">Subir ⬆️</option>
+                  <option value="slide-left">Deslizar ⬅️</option>
+                  <option value="zoom">Zoom 🔍</option>
+                  <option value="pulse">Latido 💓</option>
+                  <option value="spin">Giro 🌀</option>
+                </select>
                 <button
                   type="button"
                   className="btn-ghost"
