@@ -353,6 +353,85 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
           </>
         );
 
+      case 'full-collage':
+        return (
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backgroundColor: '#F6F6F2',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              padding: '28px 30px 26px',
+            }}
+          >
+            {/* Full-bleed seamless cutout image */}
+            {slide.image1 && (
+              <img
+                src={slide.image1}
+                alt={slide.label1 || 'Collage'}
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  objectPosition: 'center 22%',
+                  mixBlendMode: 'multiply',
+                  pointerEvents: 'none',
+                }}
+              />
+            )}
+
+            {/* Top-left receipt doodle */}
+            <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <ReceiptDoodle
+                title={slide.label1 || 'Alejita'}
+                ink="#3A261E"
+                style={{ transform: 'rotate(-7deg)', marginTop: '14px' }}
+              />
+            </div>
+
+            {/* Mid-left serif copy */}
+            <div style={{ position: 'relative', zIndex: 2, maxWidth: '215px', marginTop: 'auto', marginBottom: '26px' }}>
+              {slide.body && (
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontSize: '25px',
+                    lineHeight: 1.15,
+                    color: '#3A261E',
+                    letterSpacing: '-0.01em',
+                    backgroundColor: 'rgba(246, 246, 242, 0.78)',
+                    padding: '4px 6px',
+                    borderRadius: '6px',
+                    display: 'inline-block',
+                  }}
+                >
+                  {slide.body}
+                </p>
+              )}
+            </div>
+
+            {/* Bottom-center italic handle */}
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                textAlign: 'center',
+                fontFamily: "'Instrument Serif', Georgia, serif",
+                fontStyle: 'italic',
+                fontSize: '22px',
+                color: '#3A261E',
+              }}
+            >
+              {slide.handle || '@alejita_makeup'}
+            </div>
+          </div>
+        );
+
       case 'image-tip':
         return (
           <>

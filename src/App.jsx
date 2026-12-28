@@ -30,7 +30,7 @@ import {
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v9';
+const STORAGE_KEY = 'carousel_studio_v10';
 
 function readInitialState() {
   try {
@@ -618,7 +618,8 @@ export default function App() {
                 )}
 
                 {(currentSlide.template === 'image-tip' ||
-                  currentSlide.template === 'diagram') && (
+                  currentSlide.template === 'diagram' ||
+                  currentSlide.template === 'full-collage') && (
                   <div className="form-group">
                     <label className="form-label" htmlFor="input-body">
                       Texto explicativo
@@ -696,7 +697,8 @@ export default function App() {
             {activeTab === 'media' && (
               <div>
                 {(currentSlide.template === 'image-tip' ||
-                  currentSlide.template === 'comparison') && (
+                  currentSlide.template === 'comparison' ||
+                  currentSlide.template === 'full-collage') && (
                   <div className="form-group">
                     <label className="form-label">
                       {currentSlide.template === 'comparison' ? 'Foto 1 (Izquierda)' : 'Imagen del slide'}
