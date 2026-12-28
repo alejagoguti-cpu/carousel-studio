@@ -1,156 +1,6 @@
 import React from 'react';
 import { LightingDiagramSVG, StarburstBackdrop } from './Stickers';
 
-function renderSlideInnerByTemplate({
-  slide,
-  fontScale,
-  headlineText,
-  headlineField,
-  subText,
-  subField,
-  editable,
-  InlineText,
-  onUpdateSlide,
-  inkColor = '#1E1E1E',
-  accentBg = '#2E9BF0',
-  accentInk = '#FFFFFF',
-}) {
-  if (slide.template === 'comparison') {
-    return (
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '6px' }}>
-        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.1)' }}>
-          <img
-            src={slide.image1 || './images/alejita-1.jpg'}
-            alt={slide.label1 || 'Foto 1'}
-            draggable={false}
-            style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '7px' }}
-          />
-          <div style={{ marginTop: '5px', fontSize: '12px', fontWeight: 700, textAlign: 'center', color: inkColor }}>
-            {slide.label1 || 'Opción A'}
-          </div>
-        </div>
-        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.1)' }}>
-          <img
-            src={slide.image2 || './images/alejita-3.jpg'}
-            alt={slide.label2 || 'Foto 2'}
-            draggable={false}
-            style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '7px' }}
-          />
-          <div style={{ marginTop: '5px', fontSize: '12px', fontWeight: 700, textAlign: 'center', color: inkColor }}>
-            {slide.label2 || 'Opción B'}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (slide.template === 'quote') {
-    const items =
-      slide.bullets && slide.bullets.length > 0
-        ? slide.bullets
-        : ['Punto clave 1', 'Punto clave 2', 'Punto clave 3'];
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
-        {items.map((item, idx) => (
-          <div
-            key={idx}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              background: '#FFFFFF',
-              borderRadius: '10px',
-              padding: '9px 12px',
-              border: '1px solid rgba(0,0,0,0.08)',
-            }}
-          >
-            <span
-              style={{
-                width: '22px',
-                height: '22px',
-                borderRadius: '50%',
-                backgroundColor: accentBg,
-                color: accentInk,
-                display: 'grid',
-                placeItems: 'center',
-                fontSize: '12px',
-                fontWeight: 800,
-                flexShrink: 0,
-              }}
-            >
-              {idx + 1}
-            </span>
-            <span style={{ fontSize: `${Math.round(14 * fontScale)}px`, fontWeight: 600, color: '#1E1E1E', lineHeight: 1.3 }}>
-              {item}
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (slide.template === 'diagram') {
-    return (
-      <div style={{ marginTop: '8px' }}>
-        {subText && (
-          <p style={{ margin: '0 0 8px', fontSize: `${Math.round(14 * fontScale)}px`, color: inkColor, lineHeight: 1.35 }}>
-            {subText}
-          </p>
-        )}
-        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.08)' }}>
-          <LightingDiagramSVG ink="#1E1E1E" accentBg={accentBg} accentInk={accentInk} secondary="#F8D44C" />
-        </div>
-      </div>
-    );
-  }
-
-  if (slide.template === 'image-tip' || slide.template === 'full-collage') {
-    return (
-      <div style={{ marginTop: '6px' }}>
-        <img
-          src={slide.image1 || './images/alejita-2.jpg'}
-          alt={slide.label1 || 'Foto'}
-          draggable={false}
-          style={{ width: '100%', height: '145px', objectFit: 'cover', borderRadius: '10px', marginBottom: '8px' }}
-        />
-        {subText && (
-          <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-            <p style={{ margin: 0, fontSize: `${Math.round(14.5 * fontScale)}px`, color: inkColor, lineHeight: 1.38 }}>
-              {subText}
-            </p>
-          </InlineText>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-        <h2
-          style={{
-            margin: 0,
-            fontSize: `${Math.round(30 * fontScale)}px`,
-            fontWeight: 800,
-            lineHeight: 1.08,
-            letterSpacing: '-0.03em',
-            color: inkColor,
-          }}
-        >
-          {headlineText}
-        </h2>
-      </InlineText>
-      {subText && (
-        <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-          <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: inkColor, opacity: 0.85, lineHeight: 1.4 }}>
-            {subText}
-          </p>
-        </InlineText>
-      )}
-    </>
-  );
-}
-
 export function renderThemeSpecificSlide({
   theme,
   slide,
@@ -267,20 +117,65 @@ export function renderThemeSpecificSlide({
               <span>•••</span>
             </div>
 
-            {renderSlideInnerByTemplate({
-              slide,
-              fontScale,
-              headlineText,
-              headlineField,
-              subText,
-              subField,
-              editable,
-              InlineText,
-              onUpdateSlide,
-              inkColor: '#1A1A1A',
-              accentBg: '#FADCE6',
-              accentInk: '#B91C4A',
-            })}
+            {slide.template === 'comparison' ? (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '4px' }}>
+                {[
+                  { src: slide.image1 || './images/alejita-1.jpg', lbl: slide.label1 || 'Look 1' },
+                  { src: slide.image2 || './images/alejita-3.jpg', lbl: slide.label2 || 'Look 2' },
+                ].map((item, idx) => (
+                  <div key={idx} style={{ background: '#FAF8F6', borderRadius: '10px', padding: '6px', border: '1px solid #FADCE6' }}>
+                    <img src={item.src} alt="" style={{ width: '100%', height: '130px', objectFit: 'cover', borderRadius: '7px' }} />
+                    <div style={{ marginTop: '5px', fontSize: '11.5px', fontWeight: 700, textAlign: 'center', color: '#B91C4A' }}>
+                      {item.lbl}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : slide.template === 'quote' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {(slide.bullets && slide.bullets.length > 0 ? slide.bullets : ['Tip 1', 'Tip 2', 'Tip 3']).map((b, i) => (
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: `${Math.round(14 * fontScale)}px`, color: '#1A1A1A', fontWeight: 600 }}>
+                    <span style={{ width: '16px', height: '16px', borderRadius: '50%', border: '2px solid #C5A13E', display: 'inline-block', flexShrink: 0 }} />
+                    <span>{b}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                  <h2
+                    style={{
+                      margin: 0,
+                      fontSize: `${Math.round(30 * fontScale)}px`,
+                      fontWeight: 800,
+                      lineHeight: 1.08,
+                      letterSpacing: '-0.025em',
+                      color: '#1A1A1A',
+                    }}
+                  >
+                    <span
+                      style={{
+                        backgroundColor: '#FADCE6',
+                        padding: '2px 6px',
+                        borderRadius: '4px',
+                        borderLeft: '2px solid #B91C4A',
+                        borderRight: '2px solid #B91C4A',
+                      }}
+                    >
+                      {headlineText}
+                    </span>
+                  </h2>
+                </InlineText>
+
+                {subText && (
+                  <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <p style={{ margin: '12px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#333333', lineHeight: 1.45 }}>
+                      {subText}
+                    </p>
+                  </InlineText>
+                )}
+              </>
+            )}
           </CanvaBox>
 
           {/* Bottom-right die-cut photo sticker + second mini note */}
@@ -832,20 +727,58 @@ export function renderThemeSpecificSlide({
                   {slide.tag || slide.scriptTitle || 'Makeup Notes'}
                 </div>
               </InlineText>
-              {renderSlideInnerByTemplate({
-                slide,
-                fontScale,
-                headlineText,
-                headlineField,
-                subText,
-                subField,
-                editable,
-                InlineText,
-                onUpdateSlide,
-                inkColor: '#1E1E1E',
-                accentBg: '#2E9BF0',
-                accentInk: '#FFFFFF',
-              })}
+              {slide.template === 'comparison' ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '4px' }}>
+                  {[
+                    { src: slide.image1 || './images/alejita-1.jpg', lbl: slide.label1 || 'Frame A' },
+                    { src: slide.image2 || './images/alejita-3.jpg', lbl: slide.label2 || 'Frame B' },
+                  ].map((item, idx) => (
+                    <div key={idx} style={{ border: '1.5px solid #2E9BF0', borderRadius: '10px', padding: '5px', background: '#FFFFFF', position: 'relative' }}>
+                      <img src={item.src} alt="" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '6px' }} />
+                      <div style={{ marginTop: '4px', fontSize: '11.5px', fontWeight: 700, color: '#2E9BF0', textAlign: 'center' }}>
+                        {item.lbl}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : slide.template === 'quote' ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                  {(slide.bullets && slide.bullets.length > 0 ? slide.bullets : ['Tip 1', 'Tip 2', 'Tip 3']).map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#FFFFFF', borderRadius: '10px', padding: '9px 12px', borderLeft: '3px solid #2E9BF0' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 800, color: '#2E9BF0' }}>0{idx + 1}</span>
+                      <span style={{ fontSize: `${Math.round(14 * fontScale)}px`, fontWeight: 600, color: '#1E1E1E' }}>{item}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : slide.template === 'diagram' ? (
+                <div style={{ marginTop: '6px', background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1.5px solid #2E9BF0' }}>
+                  <LightingDiagramSVG ink="#1E1E1E" accentBg="#EAF1F8" accentInk="#2E9BF0" secondary="#F8D44C" />
+                </div>
+              ) : (
+                <>
+                  <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <h2
+                      style={{
+                        margin: 0,
+                        fontSize: `${Math.round(30 * fontScale)}px`,
+                        fontWeight: 800,
+                        lineHeight: 1.08,
+                        letterSpacing: '-0.03em',
+                        color: '#1E1E1E',
+                      }}
+                    >
+                      {headlineText}
+                    </h2>
+                  </InlineText>
+                  {subText && (
+                    <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                      <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
+                        {subText}
+                      </p>
+                    </InlineText>
+                  )}
+                </>
+              )}
             </CanvaBox>
           </div>
 
