@@ -72,6 +72,22 @@ function SectionHeader({ tag, scriptTitle, theme }) {
 function PhotoFrame({ src, label, theme, rotateLabel = -3, height = '330px', placeholder = 'Sube tu foto' }) {
   return (
     <div style={{ position: 'relative', width: '100%', height }}>
+      {/* Washi tape top accent */}
+      <div
+        style={{
+          position: 'absolute',
+          top: '-10px',
+          left: '50%',
+          transform: 'translateX(-50%) rotate(-1.5deg)',
+          width: '86px',
+          height: '20px',
+          backgroundColor: theme.accentBg,
+          opacity: 0.85,
+          borderRadius: '2px',
+          zIndex: 2,
+          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+        }}
+      />
       <div
         style={{
           width: '100%',
