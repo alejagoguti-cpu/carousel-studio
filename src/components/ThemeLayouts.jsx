@@ -14,12 +14,22 @@ export function renderThemeSpecificSlide({
 }) {
   const headlineText =
     slide.headline || slide.scriptTitle || slide.tag || 'Tu titular aquí';
+  const headlineField = slide.headline
+    ? 'headline'
+    : slide.scriptTitle
+      ? 'scriptTitle'
+      : 'headline';
   const subText =
     slide.body ||
     slide.pillLabel ||
     (slide.bullets && slide.bullets.length > 0 ? slide.bullets.join(' • ') : '') ||
     slide.caption ||
     '';
+  const subField = slide.body
+    ? 'body'
+    : slide.pillLabel
+      ? 'pillLabel'
+      : 'body';
   const handle = slide.handle || '@alejita_makeup';
   const photo = slide.image1 || './images/alejita-2.jpg';
 
@@ -42,31 +52,29 @@ export function renderThemeSpecificSlide({
             alignItems: 'center',
           }}
         >
-          {/* Flanking chartreuse starbursts */}
-          <StarburstBackdrop
-            color="#A8C832"
-            size={150}
-            style={{
-              position: 'absolute',
-              top: '150px',
-              left: '-24px',
-              transform: `rotate(${isFrameB ? 18 : 0}deg)`,
-              zIndex: 1,
-              pointerEvents: 'none',
-            }}
-          />
-          <StarburstBackdrop
-            color="#A8C832"
-            size={130}
-            style={{
-              position: 'absolute',
-              bottom: '130px',
-              right: '-20px',
-              transform: `rotate(${isFrameB ? -16 : 6}deg)`,
-              zIndex: 1,
-              pointerEvents: 'none',
-            }}
-          />
+          <CanvaBox
+            elementKey="star1"
+            {...boxProps}
+            style={{ position: 'absolute', top: '150px', left: '-24px', zIndex: 1 }}
+          >
+            <StarburstBackdrop
+              color="#A8C832"
+              size={150}
+              style={{ transform: `rotate(${isFrameB ? 18 : 0}deg)` }}
+            />
+          </CanvaBox>
+
+          <CanvaBox
+            elementKey="star2"
+            {...boxProps}
+            style={{ position: 'absolute', bottom: '130px', right: '-20px', zIndex: 1 }}
+          >
+            <StarburstBackdrop
+              color="#A8C832"
+              size={130}
+              style={{ transform: `rotate(${isFrameB ? -16 : 6}deg)` }}
+            />
+          </CanvaBox>
 
           {/* Top cutout photo sticker */}
           <CanvaBox elementKey="photo1" {...boxProps} style={{ zIndex: 3, marginTop: '4px' }}>
@@ -84,9 +92,9 @@ export function renderThemeSpecificSlide({
             >
               <img
                 src={photo}
-                alt="Cutout"
+                alt="Foto del slide"
                 draggable={false}
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
               />
             </div>
           </CanvaBox>
@@ -106,7 +114,6 @@ export function renderThemeSpecificSlide({
               color: '#1C1C1C',
             }}
           >
-            {/* Pastel pink tape strip */}
             <div
               style={{
                 position: 'absolute',
@@ -120,14 +127,13 @@ export function renderThemeSpecificSlide({
                 boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
               }}
             />
-            {/* macOS traffic light dots */}
             <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
               <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#E85046' }} />
               <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#F2BD34' }} />
               <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#1FA35B' }} />
             </div>
 
-            <InlineText value={slide.headline || slide.scriptTitle} field={slide.headline ? 'headline' : 'scriptTitle'} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
                 style={{
                   margin: 0,
@@ -143,20 +149,21 @@ export function renderThemeSpecificSlide({
             </InlineText>
 
             {subText && (
-              <div
-                style={{
-                  marginTop: '12px',
-                  fontSize: `${Math.round(15 * fontScale)}px`,
-                  fontStyle: 'italic',
-                  fontWeight: 600,
-                  color: '#3A3A3A',
-                }}
-              >
-                [ {subText} ]
-              </div>
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    marginTop: '12px',
+                    fontSize: `${Math.round(15 * fontScale)}px`,
+                    fontStyle: 'italic',
+                    fontWeight: 600,
+                    color: '#3A3A3A',
+                  }}
+                >
+                  [ {subText} ]
+                </div>
+              </InlineText>
             )}
 
-            {/* Pixel arrow cursor */}
             <svg
               width="24"
               height="24"
@@ -169,9 +176,8 @@ export function renderThemeSpecificSlide({
             </svg>
           </CanvaBox>
 
-          {/* Bottom Chartreuse Wordmark */}
           <CanvaBox elementKey="handle" {...boxProps} style={{ zIndex: 2 }}>
-            <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
               <div
                 style={{
                   fontFamily: "'Instrument Serif', Georgia, serif",
@@ -202,10 +208,9 @@ export function renderThemeSpecificSlide({
             padding: '24px 26px',
           }}
         >
-          {/* Full-bleed background photo */}
           <img
             src={photo}
-            alt="Fondo"
+            alt="Fondo del slide"
             draggable={false}
             style={{
               position: 'absolute',
@@ -226,8 +231,9 @@ export function renderThemeSpecificSlide({
             }}
           />
 
-          {/* Top Social Profile Bar */}
-          <div
+          <CanvaBox
+            elementKey="profileBar"
+            {...boxProps}
             style={{
               position: 'relative',
               zIndex: 2,
@@ -253,7 +259,9 @@ export function renderThemeSpecificSlide({
                 <div style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   ALEJITA MAKEUP
                 </div>
-                <div style={{ fontSize: '11px', fontStyle: 'italic', opacity: 0.9 }}>{handle}</div>
+                <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <div style={{ fontSize: '11px', fontStyle: 'italic', opacity: 0.9 }}>{handle}</div>
+                </InlineText>
               </div>
             </div>
             <div
@@ -268,23 +276,24 @@ export function renderThemeSpecificSlide({
             >
               Follow
             </div>
-          </div>
+          </CanvaBox>
 
-          {/* Center Floating Emoji Pill + Rounded UI Card */}
           <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
             <CanvaBox elementKey="pill" {...boxProps}>
-              <div
-                style={{
-                  backgroundColor: '#F4F4F4',
-                  padding: '6px 16px',
-                  borderRadius: '999px',
-                  fontSize: '18px',
-                  boxShadow: '0 6px 18px rgba(0,0,0,0.2)',
-                  transform: `rotate(${isFrameB ? -4 : 2}deg)`,
-                }}
-              >
-                ✨ 💕 🔥 💄
-              </div>
+              <InlineText value={slide.pillLabel || '✨ 💕 🔥 💄'} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    backgroundColor: '#F4F4F4',
+                    padding: '6px 16px',
+                    borderRadius: '999px',
+                    fontSize: '18px',
+                    boxShadow: '0 6px 18px rgba(0,0,0,0.2)',
+                    transform: `rotate(${isFrameB ? -4 : 2}deg)`,
+                  }}
+                >
+                  {slide.pillLabel || '✨ 💕 🔥 💄'}
+                </div>
+              </InlineText>
             </CanvaBox>
 
             <CanvaBox
@@ -300,10 +309,12 @@ export function renderThemeSpecificSlide({
                 position: 'relative',
               }}
             >
-              <div style={{ fontSize: '11px', fontWeight: 700, color: '#8E8E93', marginBottom: '6px', textTransform: 'uppercase' }}>
-                {slide.tag || 'Makeup Notes'}
-              </div>
-              <InlineText value={slide.headline || slide.scriptTitle} field={slide.headline ? 'headline' : 'scriptTitle'} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <InlineText value={slide.tag || 'Makeup Notes'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div style={{ fontSize: '11px', fontWeight: 700, color: '#8E8E93', marginBottom: '6px', textTransform: 'uppercase' }}>
+                  {slide.tag || 'Makeup Notes'}
+                </div>
+              </InlineText>
+              <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
                 <h2
                   style={{
                     margin: 0,
@@ -318,14 +329,15 @@ export function renderThemeSpecificSlide({
                 </h2>
               </InlineText>
               {subText && (
-                <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
-                  {subText}
-                </p>
+                <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                  <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
+                    {subText}
+                  </p>
+                </InlineText>
               )}
             </CanvaBox>
           </div>
 
-          {/* Bottom Figma Selection Bounding Box */}
           <CanvaBox
             elementKey="handle"
             {...boxProps}
@@ -339,7 +351,6 @@ export function renderThemeSpecificSlide({
               transform: `rotate(${isFrameB ? 2 : -2}deg)`,
             }}
           >
-            {/* 4 white corner anchor squares */}
             {[
               { top: -4, left: -4 },
               { top: -4, right: -4 },
@@ -358,7 +369,9 @@ export function renderThemeSpecificSlide({
                 }}
               />
             ))}
-            <span style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 700 }}>{handle}</span>
+            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <span style={{ color: '#FFFFFF', fontSize: '14px', fontWeight: 700 }}>{handle}</span>
+            </InlineText>
             <span
               style={{
                 position: 'absolute',
@@ -383,8 +396,8 @@ export function renderThemeSpecificSlide({
       const cardImgs = [
         slide.image1 || './images/alejita-1.jpg',
         slide.image2 || './images/alejita-2.jpg',
-        './images/alejita-3.jpg',
-        './images/folclore-makeup.jpg',
+        slide.image1 || './images/alejita-3.jpg',
+        slide.image2 || './images/folclore-makeup.jpg',
       ];
       return (
         <div
@@ -402,15 +415,16 @@ export function renderThemeSpecificSlide({
             alignItems: 'center',
           }}
         >
-          {/* Radial tilted moodboard cards */}
           {[
             { top: '26px', left: '24px', rot: -8 },
             { top: '24px', right: '26px', rot: 7 },
             { bottom: '28px', left: '28px', rot: 6 },
             { bottom: '24px', right: '24px', rot: -7 },
           ].map((pos, idx) => (
-            <div
+            <CanvaBox
               key={idx}
+              elementKey={`card${idx}`}
+              {...boxProps}
               style={{
                 position: 'absolute',
                 width: '122px',
@@ -423,11 +437,10 @@ export function renderThemeSpecificSlide({
                 ...pos,
               }}
             >
-              <img src={cardImgs[idx]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
+              <img src={cardImgs[idx]} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+            </CanvaBox>
           ))}
 
-          {/* Center iOS Selection Typography */}
           <CanvaBox
             elementKey="headline"
             {...boxProps}
@@ -441,7 +454,7 @@ export function renderThemeSpecificSlide({
               borderRadius: '12px',
             }}
           >
-            <InlineText value={slide.headline || slide.scriptTitle} field={slide.headline ? 'headline' : 'scriptTitle'} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
                 style={{
                   margin: 0,
@@ -467,32 +480,36 @@ export function renderThemeSpecificSlide({
             </InlineText>
 
             {subText && (
-              <p
-                style={{
-                  margin: '12px 0 14px',
-                  fontFamily: "'Instrument Serif', Georgia, serif",
-                  fontSize: `${Math.round(18 * fontScale)}px`,
-                  color: '#0E0E0E',
-                  lineHeight: 1.25,
-                }}
-              >
-                {subText}
-              </p>
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p
+                  style={{
+                    margin: '12px 0 14px',
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontSize: `${Math.round(18 * fontScale)}px`,
+                    color: '#0E0E0E',
+                    lineHeight: 1.25,
+                  }}
+                >
+                  {subText}
+                </p>
+              </InlineText>
             )}
 
-            <div
-              style={{
-                display: 'inline-block',
-                border: '1.5px solid #007AFF',
-                padding: '3px 12px',
-                fontSize: '14px',
-                fontFamily: "'Instrument Serif', Georgia, serif",
-                color: '#0E0E0E',
-                position: 'relative',
-              }}
-            >
-              by {handle}
-            </div>
+            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <div
+                style={{
+                  display: 'inline-block',
+                  border: '1.5px solid #007AFF',
+                  padding: '3px 12px',
+                  fontSize: '14px',
+                  fontFamily: "'Instrument Serif', Georgia, serif",
+                  color: '#0E0E0E',
+                  position: 'relative',
+                }}
+              >
+                by {handle}
+              </div>
+            </InlineText>
           </CanvaBox>
         </div>
       );
@@ -505,7 +522,7 @@ export function renderThemeSpecificSlide({
           ? slide.bullets
           : [
               subText || 'Preparación hidratante ligera',
-              slide.label1 || 'Color suave en capas finas',
+              slide.caption || 'Color suave en capas finas',
               slide.label2 || 'Acabado luminoso real',
             ];
       return (
@@ -524,15 +541,13 @@ export function renderThemeSpecificSlide({
             color: '#234896',
           }}
         >
-          {/* Corner Metadata */}
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 700, letterSpacing: '0.08em' }}>
             <span>ALEJITA MAKEUP STUDIO</span>
             <span>2026</span>
           </div>
 
-          {/* Centered All-Caps Title + Pill Subtitle */}
           <CanvaBox elementKey="headline" {...boxProps} style={{ textAlign: 'center', margin: '6px 0' }}>
-            <InlineText value={slide.headline || slide.scriptTitle} field={slide.headline ? 'headline' : 'scriptTitle'} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
                 style={{
                   margin: 0,
@@ -548,24 +563,27 @@ export function renderThemeSpecificSlide({
                 {headlineText}
               </h2>
             </InlineText>
-            <div
-              style={{
-                display: 'inline-block',
-                marginTop: '10px',
-                border: '1.5px solid #234896',
-                borderRadius: '999px',
-                padding: '4px 16px',
-                fontSize: '12px',
-                fontWeight: 600,
-              }}
-            >
-              {slide.tag || 'edición makeup artist'}
-            </div>
+            <InlineText value={slide.tag || 'edición makeup artist'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <div
+                style={{
+                  display: 'inline-block',
+                  marginTop: '10px',
+                  border: '1.5px solid #234896',
+                  borderRadius: '999px',
+                  padding: '4px 16px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                }}
+              >
+                {slide.tag || 'edición makeup artist'}
+              </div>
+            </InlineText>
           </CanvaBox>
 
-          {/* Numbered Product / Tip Grid (01)-(03) */}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', alignItems: 'center' }}>
-            <div
+            <CanvaBox
+              elementKey="photo1"
+              {...boxProps}
               style={{
                 backgroundColor: '#FFFFFF',
                 border: '1.5px solid #234896',
@@ -577,12 +595,15 @@ export function renderThemeSpecificSlide({
               <img
                 src={photo}
                 alt=""
-                style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '8px' }}
+                draggable={false}
+                style={{ width: '100%', height: '160px', objectFit: 'cover', borderRadius: '8px', pointerEvents: 'none' }}
               />
-              <div style={{ marginTop: '6px', fontSize: '11px', fontWeight: 700 }}>(01) {slide.label1 || 'LOOK PRINCIPAL'}</div>
-            </div>
+              <InlineText value={slide.label1 || 'LOOK PRINCIPAL'} field="label1" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div style={{ marginTop: '6px', fontSize: '11px', fontWeight: 700 }}>(01) {slide.label1 || 'LOOK PRINCIPAL'}</div>
+              </InlineText>
+            </CanvaBox>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {items.slice(0, 3).map((txt, idx) => (
                 <div
                   key={idx}
@@ -602,23 +623,26 @@ export function renderThemeSpecificSlide({
                   {txt}
                 </div>
               ))}
-            </div>
+            </CanvaBox>
           </div>
 
-          {/* Bottom Catalog Legend */}
-          <div
-            style={{
-              borderTop: '1px solid rgba(35,72,150,0.25)',
-              paddingTop: '10px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              fontSize: '11px',
-              fontWeight: 600,
-            }}
-          >
-            <span>CATÁLOGO VISUAL • {handle}</span>
-            <span>4:5 EDITORIAL</span>
-          </div>
+          <CanvaBox elementKey="handle" {...boxProps}>
+            <div
+              style={{
+                borderTop: '1px solid rgba(35,72,150,0.25)',
+                paddingTop: '10px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '11px',
+                fontWeight: 600,
+              }}
+            >
+              <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <span>CATÁLOGO VISUAL • {handle}</span>
+              </InlineText>
+              <span>4:5 EDITORIAL</span>
+            </div>
+          </CanvaBox>
         </div>
       );
     }
@@ -640,39 +664,29 @@ export function renderThemeSpecificSlide({
             justifyContent: 'center',
           }}
         >
-          {/* Metallic gold star stickers */}
-          <svg
-            width="52"
-            height="52"
-            viewBox="0 0 64 64"
-            style={{
-              position: 'absolute',
-              top: '26px',
-              left: '26px',
-              zIndex: 3,
-              transform: `rotate(${isFrameB ? -14 : 6}deg)`,
-            }}
-            aria-hidden="true"
-          >
-            <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
-          </svg>
-          <svg
-            width="46"
-            height="46"
-            viewBox="0 0 64 64"
-            style={{
-              position: 'absolute',
-              bottom: '28px',
-              right: '28px',
-              zIndex: 3,
-              transform: `rotate(${isFrameB ? 16 : -8}deg)`,
-            }}
-            aria-hidden="true"
-          >
-            <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
-          </svg>
+          <CanvaBox elementKey="star1" {...boxProps} style={{ position: 'absolute', top: '26px', left: '26px', zIndex: 3 }}>
+            <svg
+              width="52"
+              height="52"
+              viewBox="0 0 64 64"
+              style={{ transform: `rotate(${isFrameB ? -14 : 6}deg)` }}
+              aria-hidden="true"
+            >
+              <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
+            </svg>
+          </CanvaBox>
+          <CanvaBox elementKey="star2" {...boxProps} style={{ position: 'absolute', bottom: '28px', right: '28px', zIndex: 3 }}>
+            <svg
+              width="46"
+              height="46"
+              viewBox="0 0 64 64"
+              style={{ transform: `rotate(${isFrameB ? 16 : -8}deg)` }}
+              aria-hidden="true"
+            >
+              <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
+            </svg>
+          </CanvaBox>
 
-          {/* Centered Black-Bezeled Tablet with Ruled Notebook Paper */}
           <CanvaBox
             elementKey="headline"
             {...boxProps}
@@ -694,23 +708,25 @@ export function renderThemeSpecificSlide({
                 backgroundColor: '#F2F3F5',
                 backgroundImage: 'repeating-linear-gradient(to bottom, transparent, transparent 31px, #BDBFC4 32px)',
                 borderRadius: '14px',
-                padding: '28px 24px',
+                padding: '24px 22px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 textAlign: 'center',
               }}
             >
-              <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#6C6C70', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                {slide.tag || 'PLANNER DE MAKEUP'}
-              </div>
+              <InlineText value={slide.tag || 'PLANNER DE MAKEUP'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#6C6C70', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  {slide.tag || 'PLANNER DE MAKEUP'}
+                </div>
+              </InlineText>
 
               <div>
-                <InlineText value={slide.headline || slide.scriptTitle} field={slide.headline ? 'headline' : 'scriptTitle'} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
                   <h2
                     style={{
                       margin: 0,
-                      fontSize: `${Math.round(38 * fontScale)}px`,
+                      fontSize: `${Math.round(34 * fontScale)}px`,
                       fontWeight: 800,
                       lineHeight: 1.06,
                       letterSpacing: '-0.03em',
@@ -722,25 +738,35 @@ export function renderThemeSpecificSlide({
                 </InlineText>
 
                 {subText && (
-                  <p style={{ margin: '14px auto 0', maxWidth: '340px', fontSize: `${Math.round(16 * fontScale)}px`, fontWeight: 500, color: '#262626', lineHeight: 1.4 }}>
-                    {subText}
-                  </p>
+                  <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <p style={{ margin: '12px auto 0', maxWidth: '340px', fontSize: `${Math.round(15 * fontScale)}px`, fontWeight: 500, color: '#262626', lineHeight: 1.4 }}>
+                      {subText}
+                    </p>
+                  </InlineText>
+                )}
+
+                {slide.image1 && (
+                  <div style={{ margin: '12px auto 0', width: '130px', height: '130px', borderRadius: '12px', overflow: 'hidden', border: '2px solid #141414' }}>
+                    <img src={slide.image1} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+                  </div>
                 )}
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span
-                  style={{
-                    backgroundColor: '#F2D016',
-                    color: '#141414',
-                    padding: '4px 12px',
-                    borderRadius: '999px',
-                    fontSize: '11.5px',
-                    fontWeight: 800,
-                  }}
-                >
-                  {handle}
-                </span>
+                <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <span
+                    style={{
+                      backgroundColor: '#F2D016',
+                      color: '#141414',
+                      padding: '4px 12px',
+                      borderRadius: '999px',
+                      fontSize: '11.5px',
+                      fontWeight: 800,
+                    }}
+                  >
+                    {handle}
+                  </span>
+                </InlineText>
                 <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#6C6C70' }}>2026</span>
               </div>
             </div>

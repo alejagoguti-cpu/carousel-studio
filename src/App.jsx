@@ -274,7 +274,11 @@ export default function App() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {
-      updateCurrentSlide({ [field]: e.target.result });
+      updateCurrentSlide(
+        field === 'image1'
+          ? { image1: e.target.result, cutoutPrefix: undefined }
+          : { [field]: e.target.result }
+      );
     };
     reader.readAsDataURL(file);
   };
@@ -900,87 +904,109 @@ export default function App() {
 
             {activeTab === 'media' && (
               <div>
-                {(currentSlide.template === 'image-tip' ||
-                  currentSlide.template === 'comparison' ||
-                  currentSlide.template === 'full-collage') && (
-                  <div className="form-group">
-                    <label className="form-label">
-                      {currentSlide.template === 'comparison' ? 'Foto 1 (Izquierda)' : 'Imagen del slide'}
-                    </label>
-                    <label className="upload-box" style={{ display: 'block' }}>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        style={{ display: 'none' }}
-                        onChange={(e) => handleImageUpload('image1', e.target.files?.[0])}
-                      />
-                      <ImagePlus size={18} style={{ marginBottom: '4px', color: 'var(--ui-accent)' }} />
-                      <div style={{ fontSize: '12px', fontWeight: 600 }}>
-                        {currentSlide.image1 ? 'Cambiar imagen 1' : 'Subir imagen 1'}
-                      </div>
-                    </label>
-                    {currentSlide.image1 && (
-                      <button
-                        type="button"
-                        className="btn"
-                        style={{ marginTop: '6px', width: '100%', height: '30px' }}
-                        onClick={() => updateCurrentSlide({ image1: '' })}
-                      >
-                        <X size={13} /> Quitar imagen 1
-                      </button>
-                    )}
+                <div
+                  style={{
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    color: 'var(--ui-accent)',
+                    background: 'var(--ui-accent-soft)',
+                    padding: '6px 10px',
+                    borderRadius: '8px',
+                    marginBottom: '12px',
+                  }}
+                >
+                  Editando fotos del Slide {activeIndex + 1} de {slides.length}
+                </div>
 
-                    <label className="form-label" style={{ marginTop: '10px' }}>
-                      Etiqueta de foto 1
-                    </label>
+                <div className="form-group">
+                  <label className="form-label">
+                    {currentSlide.template === 'comparison'
+                      ? `Foto 1 del Slide ${activeIndex + 1} (Izquierda)`
+                      : `Foto principal del Slide ${activeIndex + 1}`}
+                  </label>
+                  <label className="upload-box" style={{ display: 'block' }}>
                     <input
-                      type="text"
-                      className="form-input"
-                      value={currentSlide.label1}
-                      onChange={(e) => updateCurrentSlide({ label1: e.target.value })}
-                      placeholder="Ej: iPhone 15"
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        handleImageUpload('image1', e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
                     />
-                  </div>
-                )}
+                    <ImagePlus size={18} style={{ marginBottom: '4px', color: 'var(--ui-accent)' }} />
+                    <div style={{ fontSize: '12px', fontWeight: 600 }}>
+                      {currentSlide.image1
+                        ? `Cambiar foto del Slide ${activeIndex + 1}`
+                        : `Subir foto para Slide ${activeIndex + 1}`}
+                    </div>
+                  </label>
+                  {currentSlide.image1 && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ marginTop: '6px', width: '100%', height: '30px' }}
+                      onClick={() => updateCurrentSlide({ image1: '', cutoutPrefix: undefined })}
+                    >
+                      <X size={13} /> Quitar foto 1
+                    </button>
+                  )}
 
-                {currentSlide.template === 'comparison' && (
-                  <div className="form-group">
-                    <label className="form-label">Foto 2 (Derecha)</label>
-                    <label className="upload-box" style={{ display: 'block' }}>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        style={{ display: 'none' }}
-                        onChange={(e) => handleImageUpload('image2', e.target.files?.[0])}
-                      />
-                      <ImagePlus size={18} style={{ marginBottom: '4px', color: 'var(--ui-accent)' }} />
-                      <div style={{ fontSize: '12px', fontWeight: 600 }}>
-                        {currentSlide.image2 ? 'Cambiar imagen 2' : 'Subir imagen 2'}
-                      </div>
-                    </label>
-                    {currentSlide.image2 && (
-                      <button
-                        type="button"
-                        className="btn"
-                        style={{ marginTop: '6px', width: '100%', height: '30px' }}
-                        onClick={() => updateCurrentSlide({ image2: '' })}
-                      >
-                        <X size={13} /> Quitar imagen 2
-                      </button>
-                    )}
+                  <label className="form-label" style={{ marginTop: '10px' }}>
+                    Etiqueta de foto 1
+                  </label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={currentSlide.label1}
+                    onChange={(e) => updateCurrentSlide({ label1: e.target.value })}
+                    placeholder="Ej: iPhone 15"
+                  />
+                </div>
 
-                    <label className="form-label" style={{ marginTop: '10px' }}>
-                      Etiqueta de foto 2
-                    </label>
+                <div className="form-group">
+                  <label className="form-label">
+                    Segunda foto del Slide {activeIndex + 1} (comparativa / moodboard)
+                  </label>
+                  <label className="upload-box" style={{ display: 'block' }}>
                     <input
-                      type="text"
-                      className="form-input"
-                      value={currentSlide.label2}
-                      onChange={(e) => updateCurrentSlide({ label2: e.target.value })}
-                      placeholder="Ej: Sony Alpha 6400"
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        handleImageUpload('image2', e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
                     />
-                  </div>
-                )}
+                    <ImagePlus size={18} style={{ marginBottom: '4px', color: 'var(--ui-accent)' }} />
+                    <div style={{ fontSize: '12px', fontWeight: 600 }}>
+                      {currentSlide.image2
+                        ? `Cambiar foto 2 del Slide ${activeIndex + 1}`
+                        : `Subir foto 2 para Slide ${activeIndex + 1}`}
+                    </div>
+                  </label>
+                  {currentSlide.image2 && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ marginTop: '6px', width: '100%', height: '30px' }}
+                      onClick={() => updateCurrentSlide({ image2: '' })}
+                    >
+                      <X size={13} /> Quitar foto 2
+                    </button>
+                  )}
+
+                  <label className="form-label" style={{ marginTop: '10px' }}>
+                    Etiqueta de foto 2
+                  </label>
+                  <input
+                    type="text"
+                    className="form-input"
+                    value={currentSlide.label2}
+                    onChange={(e) => updateCurrentSlide({ label2: e.target.value })}
+                    placeholder="Ej: Sony Alpha 6400"
+                  />
+                </div>
 
                 <div className="form-group">
                   <label className="form-label">Stickers y Doodles SVG</label>

@@ -798,18 +798,24 @@ export default function SlideCanvas({
         return (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+              <CanvaBox elementKey="header" {...boxProps}>
+                <InlineText value={slide.scriptTitle || slide.tag} field={slide.scriptTitle ? 'scriptTitle' : 'tag'} editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+                </InlineText>
+              </CanvaBox>
               {slide.showStars && (
-                <PinkStarDoodle
-                  color={theme.accentBg}
-                  stroke={theme.accentInk}
-                  size={34}
-                  style={{ transform: 'rotate(12deg)' }}
-                />
+                <CanvaBox elementKey="star" {...boxProps}>
+                  <PinkStarDoodle
+                    color={theme.accentBg}
+                    stroke={theme.accentInk}
+                    size={34}
+                    style={{ transform: `rotate(${isFrameB ? -6 : 12}deg)` }}
+                  />
+                </CanvaBox>
               )}
             </div>
 
-            <div style={{ margin: '12px 0' }}>
+            <CanvaBox elementKey="photo1" {...boxProps} style={{ margin: '12px 0' }}>
               <PhotoFrame
                 src={slide.image1}
                 illustration={slide.illustration1}
@@ -818,36 +824,48 @@ export default function SlideCanvas({
                 height="275px"
                 placeholder="Sube captura o foto de producto"
               />
-            </div>
+            </CanvaBox>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {slide.body && (
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: '19px',
-                    lineHeight: 1.42,
-                    fontWeight: 500,
-                    color: theme.ink,
-                  }}
-                >
-                  {slide.body}
-                </p>
+                <CanvaBox elementKey="body" {...boxProps}>
+                  <InlineText value={slide.body} field="body" editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: `${Math.round(19 * fontScale)}px`,
+                        lineHeight: 1.42,
+                        fontWeight: 500,
+                        color: theme.ink,
+                      }}
+                    >
+                      {slide.body}
+                    </p>
+                  </InlineText>
+                </CanvaBox>
               )}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <HandleBadge handle={slide.handle} theme={theme} rotate={-2} />
+                <CanvaBox elementKey="handle" {...boxProps}>
+                  <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    <HandleBadge handle={slide.handle} theme={theme} rotate={-2} />
+                  </InlineText>
+                </CanvaBox>
                 {slide.caption && (
-                  <span
-                    style={{
-                      fontFamily: theme.serifFont,
-                      fontStyle: 'italic',
-                      fontSize: '16px',
-                      color: theme.ink,
-                      opacity: 0.72,
-                    }}
-                  >
-                    {slide.caption}
-                  </span>
+                  <CanvaBox elementKey="caption" {...boxProps}>
+                    <InlineText value={slide.caption} field="caption" editable={editable} onUpdateSlide={onUpdateSlide}>
+                      <span
+                        style={{
+                          fontFamily: theme.serifFont,
+                          fontStyle: 'italic',
+                          fontSize: '16px',
+                          color: theme.ink,
+                          opacity: 0.72,
+                        }}
+                      >
+                        {slide.caption}
+                      </span>
+                    </InlineText>
+                  </CanvaBox>
                 )}
               </div>
             </div>
@@ -857,51 +875,69 @@ export default function SlideCanvas({
       case 'diagram':
         return (
           <>
-            <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+            <CanvaBox elementKey="header" {...boxProps}>
+              <InlineText value={slide.scriptTitle || slide.tag} field={slide.scriptTitle ? 'scriptTitle' : 'tag'} editable={editable} onUpdateSlide={onUpdateSlide}>
+                <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+              </InlineText>
+            </CanvaBox>
 
-            <p
-              style={{
-                margin: '10px 0',
-                fontSize: '20px',
-                lineHeight: 1.45,
-                fontWeight: 500,
-                color: theme.ink,
-              }}
-            >
-              {slide.body || 'Explica aquí tu regla de oro o paso clave.'}
-            </p>
+            <CanvaBox elementKey="body" {...boxProps}>
+              <InlineText value={slide.body} field="body" editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p
+                  style={{
+                    margin: '10px 0',
+                    fontSize: `${Math.round(20 * fontScale)}px`,
+                    lineHeight: 1.45,
+                    fontWeight: 500,
+                    color: theme.ink,
+                  }}
+                >
+                  {slide.body || 'Explica aquí tu regla de oro o paso clave.'}
+                </p>
+              </InlineText>
+            </CanvaBox>
 
             {slide.showDiagram !== false && (
-              <div
-                style={{
-                  backgroundColor: 'rgba(255,255,255,0.6)',
-                  borderRadius: '14px',
-                  border: `1.5px solid rgba(30,30,30,0.12)`,
-                  padding: '10px 12px',
-                }}
-              >
-                <LightingDiagramSVG
-                  ink={theme.ink}
-                  accentBg={theme.accentBg}
-                  accentInk={theme.accentInk}
-                  secondary={theme.secondary}
-                />
-              </div>
+              <CanvaBox elementKey="diagram" {...boxProps}>
+                <div
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.6)',
+                    borderRadius: '14px',
+                    border: `1.5px solid rgba(30,30,30,0.12)`,
+                    padding: '10px 12px',
+                  }}
+                >
+                  <LightingDiagramSVG
+                    ink={theme.ink}
+                    accentBg={theme.accentBg}
+                    accentInk={theme.accentInk}
+                    secondary={theme.secondary}
+                  />
+                </div>
+              </CanvaBox>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <HandleBadge handle={slide.handle} theme={theme} rotate={-1.5} />
+              <CanvaBox elementKey="handle" {...boxProps}>
+                <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <HandleBadge handle={slide.handle} theme={theme} rotate={-1.5} />
+                </InlineText>
+              </CanvaBox>
               {slide.caption && (
-                <span
-                  style={{
-                    fontFamily: theme.serifFont,
-                    fontStyle: 'italic',
-                    fontSize: '16px',
-                    opacity: 0.75,
-                  }}
-                >
-                  {slide.caption}
-                </span>
+                <CanvaBox elementKey="caption" {...boxProps}>
+                  <InlineText value={slide.caption} field="caption" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    <span
+                      style={{
+                        fontFamily: theme.serifFont,
+                        fontStyle: 'italic',
+                        fontSize: '16px',
+                        opacity: 0.75,
+                      }}
+                    >
+                      {slide.caption}
+                    </span>
+                  </InlineText>
+                </CanvaBox>
               )}
             </div>
           </>
@@ -910,7 +946,11 @@ export default function SlideCanvas({
       case 'comparison':
         return (
           <>
-            <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+            <CanvaBox elementKey="header" {...boxProps}>
+              <InlineText value={slide.scriptTitle || slide.tag} field={slide.scriptTitle ? 'scriptTitle' : 'tag'} editable={editable} onUpdateSlide={onUpdateSlide}>
+                <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+              </InlineText>
+            </CanvaBox>
 
             <div
               style={{
@@ -921,24 +961,28 @@ export default function SlideCanvas({
                 marginBottom: '12px',
               }}
             >
-              <PhotoFrame
-                src={slide.image1}
-                illustration={slide.illustration1}
-                label={slide.label1 || 'Opción A'}
-                theme={theme}
-                rotateLabel={-2.5}
-                height="340px"
-                placeholder="Foto 1"
-              />
-              <PhotoFrame
-                src={slide.image2}
-                illustration={slide.illustration2}
-                label={slide.label2 || 'Opción B'}
-                theme={theme}
-                rotateLabel={2.5}
-                height="340px"
-                placeholder="Foto 2"
-              />
+              <CanvaBox elementKey="photo1" {...boxProps}>
+                <PhotoFrame
+                  src={slide.image1}
+                  illustration={slide.illustration1}
+                  label={slide.label1 || 'Opción A'}
+                  theme={theme}
+                  rotateLabel={-2.5}
+                  height="340px"
+                  placeholder="Foto 1"
+                />
+              </CanvaBox>
+              <CanvaBox elementKey="photo2" {...boxProps}>
+                <PhotoFrame
+                  src={slide.image2}
+                  illustration={slide.illustration2}
+                  label={slide.label2 || 'Opción B'}
+                  theme={theme}
+                  rotateLabel={2.5}
+                  height="340px"
+                  placeholder="Foto 2"
+                />
+              </CanvaBox>
             </div>
 
             <div
@@ -951,19 +995,27 @@ export default function SlideCanvas({
               }}
             >
               {slide.caption && (
-                <span
-                  style={{
-                    fontFamily: theme.serifFont,
-                    fontStyle: 'italic',
-                    fontSize: '20px',
-                    color: theme.ink,
-                    opacity: 0.8,
-                  }}
-                >
-                  {slide.caption}
-                </span>
+                <CanvaBox elementKey="caption" {...boxProps}>
+                  <InlineText value={slide.caption} field="caption" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    <span
+                      style={{
+                        fontFamily: theme.serifFont,
+                        fontStyle: 'italic',
+                        fontSize: '20px',
+                        color: theme.ink,
+                        opacity: 0.8,
+                      }}
+                    >
+                      {slide.caption}
+                    </span>
+                  </InlineText>
+                </CanvaBox>
               )}
-              <HandleBadge handle={slide.handle} theme={theme} rotate={-1.5} />
+              <CanvaBox elementKey="handle" {...boxProps}>
+                <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <HandleBadge handle={slide.handle} theme={theme} rotate={-1.5} />
+                </InlineText>
+              </CanvaBox>
             </div>
           </>
         );
