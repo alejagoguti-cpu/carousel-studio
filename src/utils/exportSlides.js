@@ -213,8 +213,10 @@ export async function exportFullReelVideo(
   nodesB,
   filenameBase = 'reel-alejita-makeup',
   aspect = '9:16',
-  sceneDurationMs = 1500,
-  preferShare = false
+  sceneDurationMs = 1100,
+  preferShare = false,
+  audioUrl = null,
+  withBeatAudio = true
 ) {
   const validPairs = nodesA
     .map((a, idx) => ({ a, b: nodesB[idx] || a }))
@@ -243,6 +245,54 @@ export async function exportFullReelVideo(
   const ctx = canvas.getContext('2d');
   ctx.drawImage(sceneImages[0].imgA, 0, 0, outW, outH);
 
+  let audioCtx = null;
+  let audioSource = null;
+  let combinedStream = canvas.captureStream(30);
+
+  if (withBeatAudio || audioUrl) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioCtx = new AudioCtx();
+        const dest = audioCtx.createMediaStreamDestination();
+        if (audioUrl) {
+          const res = await fetch(audioUrl);
+          const arr = await res.arrayBuffer();
+          const buf = await audioCtx.decodeAudioData(arr);
+          audioSource = audioCtx.createBufferSource();
+          audioSource.buffer = buf;
+          audioSource.loop = true;
+          audioSource.connect(dest);
+          audioSource.start();
+        }
+        const tracks = [...combinedStream.getVideoTracks(), ...dest.stream.getAudioTracks()];
+        combinedStream = new MediaStream(tracks);
+        combinedStream._audioDest = dest;
+      }
+    } catch {
+      // Fallback to silent video if Web Audio fails
+    }
+  }
+
+  const playPop = (freq = 520) => {
+    if (!audioCtx || audioUrl || !combinedStream._audioDest) return;
+    try {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.45, audioCtx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(combinedStream._audioDest);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    } catch {
+      // ignore
+    }
+  };
+
   const mimeTypes = [
     'video/mp4;codecs=avc1.42E01E',
     'video/mp4',
@@ -252,10 +302,9 @@ export async function exportFullReelVideo(
   const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
   const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
 
-  const stream = canvas.captureStream(30);
   const recorder = mimeType
-    ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6500000 })
-    : new MediaRecorder(stream);
+    ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 6500000 })
+    : new MediaRecorder(combinedStream);
 
   const chunks = [];
   recorder.ondataavailable = (e) => {
@@ -272,14 +321,30 @@ export async function exportFullReelVideo(
 
   for (let s = 0; s < sceneImages.length; s += 1) {
     const { imgA, imgB } = sceneImages[s];
-    const beats = Math.max(2, Math.round(sceneDurationMs / 300));
+    playPop(s % 2 === 0 ? 580 : 480);
+    const beats = Math.max(2, Math.round(sceneDurationMs / 275));
     for (let b = 0; b < beats; b += 1) {
       ctx.drawImage(b % 2 === 0 ? imgA : imgB, 0, 0, outW, outH);
-      await new Promise((r) => setTimeout(r, 300));
+      await new Promise((r) => setTimeout(r, 275));
     }
   }
 
   recorder.stop();
+  if (audioSource) {
+    try {
+      audioSource.stop();
+    } catch {
+      // ignore
+    }
+  }
+  if (audioCtx) {
+    try {
+      await audioCtx.close();
+    } catch {
+      // ignore
+    }
+  }
+
   const blob = await donePromise;
   const file = new File([blob], `${filenameBase}.${ext}`, { type: blob.type });
 

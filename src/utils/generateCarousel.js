@@ -476,3 +476,94 @@ export function generateCarouselFromTopic({
     igHashtags,
   };
 }
+
+export function generateReelScript({ topic, handle = '@alejita_makeup' }) {
+  const cleaned = cleanTopic(topic) || 'Mi historia en el maquillaje';
+  const category = detectCategory(cleaned);
+  const base = generateCarouselFromTopic({ topic: cleaned, styleId: 'reel-scrapbook', handle, format: '9:16' });
+
+  const voiceovers = [
+    `Holaa, hoy te cuento sobre ${cleaned.toLowerCase()}.`,
+    base.slides[1]?.body || 'Este es el truco que lo cambia todo.',
+    `Tres cosas clave: ${(base.slides[2]?.bullets || []).join(', ')}.`,
+    `Mira la diferencia entre ${base.slides[3]?.label1 || 'antes'} y ${base.slides[3]?.label2 || 'después'}.`,
+    `En resumen: ${(base.slides[4]?.diagramNodes || []).join(', luego ')}.`,
+    `Guarda este Reel y sígueme en ${handle} para más tips.`,
+  ];
+
+  const scenes = base.slides.map((s, idx) => ({
+    id: s.id,
+    sceneNumber: idx + 1,
+    label: s.tag || `ESCENA 0${idx + 1}`,
+    template: s.template,
+    sceneBg: s.sceneBg || 'stripes',
+    headline: s.headline,
+    scriptTitle: s.scriptTitle,
+    body: s.body,
+    bullets: s.bullets,
+    label1: s.label1,
+    label2: s.label2,
+    diagramNodes: s.diagramNodes,
+    pillLabel: s.pillLabel,
+    voiceover: voiceovers[idx] || s.body || s.headline,
+    durationMs: 1100,
+  }));
+
+  return {
+    topic: cleaned,
+    category,
+    handle,
+    hook: scenes[0].headline,
+    voiceoverFull: scenes.map((sc) => sc.voiceover).join(' '),
+    scenes,
+    igCaption: base.igCaption,
+    igHashtags: base.igHashtags,
+  };
+}
+
+export function buildReelFromStoryboard({
+  script,
+  styleId = 'reel-scrapbook',
+  handle = '@alejita_makeup',
+  images = [],
+  animated = true,
+  sceneDurationMs = 1100,
+}) {
+  const uid = Date.now().toString(36);
+  const theme = THEME_PRESETS.find((t) => t.id === styleId) || THEME_PRESETS.find((t) => t.id === 'reel-scrapbook') || THEME_PRESETS[0];
+  const defaultImgs = ['./images/alejita-2.jpg', './images/alejita-1.jpg', './images/alejita-3.jpg', './images/folclore-1.jpg'];
+
+  const slides = (script?.scenes || []).map((sc, idx) => ({
+    id: `reel-${uid}-${idx + 1}`,
+    template: sc.template || 'cover',
+    animated,
+    sceneBg: sc.sceneBg || 'stripes',
+    headline: sc.headline || '',
+    scriptTitle: sc.scriptTitle || '',
+    tag: sc.label || `ESCENA 0${idx + 1}`,
+    pillLabel: sc.pillLabel || 'makeup ✨',
+    body: sc.body || sc.voiceover || '',
+    bullets: sc.bullets || [],
+    label1: sc.label1 || 'Antes',
+    label2: sc.label2 || 'Después',
+    diagramType: 'flowchart',
+    diagramNodes: sc.diagramNodes || undefined,
+    handle,
+    image1: images[idx % Math.max(1, images.length)] || defaultImgs[idx % defaultImgs.length],
+    image2: images[(idx + 1) % Math.max(1, images.length)] || defaultImgs[(idx + 1) % defaultImgs.length],
+    showStars: true,
+    showCamera: idx === 0,
+  }));
+
+  const short = (script?.topic || 'Reel').trim();
+  return {
+    id: `reel-${uid}`,
+    name: `🎬 ${short.length > 22 ? `${short.slice(0, 20)}…` : short}`,
+    aspect: '9:16',
+    sceneDurationMs,
+    slides,
+    theme,
+    igCaption: script?.igCaption || '',
+    igHashtags: script?.igHashtags || '',
+  };
+}

@@ -39,7 +39,11 @@ import {
   exportSingleSlidePng,
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
-import { generateCarouselFromTopic } from './utils/generateCarousel';
+import {
+  buildReelFromStoryboard,
+  generateCarouselFromTopic,
+  generateReelScript,
+} from './utils/generateCarousel';
 
 const STORAGE_KEY = 'carousel_studio_v13';
 
@@ -79,6 +83,12 @@ export default function App() {
   const [selectedEl, setSelectedEl] = useState(null);
   const [animFrame, setAnimFrame] = useState(0);
   const [showTopicModal, setShowTopicModal] = useState(false);
+  const [showReelWizard, setShowReelWizard] = useState(false);
+  const [reelStep, setReelStep] = useState(1);
+  const [reelScript, setReelScript] = useState(null);
+  const [reelAudioUrl, setReelAudioUrl] = useState(null);
+  const [reelAudioName, setReelAudioName] = useState('');
+  const [reelPaceMs, setReelPaceMs] = useState(1100);
   const [showRedesignModal, setShowRedesignModal] = useState(false);
   const [topicInput, setTopicInput] = useState('');
   const [topicFormat, setTopicFormat] = useState('4:5');
@@ -93,6 +103,7 @@ export default function App() {
 
   const exportRefs = useRef([]);
   const exportRefsB = useRef([]);
+  const reelAudioRef = useRef(null);
   const animRefA = useRef(null);
   const animRefB = useRef(null);
 
@@ -103,12 +114,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isPlayingReel || slides.length <= 1) return undefined;
+    if (!isPlayingReel) {
+      if (reelAudioRef.current) {
+        reelAudioRef.current.pause();
+        reelAudioRef.current.currentTime = 0;
+      }
+      return undefined;
+    }
+    if (reelAudioRef.current && reelAudioUrl) {
+      reelAudioRef.current.play().catch(() => {});
+    }
+    if (slides.length <= 1) return undefined;
     const id = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 1100);
+    }, reelPaceMs || 1100);
     return () => clearInterval(id);
-  }, [isPlayingReel, slides.length]);
+  }, [isPlayingReel, slides.length, reelPaceMs, reelAudioUrl]);
 
   const effectiveScale =
     viewportWidth <= 600
@@ -594,8 +615,10 @@ export default function App() {
         nodesB,
         `reel-alejita-${aspect === '9:16' ? '9x16' : '4x5'}`,
         aspect,
-        1100,
-        viewportWidth <= 860
+        reelPaceMs || 1100,
+        viewportWidth <= 860,
+        reelAudioUrl,
+        true
       );
       if (result === 'shared') {
         setStatusMsg('Reel listo para guardar o subir a Instagram');
@@ -654,12 +677,13 @@ export default function App() {
             type="button"
             className="btn btn-soft"
             onClick={() => {
-              setTopicFormat('9:16');
+              setReelStep(1);
+              setReelScript(null);
               setTopicStyle('reel-scrapbook');
               setTopicAnimated(true);
-              setShowTopicModal(true);
+              setShowReelWizard(true);
             }}
-            title="Escribe un tema y crea un Reel 9:16 animado automáticamente"
+            title="Crea tu Reel paso a paso: 1. Guion → 2. Storyboard → 3. Audio → 4. Animación"
           >
             <Film size={15} />
             Crear Reel
@@ -2071,6 +2095,420 @@ export default function App() {
                   : 'Generar carrusel completo (5 slides + Copy IG)'}
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      <audio ref={reelAudioRef} src={reelAudioUrl || undefined} loop style={{ display: 'none' }} />
+
+      {/* 4-Step Reel Production Wizard (1. Guion -> 2. Storyboard -> 3. Audio -> 4. Animación) */}
+      {showReelWizard && (
+        <div className="modal-backdrop" onClick={() => setShowReelWizard(false)}>
+          <div className="modal-card" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Film size={18} style={{ color: 'var(--ui-accent)' }} />
+                <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                  🎬 Estudio de Reels 9:16
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="mini-icon-btn"
+                onClick={() => setShowReelWizard(false)}
+                aria-label="Cerrar"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* 4-step progress pills */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '16px' }}>
+              {[
+                { num: 1, label: '1. Guion' },
+                { num: 2, label: '2. Storyboard' },
+                { num: 3, label: '3. Audio' },
+                { num: 4, label: '4. Animación' },
+              ].map((st) => {
+                const active = reelStep === st.num;
+                const unlocked = st.num === 1 || Boolean(reelScript);
+                return (
+                  <button
+                    key={st.num}
+                    type="button"
+                    disabled={!unlocked}
+                    onClick={() => unlocked && setReelStep(st.num)}
+                    style={{
+                      padding: '7px 6px',
+                      borderRadius: '10px',
+                      border: active ? '2px solid var(--ui-accent)' : '1px solid var(--ui-border)',
+                      backgroundColor: active ? 'rgba(107, 45, 70, 0.1)' : '#FFFFFF',
+                      color: active ? 'var(--ui-accent)' : unlocked ? '#1E1E1E' : '#A8A29E',
+                      fontSize: '11.5px',
+                      fontWeight: active ? 800 : 600,
+                      cursor: unlocked ? 'pointer' : 'not-allowed',
+                    }}
+                  >
+                    {st.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* STEP 1: GUION */}
+            {reelStep === 1 && (
+              <div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reel-topic-input">
+                    Paso 1: ¿De qué trata tu Reel?
+                  </label>
+                  <textarea
+                    id="reel-topic-input"
+                    autoFocus
+                    className="form-textarea"
+                    style={{ minHeight: '80px' }}
+                    value={topicInput}
+                    onChange={(e) => setTopicInput(e.target.value)}
+                    placeholder="Ej: cómo empezó mi pasión por el maquillaje siendo bailarina..."
+                  />
+                </div>
+
+                <div className="topic-chips">
+                  {[
+                    'Mi historia en el maquillaje en 15s',
+                    '3 errores de makeup que ya no hago',
+                    'Un día conmigo en mi estudio',
+                    'Lo que compro por "inversión de negocio"',
+                  ].map((idea) => (
+                    <button
+                      key={idea}
+                      type="button"
+                      className="topic-chip"
+                      onClick={() => setTopicInput(idea)}
+                    >
+                      {idea}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">Tus fotos para los recortes (opcional, hasta 4)</label>
+                  <label className="upload-box" style={{ display: 'block', padding: '10px' }}>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      style={{ display: 'none' }}
+                      onChange={(e) => handleTopicImagesUpload(e.target.files)}
+                    />
+                    <ImagePlus size={18} style={{ color: 'var(--ui-accent)', marginBottom: '3px' }} />
+                    <div style={{ fontSize: '12px', fontWeight: 600 }}>
+                      {topicImages.length > 0
+                        ? `${topicImages.length} foto(s) lista(s)`
+                        : 'Toca aquí para subir fotos de tu galería'}
+                    </div>
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ width: '100%', height: '42px', fontSize: '13.5px' }}
+                  disabled={!topicInput.trim()}
+                  onClick={() => {
+                    const script = generateReelScript({
+                      topic: topicInput,
+                      handle: currentSlide?.handle || '@alejita_makeup',
+                    });
+                    setReelScript(script);
+                    setReelStep(2);
+                  }}
+                >
+                  <Sparkles size={15} />
+                  1. Generar Guion →
+                </button>
+              </div>
+            )}
+
+            {/* STEP 2: STORYBOARD */}
+            {reelStep === 2 && reelScript && (
+              <div>
+                <p style={{ margin: '0 0 10px', fontSize: '12px', color: 'var(--ui-text-muted)' }}>
+                  Paso 2: Revisa o edita el guion y el recorte de cada escena del Storyboard:
+                </p>
+                <div style={{ maxHeight: '46vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px', marginBottom: '14px' }}>
+                  {reelScript.scenes.map((sc, idx) => (
+                    <div
+                      key={sc.id}
+                      style={{
+                        border: '1px solid var(--ui-border)',
+                        borderRadius: '12px',
+                        padding: '10px 12px',
+                        backgroundColor: '#FAF8F6',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--ui-accent)' }}>
+                          {sc.label}
+                        </span>
+                        <select
+                          className="form-select"
+                          style={{ width: 'auto', fontSize: '11.5px', padding: '3px 8px' }}
+                          value={sc.sceneBg}
+                          onChange={(e) => {
+                            const nextScenes = reelScript.scenes.map((item, i) =>
+                              i === idx ? { ...item, sceneBg: e.target.value } : item
+                            );
+                            setReelScript({ ...reelScript, scenes: nextScenes });
+                          }}
+                        >
+                          <option value="stripes">Rayas Azul &amp; Blanco</option>
+                          <option value="navy-kraft">Papel Kraft + Megáfono</option>
+                          <option value="navy-bubble">Grilla Azul + Burbuja</option>
+                          <option value="crimson-note">Nota con Cinta + Vinotinto</option>
+                          <option value="lamp-spotlight">Lámpara + Spotlight</option>
+                          <option value="emerald-grid">Tapete Verde Esmeralda</option>
+                          <option value="navy-stars">Azul Marino + Estrellas</option>
+                          <option value="gingham">Gingham Pastel</option>
+                        </select>
+                      </div>
+                      <input
+                        type="text"
+                        className="form-input"
+                        style={{ fontSize: '12.5px', padding: '6px 8px', fontWeight: 700 }}
+                        value={sc.headline}
+                        placeholder="Texto principal en pantalla"
+                        onChange={(e) => {
+                          const nextScenes = reelScript.scenes.map((item, i) =>
+                            i === idx ? { ...item, headline: e.target.value } : item
+                          );
+                          setReelScript({ ...reelScript, scenes: nextScenes });
+                        }}
+                      />
+                      <input
+                        type="text"
+                        className="form-input"
+                        style={{ fontSize: '12px', padding: '5px 8px' }}
+                        value={sc.voiceover}
+                        placeholder="Voz en off / guion de esta escena"
+                        onChange={(e) => {
+                          const nextScenes = reelScript.scenes.map((item, i) =>
+                            i === idx ? { ...item, voiceover: e.target.value } : item
+                          );
+                          setReelScript({
+                            ...reelScript,
+                            scenes: nextScenes,
+                            voiceoverFull: nextScenes.map((x) => x.voiceover).join(' '),
+                          });
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" className="btn" onClick={() => setReelStep(1)}>
+                    ← Guion
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ flex: 1, height: '40px' }}
+                    onClick={() => setReelStep(3)}
+                  >
+                    2. Ir a Audio →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: AUDIO */}
+            {reelStep === 3 && reelScript && (
+              <div>
+                <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--ui-text-muted)' }}>
+                  Paso 3: Genera la locución del guion o sube tu canción/audio y elige el ritmo de cortes:
+                </p>
+
+                <div
+                  style={{
+                    border: '1px solid var(--ui-border)',
+                    borderRadius: '12px',
+                    padding: '12px',
+                    backgroundColor: '#FAF8F6',
+                    marginBottom: '12px',
+                  }}
+                >
+                  <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
+                    🎙️ Voz en Off (Guion completo)
+                  </div>
+                  <p style={{ fontSize: '12px', margin: '0 0 10px', lineHeight: 1.4, color: '#44403C' }}>
+                    {reelScript.voiceoverFull}
+                  </p>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      type="button"
+                      className="btn btn-soft"
+                      style={{ fontSize: '12px', height: '34px' }}
+                      onClick={() => {
+                        if (typeof window !== 'undefined' && window.speechSynthesis) {
+                          window.speechSynthesis.cancel();
+                          const utter = new SpeechSynthesisUtterance(reelScript.voiceoverFull);
+                          utter.lang = 'es-CO';
+                          utter.rate = 1.05;
+                          window.speechSynthesis.speak(utter);
+                        }
+                      }}
+                    >
+                      🔊 Escuchar locución
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ fontSize: '12px', height: '34px' }}
+                      onClick={() => window.speechSynthesis?.cancel()}
+                    >
+                      ⏹ Detener
+                    </button>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">🎵 Música o Audio de fondo (opcional, .mp3 / .m4a / .wav)</label>
+                  <label className="upload-box" style={{ display: 'block', padding: '10px' }}>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (reelAudioUrl) URL.revokeObjectURL(reelAudioUrl);
+                        setReelAudioUrl(URL.createObjectURL(file));
+                        setReelAudioName(file.name);
+                      }}
+                    />
+                    <div style={{ fontSize: '12px', fontWeight: 600 }}>
+                      {reelAudioName
+                        ? `🎧 ${reelAudioName} (listo para mezclar en el video)`
+                        : 'Toca para subir audio (si no subes, incluye efecto pop por corte)'}
+                    </div>
+                  </label>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">⚡ Ritmo de animación y cortes</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                    {[
+                      { ms: 900, label: 'Rápido (0.9s)' },
+                      { ms: 1100, label: 'TikTok/Reel (1.1s)' },
+                      { ms: 1500, label: 'Editorial (1.5s)' },
+                    ].map((p) => (
+                      <button
+                        key={p.ms}
+                        type="button"
+                        className={`btn ${reelPaceMs === p.ms ? 'btn-primary' : ''}`}
+                        style={{ height: '36px', fontSize: '11.5px' }}
+                        onClick={() => setReelPaceMs(p.ms)}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" className="btn" onClick={() => setReelStep(2)}>
+                    ← Storyboard
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ flex: 1, height: '40px' }}
+                    onClick={() => setReelStep(4)}
+                  >
+                    3. Ir a Animación →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: ANIMACIÓN */}
+            {reelStep === 4 && reelScript && (
+              <div>
+                <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--ui-text-muted)' }}>
+                  Paso 4: Elige el acabado visual y genera la animación final de tu Reel 9:16:
+                </p>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="reel-style-select">
+                    Estilo visual del Reel
+                  </label>
+                  <select
+                    id="reel-style-select"
+                    className="form-select"
+                    value={topicStyle}
+                    onChange={(e) => setTopicStyle(e.target.value)}
+                  >
+                    <option value="reel-scrapbook">Reel Scrapbook 9:16 (Recortes)</option>
+                    <option value="figma-social">Figma Social UI</option>
+                    <option value="ios-notes">Apple Notes Beauty</option>
+                    <option value="butter-sticker">Sticker Mantequilla</option>
+                    <option value="ios-stories">iOS Stories Selection</option>
+                    <option value="coquette-cam">Coquette Digicam</option>
+                    <option value="calendar-favs">Calendario Scrapbook</option>
+                  </select>
+                </div>
+
+                <label className="toggle-row" style={{ marginBottom: '16px' }}>
+                  <span>Animación Stop-Motion entre escenas</span>
+                  <input
+                    type="checkbox"
+                    checked={topicAnimated}
+                    onChange={(e) => setTopicAnimated(e.target.checked)}
+                  />
+                </label>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" className="btn" onClick={() => setReelStep(3)}>
+                    ← Audio
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ flex: 1, height: '42px', fontSize: '13.5px' }}
+                    onClick={() => {
+                      const pack = buildReelFromStoryboard({
+                        script: reelScript,
+                        styleId: topicStyle,
+                        handle: currentSlide?.handle || '@alejita_makeup',
+                        images: topicImages,
+                        animated: topicAnimated,
+                        sceneDurationMs: reelPaceMs,
+                      });
+                      setCustomPacks((prev) => [pack, ...prev]);
+                      setActivePackId(pack.id);
+                      setSlides(pack.slides);
+                      setTheme(pack.theme);
+                      setAspect('9:16');
+                      setIgCaption(pack.igCaption);
+                      setIgHashtags(pack.igHashtags);
+                      setActiveIndex(0);
+                      setSelectedEl(null);
+                      setShowReelWizard(false);
+                      setIsPlayingReel(true);
+                      setStatusMsg('🎬 Reel animado generado — reproduciendo vista previa');
+                      setTimeout(() => setStatusMsg(''), 2800);
+                    }}
+                  >
+                    <Sparkles size={15} />
+                    4. Generar Animación y Abrir Reel
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
