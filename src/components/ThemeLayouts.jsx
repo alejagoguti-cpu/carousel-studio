@@ -148,7 +148,7 @@ export function renderThemeSpecificSlide({
                       margin: 0,
                       fontSize: `${Math.round(30 * fontScale)}px`,
                       fontWeight: 800,
-                      lineHeight: 1.08,
+                      lineHeight: 1.38,
                       letterSpacing: '-0.025em',
                       color: '#1A1A1A',
                     }}
@@ -156,10 +156,12 @@ export function renderThemeSpecificSlide({
                     <span
                       style={{
                         backgroundColor: '#FADCE6',
-                        padding: '2px 6px',
+                        padding: '1px 6px',
                         borderRadius: '4px',
                         borderLeft: '2px solid #B91C4A',
                         borderRight: '2px solid #B91C4A',
+                        boxDecorationBreak: 'clone',
+                        WebkitBoxDecorationBreak: 'clone',
                       }}
                     >
                       {headlineText}
@@ -1630,7 +1632,7 @@ export function renderThemeSpecificSlide({
                     fontFamily: "'Plus Jakarta Sans', sans-serif",
                     fontSize: `${Math.round(36 * fontScale)}px`,
                     fontWeight: 800,
-                    lineHeight: 1.08,
+                    lineHeight: 1.36,
                     letterSpacing: '-0.02em',
                     color: '#FFFFFF',
                   }}
@@ -1638,9 +1640,10 @@ export function renderThemeSpecificSlide({
                   <span
                     style={{
                       backgroundColor: 'rgba(10, 116, 200, 0.85)',
-                      padding: '2px 8px',
+                      padding: '1px 8px',
                       borderRadius: '4px',
                       boxDecorationBreak: 'clone',
+                      WebkitBoxDecorationBreak: 'clone',
                     }}
                   >
                     {headlineText}
