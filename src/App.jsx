@@ -700,12 +700,13 @@ export default function App() {
             <Palette size={15} />
             Rediseñar
           </button>
+          <span className="topbar-divider" aria-hidden="true" />
           <select
             aria-label="Seleccionar carrusel listo"
             className="btn"
             value={activePackId}
             onChange={(e) => handleSelectPack(e.target.value)}
-            style={{ paddingRight: '10px' }}
+            style={{ paddingRight: '10px', maxWidth: viewportWidth > 860 ? '190px' : undefined, textOverflow: 'ellipsis' }}
           >
             {allPacks.map((pack) => (
               <option key={pack.id} value={pack.id}>
@@ -734,6 +735,7 @@ export default function App() {
             {isPlayingReel ? <Square size={14} /> : <Play size={14} />}
             {isPlayingReel ? 'Stop' : 'Play'}
           </button>
+          <span className="topbar-divider" aria-hidden="true" />
           <button
             type="button"
             className="btn btn-soft"

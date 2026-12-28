@@ -69,15 +69,17 @@ select {
 
 /* Top Bar */
 .studio-topbar {
-  height: 62px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
+  min-height: 60px;
+  height: auto;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--ui-border);
-  padding: 0 20px;
+  box-shadow: 0 2px 14px rgba(28, 25, 23, 0.035);
+  padding: 9px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   flex-shrink: 0;
   z-index: 20;
 }
@@ -85,14 +87,15 @@ select {
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  flex-shrink: 0;
 }
 
 .brand-mark {
   width: 36px;
   height: 36px;
   border-radius: 11px;
-  background: var(--ui-accent-soft);
+  background: linear-gradient(135deg, #f8d4e2, #f5c7d8);
   color: var(--ui-accent);
   display: grid;
   place-items: center;
@@ -118,8 +121,29 @@ select {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: flex-end;
+  gap: 7px;
   flex-wrap: wrap;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--ui-border);
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.topbar-actions .btn {
+  height: 34px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.topbar-actions .btn-icon {
+  width: 34px;
+  padding: 0;
 }
 
 /* Buttons */
@@ -186,7 +210,7 @@ select {
 /* Main Workspace */
 .studio-workspace {
   display: grid;
-  grid-template-columns: 280px 1fr 348px;
+  grid-template-columns: 268px 1fr 356px;
   flex: 1;
   min-height: 0;
   overflow: hidden;
@@ -195,7 +219,7 @@ select {
 /* Sidebars */
 .panel-left,
 .panel-right {
-  background: var(--ui-surface);
+  background: #fcfaf8;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -211,7 +235,8 @@ select {
 }
 
 .panel-header {
-  padding: 14px 16px;
+  padding: 13px 16px;
+  background: var(--ui-surface);
   border-bottom: 1px solid var(--ui-border);
   display: flex;
   align-items: center;
@@ -238,7 +263,7 @@ select {
 .slide-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .slide-thumb-card {
@@ -251,11 +276,14 @@ select {
   display: flex;
   align-items: center;
   gap: 11px;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
 }
 
 .slide-thumb-card:hover {
   border-color: var(--ui-border-strong);
-  background: #fbfaf8;
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: var(--ui-shadow-sm);
 }
 
 .slide-thumb-card.active {
@@ -347,13 +375,13 @@ select {
 /* Center Stage */
 .stage-area {
   background: var(--ui-bg);
-  background-image: radial-gradient(rgba(28, 25, 23, 0.075) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 1px);
   background-size: 20px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  justify-content: flex-start;
+  padding: 16px 24px 28px;
   position: relative;
   overflow: auto;
   min-height: 0;
@@ -363,13 +391,14 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
   padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--ui-border);
   box-shadow: var(--ui-shadow-sm);
+  flex-shrink: 0;
 }
 
 .stage-counter {
@@ -407,6 +436,7 @@ select {
   border: 1px solid rgba(28, 25, 23, 0.09);
   overflow: hidden;
   flex-shrink: 0;
+  margin: auto 0;
 }
 
 .ig-frame-header {
@@ -449,6 +479,7 @@ select {
   overflow: hidden;
   border: 1px solid rgba(28, 25, 23, 0.09);
   flex-shrink: 0;
+  margin: auto 0;
   animation: cutoutPop 0.25s ease-out;
 }
 
@@ -819,13 +850,16 @@ select {
 }
 
 /* Responsive */
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .studio-workspace {
-    grid-template-columns: 245px 1fr 300px;
+    grid-template-columns: 240px 1fr 312px;
   }
 }
 
 @media (max-width: 860px) {
+  .topbar-divider {
+    display: none;
+  }
   .studio-shell {
     height: auto;
     min-height: 100vh;
