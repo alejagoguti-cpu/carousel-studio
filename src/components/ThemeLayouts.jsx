@@ -2003,180 +2003,125 @@ export function renderThemeSpecificSlide({
             )}
           </CanvaBox>
 
-          {/* Center Die-Cut Sticker Photo / Starburst / Comparison / Diagram */}
-          {isComparison ? (
-            <div className="reel-anim-pop" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center', padding: '0 12px' }}>
-              <CanvaBox
-                elementKey="photo1"
-                {...boxProps}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  padding: '6px',
-                  borderRadius: '18px',
-                  boxShadow: '0 12px 26px rgba(0,0,0,0.22)',
-                  transform: `rotate(${isFrameB ? -5 : -2}deg)`,
-                }}
-              >
-                <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '215px', objectFit: 'cover', borderRadius: '12px', pointerEvents: 'none' }} />
-                <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#F97316', textAlign: 'center' }}>
-                  {slide.label1 || '2024'}
-                </div>
-              </CanvaBox>
-              <CanvaBox
-                elementKey="photo2"
-                {...boxProps}
-                style={{
-                  backgroundColor: '#FFFFFF',
-                  padding: '6px',
-                  borderRadius: '18px',
-                  boxShadow: '0 12px 26px rgba(0,0,0,0.22)',
-                  transform: `rotate(${isFrameB ? 5 : 2}deg)`,
-                }}
-              >
-                <img src={photo2} alt="" draggable={false} style={{ width: '100%', height: '215px', objectFit: 'cover', borderRadius: '12px', pointerEvents: 'none' }} />
-                <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#0284C7', textAlign: 'center' }}>
-                  {slide.label2 || '2026'}
-                </div>
-              </CanvaBox>
-            </div>
-          ) : isQuote ? (
-            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', zIndex: 3, padding: '0 16px' }}>
-              {items.slice(0, 3).map((txt, idx) => (
-                <div
-                  key={idx}
-                  className="reel-anim-pop"
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    color: '#172554',
-                    padding: '12px 16px',
-                    borderRadius: '14px',
-                    border: '2.5px solid #172554',
-                    boxShadow: '4px 4px 0 #F97316',
-                    fontSize: '15px',
-                    fontWeight: 800,
-                    transform: `rotate(${idx % 2 === 0 ? (isFrameB ? -2 : -1) : (isFrameB ? 2 : 1)}deg)`,
-                    animationDelay: `${idx * 0.08}s`,
-                  }}
-                >
-                  ✦ {txt}
-                </div>
-              ))}
-            </CanvaBox>
-          ) : isDiagram ? (
-            <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', padding: '12px', border: '2.5px solid #172554', position: 'relative', zIndex: 3, margin: '0 10px' }}>
-              <LightingDiagramSVG slide={slide} ink="#172554" accentBg="#DBEAFE" accentInk="#F97316" secondary="#FDE047" />
-            </CanvaBox>
-          ) : slide.reelBody && slide.reelHead ? (
-            <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '340px' }}>
-              {(sceneBg === 'stripes' || sceneBg === 'navy-stars' || sceneBg === 'clouds') && (
-                <StarburstBackdrop
-                  color="#F97316"
-                  size={300}
-                  style={{
-                    position: 'absolute',
-                    top: '54%',
-                    left: '50%',
-                    transform: `translate(-50%, -50%) rotate(${isFrameB ? 16 : 0}deg)`,
-                    zIndex: 1,
-                    pointerEvents: 'none',
-                  }}
-                />
-              )}
-              <div style={{ position: 'relative', width: '270px', height: '360px', zIndex: 2 }}>
-                {/* Headless Outfit Cutout */}
-                <CanvaBox
-                  elementKey="photo1"
-                  {...boxProps}
-                  style={{
-                    position: 'absolute',
-                    bottom: '0px',
-                    left: '50%',
-                    transform: `translateX(-50%) rotate(${isFrameB ? 1.5 : -1.5}deg)`,
-                    width: '250px',
-                    zIndex: 2,
-                  }}
-                >
-                  <img
-                    src={slide.reelBody}
-                    alt="Outfit"
-                    draggable={false}
-                    style={{
-                      width: '100%',
-                      height: '255px',
-                      objectFit: 'contain',
-                      filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.22))',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                </CanvaBox>
+          {/* Center Character (ALWAYS present with changing body & face in every Reel scene) */}
+          {(() => {
+            const fallbackBodies = [
+              './images/reel/body-sit-beige.png',
+              './images/reel/body-stand-blue.png',
+              './images/reel/body-jump-blue.png',
+              './images/reel/body-stand-beige.png',
+              './images/reel/body-sit-stripes.png',
+              './images/reel/body-jump-stripes.png',
+            ];
+            const fallbackHeads = [
+              './images/reel/head-smile-big.png',
+              './images/reel/head-smirk-1.png',
+              './images/reel/head-laugh.png',
+              './images/reel/head-calm.png',
+              './images/reel/head-sideeye.png',
+              './images/reel/head-sweet.png',
+            ];
+            const charBody = slide.reelBody || fallbackBodies[0];
+            const charHead = slide.reelHead || fallbackHeads[0];
 
-                {/* Oversized Bobblehead Face Expression Cutout */}
-                <CanvaBox
-                  elementKey="head"
-                  {...boxProps}
-                  style={{
-                    position: 'absolute',
-                    top: '4px',
-                    left: '50%',
-                    transform: `translateX(-50%) rotate(${isFrameB ? -6 : 5}deg) scale(${isFrameB ? 1.04 : 1})`,
-                    width: '148px',
-                    zIndex: 3,
-                    transformOrigin: '50% 85%',
-                  }}
-                >
-                  <img
-                    src={slide.reelHead}
-                    alt="Alejandra Gómez"
-                    draggable={false}
+            return (
+              <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '320px' }}>
+                {(sceneBg === 'stripes' || sceneBg === 'navy-stars' || sceneBg === 'clouds') && (
+                  <StarburstBackdrop
+                    color="#F97316"
+                    size={290}
                     style={{
-                      width: '100%',
-                      height: '148px',
-                      objectFit: 'contain',
-                      filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.22))',
+                      position: 'absolute',
+                      top: '54%',
+                      left: '50%',
+                      transform: `translate(-50%, -50%) rotate(${isFrameB ? 16 : 0}deg)`,
+                      zIndex: 1,
                       pointerEvents: 'none',
                     }}
                   />
-                </CanvaBox>
+                )}
+
+                {isQuote && items.length > 0 && (
+                  <CanvaBox elementKey="bullets" {...boxProps} style={{ position: 'relative', zIndex: 4, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', marginBottom: '4px' }}>
+                    {items.slice(0, 3).map((txt, idx) => (
+                      <div
+                        key={idx}
+                        style={{
+                          backgroundColor: '#FFFFFF',
+                          color: '#172554',
+                          padding: '5px 10px',
+                          borderRadius: '999px',
+                          border: '2px solid #172554',
+                          boxShadow: '2px 2px 0 #F97316',
+                          fontSize: '11.5px',
+                          fontWeight: 800,
+                        }}
+                      >
+                        ✦ {txt}
+                      </div>
+                    ))}
+                  </CanvaBox>
+                )}
+
+                <div style={{ position: 'relative', width: '270px', height: isQuote ? '305px' : '350px', zIndex: 2 }}>
+                  {/* Headless Outfit Cutout */}
+                  <CanvaBox
+                    elementKey="photo1"
+                    {...boxProps}
+                    style={{
+                      position: 'absolute',
+                      bottom: '0px',
+                      left: '50%',
+                      transform: `translateX(-50%) rotate(${isFrameB ? 1.5 : -1.5}deg)`,
+                      width: isQuote ? '215px' : '245px',
+                      zIndex: 2,
+                    }}
+                  >
+                    <img
+                      src={charBody}
+                      alt="Outfit"
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: isQuote ? '215px' : '250px',
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.22))',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </CanvaBox>
+
+                  {/* Oversized Bobblehead Face Expression Cutout */}
+                  <CanvaBox
+                    elementKey="head"
+                    {...boxProps}
+                    style={{
+                      position: 'absolute',
+                      top: '0px',
+                      left: '50%',
+                      transform: `translateX(-50%) rotate(${isFrameB ? -6 : 5}deg) scale(${isFrameB ? 1.04 : 1})`,
+                      width: isQuote ? '128px' : '146px',
+                      zIndex: 3,
+                      transformOrigin: '50% 85%',
+                    }}
+                  >
+                    <img
+                      src={charHead}
+                      alt="Alejandra Gómez"
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: isQuote ? '128px' : '146px',
+                        objectFit: 'contain',
+                        filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.22))',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </CanvaBox>
+                </div>
               </div>
-            </div>
-          ) : (
-            <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '290px' }}>
-              <StarburstBackdrop
-                color="#F97316"
-                size={295}
-                style={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 16 : 0}deg)`,
-                  zIndex: 1,
-                  pointerEvents: 'none',
-                }}
-              />
-              <CanvaBox
-                elementKey="photo1"
-                {...boxProps}
-                style={{
-                  position: 'relative',
-                  zIndex: 2,
-                  width: '235px',
-                  height: '295px',
-                  borderRadius: '140px 140px 28px 28px',
-                  border: '6px solid #FFFFFF',
-                  overflow: 'hidden',
-                  boxShadow: '0 18px 38px rgba(0,0,0,0.28)',
-                  transform: `rotate(${isFrameB ? 3.5 : -3.5}deg) scale(${isFrameB ? 1.03 : 1})`,
-                }}
-              >
-                <img
-                  src={photo}
-                  alt=""
-                  draggable={false}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
-                />
-              </CanvaBox>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Bottom kinetic punchline sticker */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', position: 'relative', zIndex: 4 }}>

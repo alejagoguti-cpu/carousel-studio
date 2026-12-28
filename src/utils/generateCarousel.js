@@ -539,7 +539,11 @@ export function buildReelFromStoryboard({
     './images/reel/body-jump-blue.png',
     './images/reel/body-stand-beige.png',
     './images/reel/body-sit-stripes.png',
+    './images/reel/body-jump-stripes.png',
     './images/reel/body-stand-beige-front.png',
+    './images/reel/body-stand-stripes-front.png',
+    './images/reel/body-stand-blue-front.png',
+    './images/reel/body-stand-beige-heels.png',
   ];
   const defaultHeads = [
     './images/reel/head-smile-big.png',
@@ -547,6 +551,10 @@ export function buildReelFromStoryboard({
     './images/reel/head-laugh.png',
     './images/reel/head-calm.png',
     './images/reel/head-sideeye.png',
+    './images/reel/head-grin.png',
+    './images/reel/head-smile-soft.png',
+    './images/reel/head-look-down.png',
+    './images/reel/head-smirk-2.png',
     './images/reel/head-sweet.png',
   ];
 
@@ -566,8 +574,8 @@ export function buildReelFromStoryboard({
     diagramType: 'flowchart',
     diagramNodes: sc.diagramNodes || undefined,
     handle,
-    reelBody: sc.reelBody || (images.length === 0 ? defaultBodies[idx % defaultBodies.length] : undefined),
-    reelHead: sc.reelHead || (images.length === 0 ? defaultHeads[idx % defaultHeads.length] : undefined),
+    reelBody: sc.reelBody || defaultBodies[idx % defaultBodies.length],
+    reelHead: sc.reelHead || defaultHeads[idx % defaultHeads.length],
     image1: images[idx % Math.max(1, images.length)] || defaultImgs[idx % defaultImgs.length],
     image2: images[(idx + 1) % Math.max(1, images.length)] || defaultImgs[(idx + 1) % defaultImgs.length],
     showStars: true,
