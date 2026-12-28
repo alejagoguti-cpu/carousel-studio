@@ -1707,8 +1707,13 @@ export function renderThemeSpecificSlide({
 
     // 9. Reel Scrapbook 9:16 (https://www.instagram.com/reel/Dg0CpS2CuUZ/ + https://pin.it/69eQiTTxn)
     case 'reel-scrapbook': {
-      const sceneBg = slide.sceneBg || 'navy-kraft';
+      const sceneBg = slide.sceneBg || 'stripes';
       const bgStyles = {
+        stripes: {
+          backgroundColor: '#CBE3F5',
+          backgroundImage: 'repeating-linear-gradient(90deg, #CBE3F5, #CBE3F5 26px, #FFFFFF 26px, #FFFFFF 52px)',
+          color: '#172554',
+        },
         'navy-kraft': {
           backgroundColor: '#313D65',
           color: '#172554',
@@ -1735,11 +1740,6 @@ export function renderThemeSpecificSlide({
             'linear-gradient(to right, rgba(220,252,231,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(220,252,231,0.22) 1px, transparent 1px)',
           backgroundSize: '28px 28px',
           color: '#FFFFFF',
-        },
-        stripes: {
-          backgroundColor: '#CBE3F5',
-          backgroundImage: 'repeating-linear-gradient(90deg, #CBE3F5, #CBE3F5 26px, #FFFFFF 26px, #FFFFFF 52px)',
-          color: '#172554',
         },
         'grid-yellow': {
           backgroundColor: '#FEF9C3',
@@ -1768,8 +1768,11 @@ export function renderThemeSpecificSlide({
           color: '#172554',
         },
       };
-      const activeBg = bgStyles[sceneBg] || bgStyles['navy-kraft'];
-      const isDarkScene = sceneBg === 'navy-stars' || sceneBg === 'navy-kraft' || sceneBg === 'navy-bubble' || sceneBg === 'crimson-note' || sceneBg === 'lamp-spotlight' || sceneBg === 'emerald-grid';
+      const activeBg = bgStyles[sceneBg] || bgStyles.stripes;
+      // On kraft, bubble, crimson-note, and spotlight, the center surface is light paper/cone,
+      // while emerald-grid and navy-stars have dark surfaces all the way through.
+      const isDarkTextSurface = sceneBg === 'navy-stars' || sceneBg === 'emerald-grid';
+      const isTopDark = isDarkTextSurface || sceneBg === 'navy-kraft' || sceneBg === 'navy-bubble' || sceneBg === 'crimson-note' || sceneBg === 'lamp-spotlight';
       const items =
         slide.bullets && slide.bullets.length > 0
           ? slide.bullets
@@ -1781,7 +1784,7 @@ export function renderThemeSpecificSlide({
             position: 'absolute',
             inset: 0,
             ...activeBg,
-            padding: '42px 30px',
+            padding: '44px 32px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -1792,23 +1795,23 @@ export function renderThemeSpecificSlide({
             <div
               style={{
                 position: 'absolute',
-                top: '16%',
-                left: '9%',
-                right: '9%',
-                bottom: '18%',
+                top: '15%',
+                left: '8%',
+                right: '8%',
+                bottom: '16%',
                 backgroundColor: '#D6B88D',
-                border: '6px solid #FFFFFF',
-                borderRadius: '6px',
-                boxShadow: '0 18px 40px rgba(0,0,0,0.35)',
-                transform: `rotate(${isFrameB ? 1 : -1}deg)`,
+                border: '7px solid #FFFFFF',
+                borderRadius: '4px',
+                boxShadow: '0 18px 40px rgba(0,0,0,0.38)',
+                transform: `rotate(${isFrameB ? 1.5 : -1.5}deg)`,
                 zIndex: 1,
                 pointerEvents: 'none',
               }}
             >
-              <div style={{ position: 'absolute', top: '-22px', right: '-14px', fontSize: '38px', transform: `rotate(${isFrameB ? -8 : 6}deg)` }}>
+              <div style={{ position: 'absolute', top: '-26px', right: '-14px', fontSize: '42px', transform: `rotate(${isFrameB ? -10 : 6}deg)` }}>
                 📢⚡
               </div>
-              <div style={{ position: 'absolute', bottom: '-18px', left: '-14px', fontSize: '30px' }}>
+              <div style={{ position: 'absolute', bottom: '-20px', left: '-14px', fontSize: '34px', transform: `rotate(${isFrameB ? 12 : -6}deg)` }}>
                 ✴️
               </div>
             </div>
@@ -1821,17 +1824,20 @@ export function renderThemeSpecificSlide({
                 top: '14%',
                 left: '8%',
                 right: '8%',
-                bottom: '22%',
+                bottom: '20%',
                 backgroundColor: '#FAF7F0',
-                borderRadius: '26px',
-                border: '3px solid #FFFFFF',
+                borderRadius: '28px',
+                border: '4px solid #FFFFFF',
                 boxShadow: '0 16px 36px rgba(0,0,0,0.32)',
                 zIndex: 1,
                 pointerEvents: 'none',
               }}
             >
-              <div style={{ position: 'absolute', bottom: '-32px', left: '14px', fontSize: '36px' }}>
+              <div style={{ position: 'absolute', bottom: '-34px', left: '16px', fontSize: '40px' }}>
                 📢💛
+              </div>
+              <div style={{ position: 'absolute', bottom: '-26px', right: '26px', fontSize: '28px', color: '#F97316', fontWeight: 900 }}>
+                ↙
               </div>
             </div>
           )}
@@ -1840,13 +1846,14 @@ export function renderThemeSpecificSlide({
             <div
               style={{
                 position: 'absolute',
-                top: '17%',
-                left: '10%',
-                right: '10%',
-                bottom: '18%',
+                top: '16%',
+                left: '9%',
+                right: '9%',
+                bottom: '16%',
                 backgroundColor: '#FBF8F1',
                 borderRadius: '4px',
-                boxShadow: '0 18px 40px rgba(0,0,0,0.4)',
+                boxShadow: '0 18px 40px rgba(0,0,0,0.42)',
+                transform: `rotate(${isFrameB ? -1 : 1}deg)`,
                 zIndex: 1,
                 pointerEvents: 'none',
               }}
@@ -1857,10 +1864,10 @@ export function renderThemeSpecificSlide({
                   top: '-16px',
                   left: '50%',
                   transform: 'translateX(-50%) rotate(-2deg)',
-                  width: '110px',
-                  height: '28px',
-                  backgroundColor: 'rgba(210, 210, 205, 0.78)',
-                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                  width: '120px',
+                  height: '30px',
+                  backgroundColor: 'rgba(215, 215, 210, 0.82)',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
                 }}
               />
             </div>
@@ -1875,7 +1882,7 @@ export function renderThemeSpecificSlide({
                   left: '50%',
                   transform: 'translateX(-50%)',
                   width: '4px',
-                  height: '78px',
+                  height: '74px',
                   backgroundColor: '#111111',
                   zIndex: 1,
                   pointerEvents: 'none',
@@ -1884,11 +1891,11 @@ export function renderThemeSpecificSlide({
               <div
                 style={{
                   position: 'absolute',
-                  top: '76px',
+                  top: '72px',
                   left: '50%',
                   transform: 'translateX(-50%)',
                   width: '86px',
-                  height: '38px',
+                  height: '36px',
                   backgroundColor: '#111111',
                   borderRadius: '44px 44px 6px 6px',
                   zIndex: 2,
@@ -1898,34 +1905,33 @@ export function renderThemeSpecificSlide({
               <div
                 style={{
                   position: 'absolute',
-                  top: '112px',
+                  top: '106px',
                   left: 0,
                   right: 0,
                   bottom: 0,
                   background: '#FFFFFF',
-                  clipPath: 'polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)',
+                  clipPath: 'polygon(41% 0%, 59% 0%, 100% 100%, 0% 100%)',
                   zIndex: 1,
                   pointerEvents: 'none',
                 }}
               />
             </>
           )}
-          {/* Top kinetic scene badge + handle */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 3 }}>
+
+          {/* Top minimal creator handle */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 4 }}>
             <CanvaBox elementKey="tag" {...boxProps}>
-              <InlineText value={slide.tag || 'REEL SCRAPBOOK'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <InlineText value={slide.tag || 'REEL'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
                 <div
                   style={{
-                    backgroundColor: isDarkScene ? '#F97316' : '#172554',
-                    color: '#FFFFFF',
-                    padding: '4px 12px',
-                    borderRadius: '999px',
                     fontSize: '11px',
                     fontWeight: 800,
-                    letterSpacing: '0.06em',
+                    letterSpacing: '0.08em',
+                    color: isTopDark ? 'rgba(255,255,255,0.85)' : '#172554',
+                    textTransform: 'uppercase',
                   }}
                 >
-                  {slide.tag || 'REEL SCRAPBOOK'}
+                  {slide.tag || 'REEL'}
                 </div>
               </InlineText>
             </CanvaBox>
@@ -1934,13 +1940,9 @@ export function renderThemeSpecificSlide({
               <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
                 <div
                   style={{
-                    backgroundColor: '#FFFFFF',
-                    color: '#172554',
-                    padding: '4px 12px',
-                    borderRadius: '999px',
-                    fontSize: '11.5px',
+                    fontSize: '12px',
                     fontWeight: 700,
-                    boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                    color: isTopDark ? '#FDE047' : '#172554',
                   }}
                 >
                   {handle}
@@ -1949,19 +1951,29 @@ export function renderThemeSpecificSlide({
             </CanvaBox>
           </div>
 
-          {/* Kinetic Two-Font Pairing in Upper Third */}
-          <CanvaBox elementKey="headline" {...boxProps} style={{ textAlign: 'center', position: 'relative', zIndex: 4, marginTop: '8px' }}>
+          {/* Kinetic Two-Font Pairing (Sans + Brush Script) directly on the scene */}
+          <CanvaBox
+            elementKey="headline"
+            {...boxProps}
+            style={{
+              textAlign: 'center',
+              position: 'relative',
+              zIndex: 4,
+              marginTop: sceneBg === 'lamp-spotlight' ? '68px' : '24px',
+              padding: '0 14px',
+            }}
+          >
             <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
                 style={{
                   margin: 0,
                   fontFamily: "'Plus Jakarta Sans', sans-serif",
-                  fontSize: `${Math.round(38 * fontScale)}px`,
+                  fontSize: `${Math.round(36 * fontScale)}px`,
                   fontWeight: 800,
-                  lineHeight: 1.04,
+                  lineHeight: 1.05,
                   letterSpacing: '-0.03em',
-                  color: isDarkScene ? '#FFFFFF' : '#172554',
-                  textShadow: isDarkScene ? '0 3px 12px rgba(0,0,0,0.35)' : '0 2px 0 rgba(255,255,255,0.85)',
+                  color: isDarkTextSurface ? '#FFFFFF' : '#172554',
+                  textShadow: isDarkTextSurface ? '0 3px 12px rgba(0,0,0,0.4)' : '0 2px 0 rgba(255,255,255,0.85)',
                 }}
               >
                 {headlineText}
@@ -1972,13 +1984,13 @@ export function renderThemeSpecificSlide({
                 <div
                   style={{
                     fontFamily: "'Caveat', cursive",
-                    fontSize: `${Math.round(44 * fontScale)}px`,
+                    fontSize: `${Math.round(46 * fontScale)}px`,
                     fontWeight: 700,
-                    lineHeight: 0.96,
-                    color: isDarkScene ? '#FDE047' : '#0284C7',
-                    textShadow: isDarkScene ? '0 3px 0 #F97316' : '2px 2px 0 #FEF08A',
-                    transform: `rotate(${isFrameB ? -2 : 1}deg)`,
-                    marginTop: '4px',
+                    lineHeight: 0.94,
+                    color: isDarkTextSurface ? '#FDE047' : '#0284C7',
+                    textShadow: isDarkTextSurface ? '0 3px 0 #F97316' : '2px 2px 0 #FEF08A',
+                    transform: `rotate(${isFrameB ? -2 : 1.5}deg)`,
+                    marginTop: '2px',
                   }}
                 >
                   {slide.scriptTitle}
@@ -1987,21 +1999,21 @@ export function renderThemeSpecificSlide({
             )}
           </CanvaBox>
 
-          {/* Center Cutout / Starburst / Reaction Cards */}
+          {/* Center Die-Cut Sticker Photo / Starburst / Comparison / Diagram */}
           {isComparison ? (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center', padding: '0 12px' }}>
               <CanvaBox
                 elementKey="photo1"
                 {...boxProps}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  padding: '8px 8px 22px',
-                  borderRadius: '10px',
-                  boxShadow: '0 14px 28px rgba(0,0,0,0.2)',
+                  padding: '6px',
+                  borderRadius: '18px',
+                  boxShadow: '0 12px 26px rgba(0,0,0,0.22)',
                   transform: `rotate(${isFrameB ? -5 : -2}deg)`,
                 }}
               >
-                <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '230px', objectFit: 'cover', borderRadius: '6px', pointerEvents: 'none' }} />
+                <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '215px', objectFit: 'cover', borderRadius: '12px', pointerEvents: 'none' }} />
                 <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#F97316', textAlign: 'center' }}>
                   {slide.label1 || '2024'}
                 </div>
@@ -2011,27 +2023,27 @@ export function renderThemeSpecificSlide({
                 {...boxProps}
                 style={{
                   backgroundColor: '#FFFFFF',
-                  padding: '8px 8px 22px',
-                  borderRadius: '10px',
-                  boxShadow: '0 14px 28px rgba(0,0,0,0.2)',
+                  padding: '6px',
+                  borderRadius: '18px',
+                  boxShadow: '0 12px 26px rgba(0,0,0,0.22)',
                   transform: `rotate(${isFrameB ? 5 : 2}deg)`,
                 }}
               >
-                <img src={photo2} alt="" draggable={false} style={{ width: '100%', height: '230px', objectFit: 'cover', borderRadius: '6px', pointerEvents: 'none' }} />
+                <img src={photo2} alt="" draggable={false} style={{ width: '100%', height: '215px', objectFit: 'cover', borderRadius: '12px', pointerEvents: 'none' }} />
                 <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#0284C7', textAlign: 'center' }}>
                   {slide.label2 || '2026'}
                 </div>
               </CanvaBox>
             </div>
           ) : isQuote ? (
-            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', zIndex: 3 }}>
+            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', zIndex: 3, padding: '0 16px' }}>
               {items.slice(0, 3).map((txt, idx) => (
                 <div
                   key={idx}
                   style={{
                     backgroundColor: '#FFFFFF',
                     color: '#172554',
-                    padding: '14px 18px',
+                    padding: '12px 16px',
                     borderRadius: '14px',
                     border: '2.5px solid #172554',
                     boxShadow: '4px 4px 0 #F97316',
@@ -2045,14 +2057,14 @@ export function renderThemeSpecificSlide({
               ))}
             </CanvaBox>
           ) : isDiagram ? (
-            <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', padding: '12px', border: '2.5px solid #172554', position: 'relative', zIndex: 3 }}>
+            <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', padding: '12px', border: '2.5px solid #172554', position: 'relative', zIndex: 3, margin: '0 10px' }}>
               <LightingDiagramSVG slide={slide} ink="#172554" accentBg="#DBEAFE" accentInk="#F97316" secondary="#FDE047" />
             </CanvaBox>
           ) : (
-            <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
+            <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '290px' }}>
               <StarburstBackdrop
                 color="#F97316"
-                size={310}
+                size={295}
                 style={{
                   position: 'absolute',
                   top: '50%',
@@ -2068,52 +2080,50 @@ export function renderThemeSpecificSlide({
                 style={{
                   position: 'relative',
                   zIndex: 2,
-                  width: '260px',
-                  backgroundColor: '#FFFFFF',
-                  padding: '10px 10px 26px',
-                  borderRadius: '16px',
-                  border: '3px solid #172554',
-                  boxShadow: '0 18px 38px rgba(0,0,0,0.22)',
-                  transform: `rotate(${isFrameB ? 3 : -3}deg)`,
+                  width: '235px',
+                  height: '295px',
+                  borderRadius: '140px 140px 28px 28px',
+                  border: '6px solid #FFFFFF',
+                  overflow: 'hidden',
+                  boxShadow: '0 18px 38px rgba(0,0,0,0.28)',
+                  transform: `rotate(${isFrameB ? 3.5 : -3.5}deg) scale(${isFrameB ? 1.03 : 1})`,
                 }}
               >
                 <img
                   src={photo}
                   alt=""
                   draggable={false}
-                  style={{ width: '100%', height: '270px', objectFit: 'cover', borderRadius: '10px', pointerEvents: 'none' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
                 />
-                <div style={{ marginTop: '8px', textAlign: 'center', fontFamily: "'Caveat', cursive", fontSize: '24px', fontWeight: 700, color: '#172554' }}>
-                  {slide.pillLabel || 'scrapbook ✨'}
-                </div>
               </CanvaBox>
             </div>
           )}
 
-          {/* Bottom punchline + sticker */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', position: 'relative', zIndex: 3 }}>
+          {/* Bottom kinetic punchline sticker */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', position: 'relative', zIndex: 4 }}>
             <CanvaBox
               elementKey="body"
               {...boxProps}
               style={{
-                backgroundColor: isDarkScene ? '#FDE047' : '#FFFFFF',
+                backgroundColor: isDarkTextSurface ? '#FDE047' : 'rgba(255,255,255,0.92)',
                 color: '#172554',
-                padding: '10px 16px',
-                borderRadius: '14px',
+                padding: '8px 16px',
+                borderRadius: '999px',
                 border: '2px solid #172554',
-                boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                boxShadow: '0 4px 14px rgba(0,0,0,0.14)',
                 flex: 1,
+                textAlign: 'center',
               }}
             >
               <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, lineHeight: 1.35 }}>
-                  {subText || 'Quédate para ver todo el proceso 🫶🏽'}
+                <p style={{ margin: 0, fontSize: '13.5px', fontWeight: 800, lineHeight: 1.3 }}>
+                  {subText || slide.pillLabel || 'Quédate para ver todo 🫶🏽'}
                 </p>
               </InlineText>
             </CanvaBox>
 
             <CanvaBox elementKey="star" {...boxProps}>
-              <PinkStarDoodle color="#FDE047" size={56} />
+              <PinkStarDoodle color="#FDE047" size={50} />
             </CanvaBox>
           </div>
         </div>

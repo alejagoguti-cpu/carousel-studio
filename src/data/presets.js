@@ -733,7 +733,7 @@ export const REEL_SCRAPBOOK_CAROUSEL = [
     id: 'reel-scene-1',
     template: 'cover',
     animated: true,
-    sceneBg: 'navy-kraft',
+    sceneBg: 'stripes',
     headline: 'Ella es',
     scriptTitle: 'Alejita.',
     tag: 'ESCENA 01 • INTRO',

@@ -262,7 +262,7 @@ export function generateCarouselFromTopic({
           id: `gen-${uid}-1`,
           template: 'cover',
           animated: true,
-          sceneBg: 'navy-kraft',
+          sceneBg: 'stripes',
           headline: shortTitle,
           scriptTitle: c.pill.replace(/[✨💄]/g, '').trim() || 'paso a paso',
           tag: 'ESCENA 01 • HOOK',

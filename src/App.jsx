@@ -106,7 +106,7 @@ export default function App() {
     if (!isPlayingReel || slides.length <= 1) return undefined;
     const id = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slides.length);
-    }, 1500);
+    }, 1100);
     return () => clearInterval(id);
   }, [isPlayingReel, slides.length]);
 
@@ -594,7 +594,7 @@ export default function App() {
         nodesB,
         `reel-alejita-${aspect === '9:16' ? '9x16' : '4x5'}`,
         aspect,
-        1500,
+        1100,
         viewportWidth <= 860
       );
       if (result === 'shared') {
