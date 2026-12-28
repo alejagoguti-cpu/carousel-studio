@@ -9,6 +9,7 @@ import {
   Film,
   FolderArchive,
   ImagePlus,
+  Palette,
   Plus,
   RotateCcw,
   Smartphone,
@@ -70,6 +71,7 @@ export default function App() {
   const [selectedEl, setSelectedEl] = useState(null);
   const [animFrame, setAnimFrame] = useState(0);
   const [showTopicModal, setShowTopicModal] = useState(false);
+  const [showRedesignModal, setShowRedesignModal] = useState(false);
   const [topicInput, setTopicInput] = useState('');
   const [topicStyle, setTopicStyle] = useState('collage');
   const [topicAnimated, setTopicAnimated] = useState(true);
@@ -117,6 +119,21 @@ export default function App() {
     setActiveIndex(0);
     setStatusMsg(`Carrusel "${pack.name}" cargado`);
     setTimeout(() => setStatusMsg(''), 2200);
+  };
+
+  const handleRedesignCarousel = (targetTheme) => {
+    if (!targetTheme) return;
+    setTheme(targetTheme);
+    setSlides((prev) =>
+      prev.map((s) => ({
+        ...s,
+        positions: {},
+      }))
+    );
+    setSelectedEl(null);
+    setShowRedesignModal(false);
+    setStatusMsg(`Carrusel rediseñado con "${targetTheme.name}"`);
+    setTimeout(() => setStatusMsg(''), 2500);
   };
 
   const handleTopicImagesUpload = (fileList) => {
@@ -362,6 +379,15 @@ export default function App() {
           >
             <Wand2 size={15} />
             Crear Tema
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setShowRedesignModal(true)}
+            title="Cambia el estilo y diseño de tu carrusel actual sin perder tus textos ni fotos"
+          >
+            <Palette size={15} />
+            Rediseñar
           </button>
           <select
             aria-label="Seleccionar carrusel listo"
@@ -1300,6 +1326,67 @@ export default function App() {
                 Generar carrusel completo (5 slides + Copy IG)
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Redesign Modal */}
+      {showRedesignModal && (
+        <div className="modal-backdrop" onClick={() => setShowRedesignModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Palette size={18} style={{ color: 'var(--ui-accent)' }} />
+                <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                  Rediseñar este carrusel
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="mini-icon-btn"
+                onClick={() => setShowRedesignModal(false)}
+                aria-label="Cerrar"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <p style={{ margin: '0 0 14px', fontSize: '12.5px', color: 'var(--ui-text-muted)' }}>
+              Conserva todos tus textos y fotos actuales, y cámbiale el diseño completo al instante:
+            </p>
+
+            <button
+              type="button"
+              className="btn btn-soft"
+              style={{ width: '100%', height: '38px', marginBottom: '12px' }}
+              onClick={() => {
+                const others = THEME_PRESETS.filter((p) => p.id !== theme.id);
+                const pick = others[Math.floor(Math.random() * others.length)] || THEME_PRESETS[0];
+                handleRedesignCarousel(pick);
+              }}
+            >
+              <Sparkles size={15} />
+              Sorpréndeme (Estilo aleatorio)
+            </button>
+
+            <div className="theme-swatch-grid" style={{ maxHeight: '300px', overflowY: 'auto', paddingRight: '2px' }}>
+              {THEME_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`theme-card ${theme.id === preset.id ? 'active' : ''}`}
+                  onClick={() => handleRedesignCarousel(preset)}
+                >
+                  <div className="swatch-dots">
+                    <span className="swatch-dot" style={{ background: preset.bg }} />
+                    <span className="swatch-dot" style={{ background: preset.accentBg }} />
+                    <span className="swatch-dot" style={{ background: preset.accentInk }} />
+                    <span className="swatch-dot" style={{ background: preset.secondary }} />
+                  </div>
+                  <div style={{ fontSize: '12px', fontWeight: 700 }}>{preset.name}</div>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
