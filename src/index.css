@@ -965,3 +965,50 @@ select {
     gap: 4px !important;
   }
 }
+
+@keyframes reelPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-6deg) translateY(18px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.04) rotate(2deg) translateY(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes reelTextSnap {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes reelFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+.reel-anim-pop {
+  animation: reelPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-anim-text {
+  animation: reelTextSnap 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.reel-anim-float {
+  animation: reelFloat 2.2s ease-in-out infinite;
+}

@@ -1780,6 +1780,7 @@ export function renderThemeSpecificSlide({
 
       return (
         <div
+          key={slide.id}
           style={{
             position: 'absolute',
             inset: 0,
@@ -1965,6 +1966,7 @@ export function renderThemeSpecificSlide({
           >
             <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
               <h2
+                className="reel-anim-text"
                 style={{
                   margin: 0,
                   fontFamily: "'Plus Jakarta Sans', sans-serif",
@@ -1982,6 +1984,7 @@ export function renderThemeSpecificSlide({
             {slide.scriptTitle && (
               <InlineText value={slide.scriptTitle} field="scriptTitle" editable={editable} onUpdateSlide={onUpdateSlide}>
                 <div
+                  className="reel-anim-pop"
                   style={{
                     fontFamily: "'Caveat', cursive",
                     fontSize: `${Math.round(46 * fontScale)}px`,
@@ -1991,6 +1994,7 @@ export function renderThemeSpecificSlide({
                     textShadow: isDarkTextSurface ? '0 3px 0 #F97316' : '2px 2px 0 #FEF08A',
                     transform: `rotate(${isFrameB ? -2 : 1.5}deg)`,
                     marginTop: '2px',
+                    animationDelay: '0.08s',
                   }}
                 >
                   {slide.scriptTitle}
@@ -2001,7 +2005,7 @@ export function renderThemeSpecificSlide({
 
           {/* Center Die-Cut Sticker Photo / Starburst / Comparison / Diagram */}
           {isComparison ? (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center', padding: '0 12px' }}>
+            <div className="reel-anim-pop" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center', padding: '0 12px' }}>
               <CanvaBox
                 elementKey="photo1"
                 {...boxProps}
@@ -2040,6 +2044,7 @@ export function renderThemeSpecificSlide({
               {items.slice(0, 3).map((txt, idx) => (
                 <div
                   key={idx}
+                  className="reel-anim-pop"
                   style={{
                     backgroundColor: '#FFFFFF',
                     color: '#172554',
@@ -2050,6 +2055,7 @@ export function renderThemeSpecificSlide({
                     fontSize: '15px',
                     fontWeight: 800,
                     transform: `rotate(${idx % 2 === 0 ? (isFrameB ? -2 : -1) : (isFrameB ? 2 : 1)}deg)`,
+                    animationDelay: `${idx * 0.08}s`,
                   }}
                 >
                   ✦ {txt}
@@ -2061,7 +2067,7 @@ export function renderThemeSpecificSlide({
               <LightingDiagramSVG slide={slide} ink="#172554" accentBg="#DBEAFE" accentInk="#F97316" secondary="#FDE047" />
             </CanvaBox>
           ) : (
-            <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '290px' }}>
+            <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '290px' }}>
               <StarburstBackdrop
                 color="#F97316"
                 size={295}
@@ -2123,7 +2129,9 @@ export function renderThemeSpecificSlide({
             </CanvaBox>
 
             <CanvaBox elementKey="star" {...boxProps}>
-              <PinkStarDoodle color="#FDE047" size={50} />
+              <div className="reel-anim-float">
+                <PinkStarDoodle color="#FDE047" size={50} />
+              </div>
             </CanvaBox>
           </div>
         </div>
