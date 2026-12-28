@@ -2238,31 +2238,30 @@ export default function App() {
                   Paso 2: Escucha los tipos de voz leyendo tu guion y elige tu favorita:
                 </p>
 
-                <div
-                  style={{
-                    border: '1px solid var(--ui-border)',
-                    borderRadius: '12px',
-                    padding: '10px 12px',
-                    backgroundColor: '#FAF8F6',
-                    marginBottom: '12px',
-                    maxHeight: '90px',
-                    overflowY: 'auto',
-                  }}
-                >
-                  <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--ui-accent)', marginBottom: '4px' }}>
-                    GUION GENERADO
-                  </div>
-                  <p style={{ fontSize: '12px', margin: 0, lineHeight: 1.4, color: '#44403C' }}>
-                    {reelScript.voiceoverFull}
-                  </p>
+                <div className="form-group" style={{ marginBottom: '12px' }}>
+                  <label className="form-label" htmlFor="reel-script-edit">
+                    Guion generado (puedes editarlo aquí)
+                  </label>
+                  <textarea
+                    id="reel-script-edit"
+                    className="form-textarea"
+                    style={{ minHeight: '86px', fontSize: '12.5px', lineHeight: 1.45 }}
+                    value={reelScript.voiceoverFull}
+                    onChange={(e) =>
+                      setReelScript({
+                        ...reelScript,
+                        voiceoverFull: e.target.value,
+                      })
+                    }
+                  />
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '12px' }}>
                   {[
-                    { id: 'sweet', name: '🌸 Dulce / Natural', pitch: 1.15, rate: 1.04 },
-                    { id: 'energetic', name: '⚡ Enérgica / TikTok', pitch: 1.24, rate: 1.18 },
-                    { id: 'editorial', name: '🎙️ Editorial / Calmada', pitch: 0.96, rate: 0.94 },
-                    { id: 'dynamic', name: '✨ Juvenil / Dinámica', pitch: 1.32, rate: 1.10 },
+                    { id: 'sweet', name: '🌸 Dulce / Natural', pitch: 1.15, rate: 1.02, voiceIdx: 0 },
+                    { id: 'energetic', name: '⚡ Enérgica / TikTok', pitch: 1.25, rate: 1.18, voiceIdx: 1 },
+                    { id: 'editorial', name: '🎙️ Editorial / Calmada', pitch: 0.94, rate: 0.92, voiceIdx: 2 },
+                    { id: 'dynamic', name: '✨ Juvenil / Dinámica', pitch: 1.34, rate: 1.10, voiceIdx: 3 },
                   ].map((vp) => {
                     const selected = reelVoicePreset === vp.id;
                     return (
@@ -2285,14 +2284,45 @@ export default function App() {
                           style={{ height: '30px', fontSize: '11.5px', padding: '0 8px' }}
                           onClick={() => {
                             setReelVoicePreset(vp.id);
-                            if (typeof window !== 'undefined' && window.speechSynthesis) {
-                              window.speechSynthesis.cancel();
-                              const utter = new SpeechSynthesisUtterance(reelScript.voiceoverFull);
-                              utter.lang = 'es-CO';
+                            if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+                              setStatusMsg('Tu navegador no soporta voz automática; sube un .mp3 abajo');
+                              setTimeout(() => setStatusMsg(''), 2800);
+                              return;
+                            }
+                            const synth = window.speechSynthesis;
+                            const speakNow = () => {
+                              const allVoices = synth.getVoices() || [];
+                              const esVoices = allVoices.filter((v) =>
+                                (v.lang || '').toLowerCase().startsWith('es')
+                              );
+                              const chosenVoice =
+                                esVoices[vp.voiceIdx % Math.max(1, esVoices.length)] ||
+                                allVoices[0] ||
+                                null;
+                              const utter = new SpeechSynthesisUtterance(
+                                reelScript.voiceoverFull || 'Hola, soy Alejandra Gómez.'
+                              );
+                              if (chosenVoice) {
+                                utter.voice = chosenVoice;
+                                utter.lang = chosenVoice.lang;
+                              } else {
+                                utter.lang = 'es-ES';
+                              }
                               utter.pitch = vp.pitch;
                               utter.rate = vp.rate;
-                              window.speechSynthesis.speak(utter);
-                            }
+                              utter.volume = 1;
+                              utter.onstart = () => setStatusMsg(`🔊 Reproduciendo: ${vp.name}`);
+                              utter.onend = () => setStatusMsg('');
+                              utter.onerror = () => {
+                                setStatusMsg('Activa el volumen del celular o sube tu audio .mp3');
+                                setTimeout(() => setStatusMsg(''), 2600);
+                              };
+                              window.__reelUtterance = utter;
+                              synth.resume();
+                              synth.speak(utter);
+                            };
+                            synth.cancel();
+                            setTimeout(speakNow, 60);
                           }}
                         >
                           🔊 Escuchar esta voz
