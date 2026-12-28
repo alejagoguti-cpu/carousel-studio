@@ -2657,13 +2657,13 @@ export default function App() {
                 </label>
 
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" className="btn" onClick={() => setReelStep(3)}>
+                  <button type="button" className="btn" style={{ flexShrink: 0 }} onClick={() => setReelStep(3)}>
                     ← Storyboard
                   </button>
                   <button
                     type="button"
                     className="btn btn-primary"
-                    style={{ flex: 1, height: '42px', fontSize: '13.5px' }}
+                    style={{ flex: 1, minWidth: 0, minHeight: '42px', fontSize: '12.5px', whiteSpace: 'normal', lineHeight: 1.15, padding: '6px 10px' }}
                     onClick={() => {
                       const pack = buildReelFromStoryboard({
                         script: reelScript,
@@ -2688,8 +2688,8 @@ export default function App() {
                       setTimeout(() => setStatusMsg(''), 2800);
                     }}
                   >
-                    <Sparkles size={15} />
-                    4. Generar Animación y Abrir Reel
+                    <Sparkles size={14} style={{ flexShrink: 0 }} />
+                    4. Generar Animación ✨
                   </button>
                 </div>
               </div>

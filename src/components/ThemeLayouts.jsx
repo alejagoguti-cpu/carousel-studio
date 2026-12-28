@@ -2025,7 +2025,7 @@ export function renderThemeSpecificSlide({
             const charHead = slide.reelHead || fallbackHeads[0];
 
             return (
-              <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '320px' }}>
+              <div className="reel-anim-pop" style={{ position: 'relative', zIndex: 5, flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '320px' }}>
                 {(sceneBg === 'stripes' || sceneBg === 'navy-stars' || sceneBg === 'clouds') && (
                   <StarburstBackdrop
                     color="#F97316"
