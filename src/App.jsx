@@ -1327,7 +1327,6 @@ export default function App() {
                   <option value="folder-favorites">Carpeta Favoritos</option>
                   <option value="split-editorial">Split Editorial Crema</option>
                   <option value="ios-moodboard">iOS Selection Grid</option>
-                  <option value="swiss-cobalt">Swiss Catálogo Azul</option>
                   <option value="collage">Collage Pinterest (Recortes + Estrellita)</option>
                 </select>
               </div>
