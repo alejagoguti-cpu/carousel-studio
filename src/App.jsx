@@ -30,7 +30,7 @@ import {
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v6';
+const STORAGE_KEY = 'carousel_studio_v7';
 
 function readInitialState() {
   try {
@@ -50,6 +50,12 @@ export default function App() {
   const saved = readInitialState();
   const [activePackId, setActivePackId] = useState(saved?.activePackId || CAROUSEL_PACKS[0].id);
   const [slides, setSlides] = useState(saved?.slides || DEFAULT_CAROUSEL);
+  const [igCaption, setIgCaption] = useState(
+    saved?.igCaption ?? CAROUSEL_PACKS[0].igCaption
+  );
+  const [igHashtags, setIgHashtags] = useState(
+    saved?.igHashtags ?? CAROUSEL_PACKS[0].igHashtags
+  );
   const [theme, setTheme] = useState(saved?.theme || THEME_PRESETS[0]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('content');
@@ -76,17 +82,22 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ activePackId, slides, theme }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ activePackId, slides, igCaption, igHashtags, theme })
+      );
     } catch {
       // Ignore quota errors on large base64 images
     }
-  }, [activePackId, slides, theme]);
+  }, [activePackId, slides, igCaption, igHashtags, theme]);
 
   const handleSelectPack = (packId) => {
     const pack = CAROUSEL_PACKS.find((p) => p.id === packId);
     if (!pack) return;
     setActivePackId(pack.id);
     setSlides(pack.slides);
+    setIgCaption(pack.igCaption || '');
+    setIgHashtags(pack.igHashtags || '');
     setActiveIndex(0);
     setStatusMsg(`Carrusel "${pack.name}" cargado`);
     setTimeout(() => setStatusMsg(''), 2200);
@@ -502,7 +513,7 @@ export default function App() {
                 className={`tab-btn ${activeTab === 'media' ? 'active' : ''}`}
                 onClick={() => setActiveTab('media')}
               >
-                Fotos y Stickers
+                Fotos
               </button>
               <button
                 type="button"
@@ -510,6 +521,13 @@ export default function App() {
                 onClick={() => setActiveTab('style')}
               >
                 Estilo
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'caption' ? 'active' : ''}`}
+                onClick={() => setActiveTab('caption')}
+              >
+                Copy IG
               </button>
             </div>
           </div>
@@ -884,6 +902,55 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'caption' && (
+              <div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ig-caption">
+                    Descripción para Instagram
+                  </label>
+                  <textarea
+                    id="ig-caption"
+                    className="form-textarea"
+                    style={{ minHeight: '150px' }}
+                    value={igCaption}
+                    onChange={(e) => setIgCaption(e.target.value)}
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label" htmlFor="ig-hashtags">
+                    Hashtags recomendados
+                  </label>
+                  <textarea
+                    id="ig-hashtags"
+                    className="form-textarea"
+                    style={{ minHeight: '85px', color: 'var(--ui-accent)', fontWeight: 500 }}
+                    value={igHashtags}
+                    onChange={(e) => setIgHashtags(e.target.value)}
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ width: '100%', height: '40px' }}
+                  onClick={async () => {
+                    const fullText = `${igCaption.trim()}\n\n${igHashtags.trim()}`.trim();
+                    try {
+                      await navigator.clipboard.writeText(fullText);
+                      setStatusMsg('¡Descripción y hashtags copiados!');
+                    } catch {
+                      setStatusMsg('Selecciona y copia el texto de arriba');
+                    }
+                    setTimeout(() => setStatusMsg(''), 2600);
+                  }}
+                >
+                  <Copy size={15} />
+                  Copiar descripción + hashtags
+                </button>
               </div>
             )}
           </div>

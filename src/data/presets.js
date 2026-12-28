@@ -516,16 +516,28 @@ export const CAROUSEL_PACKS = [
     id: 'about-me',
     name: 'Sobre mí (@alejita_makeup)',
     slides: ABOUT_ME_CAROUSEL,
+    igCaption:
+      'Holaa ✨ Si acabas de llegar por aquí, me presento: soy Alejita y detrás de @alejita_makeup hay mil pruebas frente al espejo, buena música y muchas ganas de mostrarte que el maquillaje puede ser real, luminoso y súper disfrutable.\n\nAmo la piel glow, las cejas orgánicas, el rubor que levanta el ánimo y un buen gloss.\n\n👇 Cuéntame en comentarios: ¿qué look o tutorial te gustaría ver primero?',
+    igHashtags:
+      '#alejitamakeup #maquillajecolombia #makeupartist #pielglow #softglam #maquillajenatural #cleanlook #amantesdelmaquillaje #tutorialmakeup #beautylatina',
   },
   {
     id: 'web-portfolio',
     name: 'Portafolio Web vs. PDF',
     slides: WEB_PORTFOLIO_CAROUSEL,
+    igCaption:
+      '¿Sigues enviando tu portafolio en un PDF pesado que nadie termina de abrir en el celular? 👀\n\nTener tu propia página web cambia por completo la primera impresión: compartes un solo link, muestras tus mejores looks en alta calidad y actualizas tus servicios o tarifas en segundos.\n\nGuarda este post si este año quieres dar el salto a tu portafolio web ✨ ¿Te gustaría que te muestre cómo armar el tuyo?',
+    igHashtags:
+      '#portafolioweb #maquilladoraprofesional #marcapersonal #makeupartist #emprendedoras #diseñoweb #alejitamakeup #tipsmaquillaje #creadorasdecontenido #negociodebelleza',
   },
   {
     id: 'makeup-lighting',
     name: 'Fotos Pro desde Casa',
     slides: MAKEUP_LIGHTING_CAROUSEL,
+    igCaption:
+      'No necesitas un estudio gigante ni mil reflectores para que tus fotos de makeup se vean limpias y profesionales ✨\n\nCon una sola fuente de luz continua ubicada a 45° y apagando la luz amarilla del techo, ya logras una piel nítida y colores reales — tanto con tu celular como con cámara.\n\n💾 Guarda esta guía para tu próxima sesión de fotos y etiqueta a esa amiga que siempre batalla con la luz.',
+    igHashtags:
+      '#fotografiademaquillaje #tipsdefotografia #iluminacionmakeup #creadoradecontenido #maquillajeprofesional #alejitamakeup #fotosencasa #beautytips #makeuplighting #ugcbeauty',
   },
 ];
 
