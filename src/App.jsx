@@ -81,6 +81,7 @@ export default function App() {
   const [showTopicModal, setShowTopicModal] = useState(false);
   const [showRedesignModal, setShowRedesignModal] = useState(false);
   const [topicInput, setTopicInput] = useState('');
+  const [topicFormat, setTopicFormat] = useState('4:5');
   const [topicStyle, setTopicStyle] = useState('collage');
   const [topicAnimated, setTopicAnimated] = useState(true);
   const [topicImages, setTopicImages] = useState([]);
@@ -184,11 +185,14 @@ export default function App() {
       animated: topicAnimated,
       handle: currentSlide?.handle || '@alejita_makeup',
       images: topicImages,
+      format: topicFormat,
     });
     setCustomPacks((prev) => [generated, ...prev]);
     setActivePackId(generated.id);
     setSlides(generated.slides);
     setTheme(generated.theme);
+    setAspect(generated.aspect || topicFormat);
+    setIsPlayingReel(false);
     setIgCaption(generated.igCaption);
     setIgHashtags(generated.igHashtags);
     setActiveIndex(0);
@@ -1887,9 +1891,40 @@ export default function App() {
             </div>
 
             <form onSubmit={handleGenerateFromTopic}>
+              <div className="form-group" style={{ marginBottom: '12px' }}>
+                <label className="form-label">Formato</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className={`btn ${topicFormat === '4:5' ? 'btn-primary' : ''}`}
+                    style={{ height: '38px', fontSize: '12.5px' }}
+                    onClick={() => {
+                      setTopicFormat('4:5');
+                      if (topicStyle === 'reel-scrapbook') setTopicStyle('collage');
+                    }}
+                  >
+                    🖼️ Carrusel (4:5)
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${topicFormat === '9:16' ? 'btn-primary' : ''}`}
+                    style={{ height: '38px', fontSize: '12.5px' }}
+                    onClick={() => {
+                      setTopicFormat('9:16');
+                      setTopicStyle('reel-scrapbook');
+                      setTopicAnimated(true);
+                    }}
+                  >
+                    🎬 Reel (9:16)
+                  </button>
+                </div>
+              </div>
+
               <div className="form-group">
                 <label className="form-label" htmlFor="topic-prompt-input">
-                  Dime qué tema quieres para tu carrusel
+                  {topicFormat === '9:16'
+                    ? 'Dime qué tema quieres para tu Reel'
+                    : 'Dime qué tema quieres para tu carrusel'}
                 </label>
                 <textarea
                   id="topic-prompt-input"
@@ -1997,6 +2032,7 @@ export default function App() {
                   value={topicStyle}
                   onChange={(e) => setTopicStyle(e.target.value)}
                 >
+                  <option value="reel-scrapbook">Reel Scrapbook 9:16 (Recortes)</option>
                   <option value="figma-social">Figma Social UI (Tu favorito)</option>
                   <option value="ios-notes">Apple Notes Beauty</option>
                   <option value="preppy-stripes">Rayas Azules &amp; Chic</option>
@@ -2027,7 +2063,9 @@ export default function App() {
                 disabled={!topicInput.trim()}
               >
                 <Sparkles size={15} />
-                Generar carrusel completo (5 slides + Copy IG)
+                {topicFormat === '9:16'
+                  ? 'Generar Reel completo (6 escenas 9:16 + Copy IG)'
+                  : 'Generar carrusel completo (5 slides + Copy IG)'}
               </button>
             </form>
           </div>
