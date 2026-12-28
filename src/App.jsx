@@ -933,6 +933,24 @@ export default function App() {
                     />
                   );
                 })()}
+                {selectedEl === 'diagram' && (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ padding: '4px 8px', fontSize: '11.5px', color: '#7C3AED', fontWeight: 700 }}
+                    onClick={() => {
+                      const order = ['flowchart', 'pyramid', 'venn', 'matrix', 'lighting'];
+                      const curr = currentSlide.diagramType || 'flowchart';
+                      const nextType = order[(order.indexOf(curr) + 1) % order.length];
+                      updateCurrentSlide({ diagramType: nextType, diagramNodes: undefined });
+                      setStatusMsg(`Diagrama regenerado (${nextType})`);
+                      setTimeout(() => setStatusMsg(''), 1800);
+                    }}
+                    title="Cambiar tipo de diagrama"
+                  >
+                    🔄 Regenerar
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn-ghost"
@@ -1525,14 +1543,70 @@ export default function App() {
                   )}
 
                   {currentSlide.template === 'diagram' && (
-                    <label className="toggle-row">
-                      <span>Esquema de luz 45°</span>
-                      <input
-                        type="checkbox"
-                        checked={currentSlide.showDiagram !== false}
-                        onChange={(e) => updateCurrentSlide({ showDiagram: e.target.checked })}
-                      />
-                    </label>
+                    <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <label className="toggle-row">
+                        <span>Mostrar diagrama</span>
+                        <input
+                          type="checkbox"
+                          checked={currentSlide.showDiagram !== false}
+                          onChange={(e) => updateCurrentSlide({ showDiagram: e.target.checked })}
+                        />
+                      </label>
+
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        <select
+                          className="form-select"
+                          style={{ flex: 1 }}
+                          value={currentSlide.diagramType || 'flowchart'}
+                          onChange={(e) => updateCurrentSlide({ diagramType: e.target.value })}
+                        >
+                          <option value="flowchart">Flujo (3 pasos)</option>
+                          <option value="pyramid">Pirámide (3 niveles)</option>
+                          <option value="venn">Diagrama Venn</option>
+                          <option value="matrix">Matriz 2×2</option>
+                          <option value="lighting">Esquema luz 45°</option>
+                        </select>
+                        <button
+                          type="button"
+                          className="btn btn-soft"
+                          style={{ height: '36px', padding: '0 10px', fontSize: '12px', whiteSpace: 'nowrap' }}
+                          onClick={() => {
+                            const order = ['flowchart', 'pyramid', 'venn', 'matrix', 'lighting'];
+                            const curr = currentSlide.diagramType || 'flowchart';
+                            const nextType = order[(order.indexOf(curr) + 1) % order.length];
+                            updateCurrentSlide({ diagramType: nextType, diagramNodes: undefined });
+                            setStatusMsg(`Diagrama cambiado a ${nextType}`);
+                            setTimeout(() => setStatusMsg(''), 1800);
+                          }}
+                        >
+                          🔄 Regenerar
+                        </button>
+                      </div>
+
+                      {currentSlide.diagramType !== 'lighting' && (
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '6px' }}>
+                          {[0, 1, 2].map((i) => (
+                            <input
+                              key={i}
+                              type="text"
+                              className="form-input"
+                              style={{ fontSize: '12px', padding: '6px 8px' }}
+                              placeholder={`Nodo ${i + 1}`}
+                              value={currentSlide.diagramNodes?.[i] ?? ''}
+                              onChange={(e) => {
+                                const nextNodes = [
+                                  currentSlide.diagramNodes?.[0] ?? '',
+                                  currentSlide.diagramNodes?.[1] ?? '',
+                                  currentSlide.diagramNodes?.[2] ?? '',
+                                ];
+                                nextNodes[i] = e.target.value;
+                                updateCurrentSlide({ diagramNodes: nextNodes });
+                              }}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>

@@ -124,9 +124,162 @@ export function RetroCameraSticker({
 export function LightingDiagramSVG({
   ink = '#1E1E1E',
   accentBg = '#F5C7D8',
-  accentInk = '#6B2D46',
+  accentInk,
+  accent,
   secondary = '#F9D448',
+  slide = null,
 }) {
+  const mainAccent = accentInk || accent || '#6B2D46';
+  const rawText = `${slide?.headline || ''} ${slide?.body || ''} ${slide?.tag || ''}`.toLowerCase();
+  const looksLikeLighting = /\b(luz|iluminaci|45°|45 grados|cámara|estudio|lámpara)\b/.test(rawText);
+  const diagramType = slide?.diagramType || (looksLikeLighting ? 'lighting' : 'flowchart');
+
+  const truncate = (str, max = 20) => {
+    const clean = String(str || '').trim();
+    if (!clean) return '';
+    return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+  };
+
+  const derivedNodes = (() => {
+    if (Array.isArray(slide?.diagramNodes) && slide.diagramNodes.some((n) => n && n.trim())) {
+      return [
+        truncate(slide.diagramNodes[0] || 'Paso 1: Base'),
+        truncate(slide.diagramNodes[1] || 'Paso 2: Técnica'),
+        truncate(slide.diagramNodes[2] || 'Resultado Final'),
+      ];
+    }
+    if (Array.isArray(slide?.bullets) && slide.bullets.length >= 2) {
+      return [
+        truncate(slide.bullets[0]),
+        truncate(slide.bullets[1]),
+        truncate(slide.bullets[2] || slide.pillLabel || 'Acabado Pro'),
+      ];
+    }
+    const parts = String(slide?.body || '')
+      .split(/[.,•\n]+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 2);
+    if (parts.length >= 2) {
+      return [
+        truncate(parts[0]),
+        truncate(parts[1]),
+        truncate(parts[2] || slide?.tag || 'Resultado'),
+      ];
+    }
+    return [
+      truncate(slide?.label1 || '1. Preparación'),
+      truncate(slide?.label2 || '2. Aplicación'),
+      truncate(slide?.pillLabel || slide?.tag || '3. Acabado'),
+    ];
+  })();
+
+  if (diagramType === 'flowchart') {
+    return (
+      <svg width="100%" height="190" viewBox="0 0 420 190" fill="none" aria-label="Diagrama de flujo">
+        {/* Connecting arrows */}
+        <path d="M126 88 L152 88" stroke={mainAccent} strokeWidth="2.4" strokeDasharray="4 3" />
+        <polygon points="154,88 146,83 146,93" fill={mainAccent} />
+        <path d="M266 88 L292 88" stroke={mainAccent} strokeWidth="2.4" strokeDasharray="4 3" />
+        <polygon points="294,88 286,83 286,93" fill={mainAccent} />
+
+        {[
+          { x: 14, num: '01', label: derivedNodes[0], fill: '#FFFFFF' },
+          { x: 154, num: '02', label: derivedNodes[1], fill: accentBg },
+          { x: 294, num: '03', label: derivedNodes[2], fill: secondary },
+        ].map((node, i) => (
+          <g key={i} transform={`translate(${node.x}, 42)`}>
+            <rect x="0" y="0" width="112" height="92" rx="14" fill={node.fill} stroke={ink} strokeWidth="2.2" />
+            <circle cx="22" cy="22" r="11" fill={mainAccent} />
+            <text x="22" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+              {node.num}
+            </text>
+            <text x="56" y="56" textAnchor="middle" fill={ink} fontSize="11.5" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+              {node.label.slice(0, 14)}
+            </text>
+            {node.label.length > 14 && (
+              <text x="56" y="72" textAnchor="middle" fill={ink} fontSize="10.5" fontWeight="600" fontFamily="'Plus Jakarta Sans', sans-serif">
+                {node.label.slice(14)}
+              </text>
+            )}
+          </g>
+        ))}
+
+        {/* Bottom caption bar */}
+        <rect x="85" y="152" width="250" height="24" rx="12" fill={accentBg} stroke={mainAccent} strokeWidth="1.4" />
+        <text x="210" y="168" textAnchor="middle" fill={mainAccent} fontSize="11" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {truncate(slide?.tag || slide?.headline || 'MÉTODO PASO A PASO', 30)}
+        </text>
+      </svg>
+    );
+  }
+
+  if (diagramType === 'pyramid') {
+    return (
+      <svg width="100%" height="190" viewBox="0 0 420 190" fill="none" aria-label="Diagrama pirámide">
+        {/* Top tier */}
+        <polygon points="210,16 156,66 264,66" fill={secondary} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+        <text x="210" y="54" textAnchor="middle" fill={ink} fontSize="10.5" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[2].slice(0, 12)}
+        </text>
+        {/* Middle tier */}
+        <polygon points="148,74 272,74 308,118 112,118" fill={accentBg} stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+        <text x="210" y="101" textAnchor="middle" fill={mainAccent} fontSize="12" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[1]}
+        </text>
+        {/* Base tier */}
+        <polygon points="104,126 316,126 352,170 68,170" fill="#FFFFFF" stroke={ink} strokeWidth="2.2" strokeLinejoin="round" />
+        <text x="210" y="153" textAnchor="middle" fill={ink} fontSize="12.5" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[0]}
+        </text>
+      </svg>
+    );
+  }
+
+  if (diagramType === 'venn') {
+    return (
+      <svg width="100%" height="190" viewBox="0 0 420 190" fill="none" aria-label="Diagrama de Venn">
+        <circle cx="155" cy="95" r="70" fill={accentBg} fillOpacity="0.72" stroke={ink} strokeWidth="2.2" />
+        <circle cx="265" cy="95" r="70" fill={secondary} fillOpacity="0.65" stroke={ink} strokeWidth="2.2" />
+        <text x="122" y="98" textAnchor="middle" fill={ink} fontSize="11.5" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[0].slice(0, 13)}
+        </text>
+        <text x="298" y="98" textAnchor="middle" fill={ink} fontSize="11.5" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[1].slice(0, 13)}
+        </text>
+        <rect x="164" y="76" width="92" height="36" rx="18" fill={mainAccent} stroke="#FFFFFF" strokeWidth="2" />
+        <text x="210" y="98" textAnchor="middle" fill="#FFFFFF" fontSize="11" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+          {derivedNodes[2].slice(0, 12)}
+        </text>
+      </svg>
+    );
+  }
+
+  if (diagramType === 'matrix') {
+    return (
+      <svg width="100%" height="190" viewBox="0 0 420 190" fill="none" aria-label="Matriz visual">
+        <line x1="210" y1="14" x2="210" y2="176" stroke={ink} strokeOpacity="0.25" strokeWidth="2" strokeDasharray="5 4" />
+        <line x1="24" y1="95" x2="396" y2="95" stroke={ink} strokeOpacity="0.25" strokeWidth="2" strokeDasharray="5 4" />
+        {[
+          { x: 24, y: 16, fill: '#FFFFFF', badge: '01', txt: derivedNodes[0] },
+          { x: 222, y: 16, fill: accentBg, badge: '02', txt: derivedNodes[1] },
+          { x: 24, y: 104, fill: secondary, badge: '03', txt: derivedNodes[2] },
+          { x: 222, y: 104, fill: '#FFFFFF', badge: '★', txt: truncate(slide?.tag || 'Clave Pro') },
+        ].map((q, idx) => (
+          <g key={idx} transform={`translate(${q.x}, ${q.y})`}>
+            <rect x="0" y="0" width="174" height="70" rx="12" fill={q.fill} stroke={ink} strokeWidth="2" />
+            <circle cx="22" cy="22" r="11" fill={mainAccent} />
+            <text x="22" y="26" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
+              {q.badge}
+            </text>
+            <text x="42" y="42" fill={ink} fontSize="11.5" fontWeight="700" fontFamily="'Plus Jakarta Sans', sans-serif">
+              {q.txt.slice(0, 17)}
+            </text>
+          </g>
+        ))}
+      </svg>
+    );
+  }
+
   return (
     <svg
       width="100%"
@@ -140,7 +293,6 @@ export function LightingDiagramSVG({
 
       {/* Person side profile facing right */}
       <g transform="translate(80, 48)">
-        {/* Shoulders / torso */}
         <path
           d="M12 120C12 96 28 84 52 84C72 84 86 96 88 120"
           fill={accentBg}
@@ -148,9 +300,7 @@ export function LightingDiagramSVG({
           strokeWidth="2.4"
           strokeLinecap="round"
         />
-        {/* Neck */}
         <rect x="40" y="66" width="18" height="20" rx="6" fill="#FFFFFF" stroke={ink} strokeWidth="2.2" />
-        {/* Head profile */}
         <path
           d="M32 36C32 18 46 8 62 10C75 12 83 22 83 34L89 43L82 47C82 58 73 68 58 68C43 68 32 56 32 36Z"
           fill="#FFFFFF"
@@ -158,33 +308,31 @@ export function LightingDiagramSVG({
           strokeWidth="2.4"
           strokeLinejoin="round"
         />
-        {/* Hair accent */}
         <path
           d="M31 38C28 20 42 5 60 7C66 8 72 11 76 15C65 13 52 17 45 27C40 34 39 45 41 55C34 51 31 44 31 38Z"
           fill={ink}
         />
-        {/* Eye */}
         <circle cx="71" cy="34" r="2.2" fill={ink} />
       </g>
 
       {/* Dashed 45 degree beam */}
       <path
         d="M278 62L168 102"
-        stroke={accentInk}
+        stroke={mainAccent}
         strokeWidth="2.4"
         strokeDasharray="6 5"
         strokeLinecap="round"
       />
-      <polygon points="164,104 176,94 179,106" fill={accentInk} />
+      <polygon points="164,104 176,94 179,106" fill={mainAccent} />
 
       {/* 45 degree badge */}
       <g transform="translate(208, 60)">
-        <rect x="0" y="0" width="48" height="24" rx="12" fill={accentBg} stroke={accentInk} strokeWidth="1.5" />
+        <rect x="0" y="0" width="48" height="24" rx="12" fill={accentBg} stroke={mainAccent} strokeWidth="1.5" />
         <text
           x="24"
           y="16"
           textAnchor="middle"
-          fill={accentInk}
+          fill={mainAccent}
           fontSize="12"
           fontWeight="700"
           fontFamily="'Plus Jakarta Sans', sans-serif"
@@ -195,11 +343,9 @@ export function LightingDiagramSVG({
 
       {/* Tripod + Studio LED Light */}
       <g transform="translate(286, 36)">
-        {/* Tripod legs */}
         <line x1="32" y1="45" x2="10" y2="132" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
         <line x1="32" y1="45" x2="32" y2="132" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
         <line x1="32" y1="45" x2="54" y2="132" stroke={ink} strokeWidth="2.5" strokeLinecap="round" />
-        {/* Light head */}
         <g transform="rotate(-22, 32, 30)">
           <rect x="10" y="12" width="44" height="30" rx="6" fill="#FFFFFF" stroke={ink} strokeWidth="2.5" />
           <rect x="6" y="16" width="8" height="22" rx="2" fill={secondary} stroke={ink} strokeWidth="2" />

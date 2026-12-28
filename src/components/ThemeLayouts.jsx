@@ -760,7 +760,7 @@ export function renderThemeSpecificSlide({
                 </CanvaBox>
               ) : slide.template === 'diagram' ? (
                 <CanvaBox elementKey="diagram" {...boxProps} style={{ marginTop: '6px', background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1.5px solid #2E9BF0' }}>
-                  <LightingDiagramSVG ink="#1E1E1E" accentBg="#EAF1F8" accentInk="#2E9BF0" secondary="#F8D44C" />
+                  <LightingDiagramSVG slide={slide} ink="#1E1E1E" accentBg="#EAF1F8" accentInk="#2E9BF0" secondary="#F8D44C" />
                 </CanvaBox>
               ) : (
                 <>
@@ -1139,7 +1139,7 @@ export function renderThemeSpecificSlide({
               </CanvaBox>
             ) : isDiagram ? (
               <CanvaBox elementKey="diagram" {...boxProps} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <LightingDiagramSVG ink="#2C2C2C" accent="#D91E63" />
+                <LightingDiagramSVG slide={slide} ink="#2C2C2C" accent="#D91E63" />
               </CanvaBox>
             ) : (
               <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', paddingTop: '8px' }}>
@@ -1342,7 +1342,7 @@ export function renderThemeSpecificSlide({
             </CanvaBox>
           ) : isDiagram ? (
             <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#F4C2D7', padding: '14px', borderRadius: '22px' }}>
-              <LightingDiagramSVG ink="#1F1F1F" accent="#E65A8E" />
+              <LightingDiagramSVG slide={slide} ink="#1F1F1F" accent="#E65A8E" />
             </CanvaBox>
           ) : (
             <div style={{ position: 'relative', height: '350px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1512,7 +1512,7 @@ export function renderThemeSpecificSlide({
               </CanvaBox>
             ) : isDiagram ? (
               <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#EEE69B', padding: '12px', borderRadius: '16px', width: '100%' }}>
-                <LightingDiagramSVG ink="#111111" accent="#3B2B1F" />
+                <LightingDiagramSVG slide={slide} ink="#111111" accent="#3B2B1F" />
               </CanvaBox>
             ) : (
               <CanvaBox elementKey="body" {...boxProps} style={{ textAlign: 'center', maxWidth: '410px' }}>
@@ -1667,7 +1667,7 @@ export function renderThemeSpecificSlide({
               </div>
             ) : isDiagram ? (
               <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: 'rgba(255,255,255,0.92)', borderRadius: '14px', padding: '10px', width: '100%' }}>
-                <LightingDiagramSVG ink="#111111" accent="#0A74C8" />
+                <LightingDiagramSVG slide={slide} ink="#111111" accent="#0A74C8" />
               </CanvaBox>
             ) : (
               <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginTop: '4px' }}>

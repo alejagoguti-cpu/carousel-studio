@@ -1138,6 +1138,7 @@ export default function SlideCanvas({
                     accentBg={theme.accentBg}
                     accentInk={theme.accentInk}
                     secondary={theme.secondary}
+                    slide={slide}
                   />
                 </div>
               </CanvaBox>
