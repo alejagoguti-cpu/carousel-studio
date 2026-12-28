@@ -48,10 +48,24 @@ export default function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('content');
   const [previewScale, setPreviewScale] = useState(0.76);
+  const [viewportWidth, setViewportWidth] = useState(
+    typeof window !== 'undefined' ? window.innerWidth : 1200
+  );
   const [exporting, setExporting] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
 
   const exportRefs = useRef([]);
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const effectiveScale =
+    viewportWidth <= 600
+      ? Math.min(previewScale, Math.max(0.45, (viewportWidth - 28) / 540))
+      : previewScale;
 
   useEffect(() => {
     try {
@@ -376,7 +390,7 @@ export default function App() {
           </div>
 
           <div className="canvas-frame-wrapper">
-            <SlideCanvas slide={currentSlide} theme={theme} scale={previewScale} />
+            <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
           </div>
 
           <div className="stage-dots">
