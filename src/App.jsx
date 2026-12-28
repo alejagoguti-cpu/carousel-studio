@@ -1321,15 +1321,14 @@ export default function App() {
                   value={topicStyle}
                   onChange={(e) => setTopicStyle(e.target.value)}
                 >
+                  <option value="figma-social">Figma Social UI (Tu favorito)</option>
+                  <option value="ios-notes">Apple Notes Beauty</option>
+                  <option value="preppy-stripes">Rayas Azules &amp; Chic</option>
+                  <option value="folder-favorites">Carpeta Favoritos</option>
+                  <option value="split-editorial">Split Editorial Crema</option>
+                  <option value="ios-moodboard">iOS Selection Grid</option>
+                  <option value="swiss-cobalt">Swiss Catálogo Azul</option>
                   <option value="collage">Collage Pinterest (Recortes + Estrellita)</option>
-                  <option value="y2k-pink">Y2K Scrapbook Pink</option>
-                  <option value="forest-zine">Zine Verde &amp; Rosa (Papel arrugado)</option>
-                  <option value="figma-social">Figma Social UI (Azul &amp; Stickers)</option>
-                  <option value="ios-moodboard">iOS Selection Grid (Editorial Serif)</option>
-                  <option value="swiss-cobalt">Swiss Catálogo Azul (Grilla)</option>
-                  <option value="green-planner">Planner Verde &amp; Hot Pink</option>
-                  <option value="editorial-cream">Editorial Crema</option>
-                  <option value="matcha-notes">Matcha Notes</option>
                 </select>
               </div>
 

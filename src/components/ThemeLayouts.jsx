@@ -1,5 +1,155 @@
 import React from 'react';
-import { StarburstBackdrop } from './Stickers';
+import { LightingDiagramSVG, StarburstBackdrop } from './Stickers';
+
+function renderSlideInnerByTemplate({
+  slide,
+  fontScale,
+  headlineText,
+  headlineField,
+  subText,
+  subField,
+  editable,
+  InlineText,
+  onUpdateSlide,
+  inkColor = '#1E1E1E',
+  accentBg = '#2E9BF0',
+  accentInk = '#FFFFFF',
+}) {
+  if (slide.template === 'comparison') {
+    return (
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '6px' }}>
+        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.1)' }}>
+          <img
+            src={slide.image1 || './images/alejita-1.jpg'}
+            alt={slide.label1 || 'Foto 1'}
+            draggable={false}
+            style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '7px' }}
+          />
+          <div style={{ marginTop: '5px', fontSize: '12px', fontWeight: 700, textAlign: 'center', color: inkColor }}>
+            {slide.label1 || 'Opción A'}
+          </div>
+        </div>
+        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.1)' }}>
+          <img
+            src={slide.image2 || './images/alejita-3.jpg'}
+            alt={slide.label2 || 'Foto 2'}
+            draggable={false}
+            style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: '7px' }}
+          />
+          <div style={{ marginTop: '5px', fontSize: '12px', fontWeight: 700, textAlign: 'center', color: inkColor }}>
+            {slide.label2 || 'Opción B'}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (slide.template === 'quote') {
+    const items =
+      slide.bullets && slide.bullets.length > 0
+        ? slide.bullets
+        : ['Punto clave 1', 'Punto clave 2', 'Punto clave 3'];
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '6px' }}>
+        {items.map((item, idx) => (
+          <div
+            key={idx}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              background: '#FFFFFF',
+              borderRadius: '10px',
+              padding: '9px 12px',
+              border: '1px solid rgba(0,0,0,0.08)',
+            }}
+          >
+            <span
+              style={{
+                width: '22px',
+                height: '22px',
+                borderRadius: '50%',
+                backgroundColor: accentBg,
+                color: accentInk,
+                display: 'grid',
+                placeItems: 'center',
+                fontSize: '12px',
+                fontWeight: 800,
+                flexShrink: 0,
+              }}
+            >
+              {idx + 1}
+            </span>
+            <span style={{ fontSize: `${Math.round(14 * fontScale)}px`, fontWeight: 600, color: '#1E1E1E', lineHeight: 1.3 }}>
+              {item}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (slide.template === 'diagram') {
+    return (
+      <div style={{ marginTop: '8px' }}>
+        {subText && (
+          <p style={{ margin: '0 0 8px', fontSize: `${Math.round(14 * fontScale)}px`, color: inkColor, lineHeight: 1.35 }}>
+            {subText}
+          </p>
+        )}
+        <div style={{ background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1px solid rgba(0,0,0,0.08)' }}>
+          <LightingDiagramSVG ink="#1E1E1E" accentBg={accentBg} accentInk={accentInk} secondary="#F8D44C" />
+        </div>
+      </div>
+    );
+  }
+
+  if (slide.template === 'image-tip' || slide.template === 'full-collage') {
+    return (
+      <div style={{ marginTop: '6px' }}>
+        <img
+          src={slide.image1 || './images/alejita-2.jpg'}
+          alt={slide.label1 || 'Foto'}
+          draggable={false}
+          style={{ width: '100%', height: '145px', objectFit: 'cover', borderRadius: '10px', marginBottom: '8px' }}
+        />
+        {subText && (
+          <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+            <p style={{ margin: 0, fontSize: `${Math.round(14.5 * fontScale)}px`, color: inkColor, lineHeight: 1.38 }}>
+              {subText}
+            </p>
+          </InlineText>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+        <h2
+          style={{
+            margin: 0,
+            fontSize: `${Math.round(30 * fontScale)}px`,
+            fontWeight: 800,
+            lineHeight: 1.08,
+            letterSpacing: '-0.03em',
+            color: inkColor,
+          }}
+        >
+          {headlineText}
+        </h2>
+      </InlineText>
+      {subText && (
+        <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+          <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: inkColor, opacity: 0.85, lineHeight: 1.4 }}>
+            {subText}
+          </p>
+        </InlineText>
+      )}
+    </>
+  );
+}
 
 export function renderThemeSpecificSlide({
   theme,
@@ -34,167 +184,535 @@ export function renderThemeSpecificSlide({
   const photo = slide.image1 || './images/alejita-2.jpg';
 
   switch (theme.id) {
-    // 1. Zine Verde & Rosa (https://pin.it/78oNqK0AS)
-    case 'forest-zine':
+    // 1. Apple Notes Beauty (https://pin.it/6R03Kw69A)
+    case 'ios-notes':
       return (
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            backgroundColor: '#085438',
-            backgroundImage:
-              'radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0), linear-gradient(135deg, rgba(0,0,0,0.16) 0%, transparent 50%, rgba(255,255,255,0.05) 100%)',
-            backgroundSize: '18px 18px, 100% 100%',
-            padding: '28px 30px',
+            backgroundColor: '#B59B88',
+            padding: '28px 26px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            alignItems: 'center',
           }}
         >
-          <CanvaBox
-            elementKey="star1"
-            {...boxProps}
-            style={{ position: 'absolute', top: '150px', left: '-24px', zIndex: 1 }}
-          >
-            <StarburstBackdrop
-              color="#A8C832"
-              size={150}
-              style={{ transform: `rotate(${isFrameB ? 18 : 0}deg)` }}
-            />
-          </CanvaBox>
+          {/* Faded vanity / slide photo backdrop */}
+          <img
+            src={photo}
+            alt=""
+            draggable={false}
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+              filter: 'brightness(0.88) saturate(0.85)',
+              pointerEvents: 'none',
+            }}
+          />
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: 'rgba(181, 155, 136, 0.28)',
+              pointerEvents: 'none',
+            }}
+          />
 
-          <CanvaBox
-            elementKey="star2"
-            {...boxProps}
-            style={{ position: 'absolute', bottom: '130px', right: '-20px', zIndex: 1 }}
-          >
-            <StarburstBackdrop
-              color="#A8C832"
-              size={130}
-              style={{ transform: `rotate(${isFrameB ? -16 : 6}deg)` }}
-            />
-          </CanvaBox>
-
-          {/* Top cutout photo sticker */}
-          <CanvaBox elementKey="photo1" {...boxProps} style={{ zIndex: 3, marginTop: '4px' }}>
-            <div
-              style={{
-                width: '126px',
-                height: '126px',
-                borderRadius: '18px',
-                border: '5px solid #F5F4F0',
-                overflow: 'hidden',
-                transform: `rotate(${isFrameB ? 4 : -4}deg)`,
-                boxShadow: '0 8px 20px rgba(0,0,0,0.28)',
-                backgroundColor: '#F5F4F0',
-              }}
-            >
-              <img
-                src={photo}
-                alt="Foto del slide"
-                draggable={false}
-                style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
-              />
-            </div>
-          </CanvaBox>
-
-          {/* Centered macOS Card with pink tape */}
+          {/* Main Apple Notes Card with hot-pink binder clip */}
           <CanvaBox
             elementKey="headline"
             {...boxProps}
             style={{
               position: 'relative',
               zIndex: 2,
-              width: '100%',
-              backgroundColor: '#F5F4F0',
-              borderRadius: '16px',
-              padding: '16px 22px 24px',
-              boxShadow: '0 18px 40px rgba(0,0,0,0.32)',
-              color: '#1C1C1C',
+              backgroundColor: '#FFFFFF',
+              borderRadius: '18px',
+              padding: '16px 20px 22px',
+              boxShadow: '0 16px 36px rgba(0,0,0,0.2)',
+              marginTop: '18px',
             }}
           >
+            {/* Hot-pink binder clip */}
             <div
               style={{
                 position: 'absolute',
-                top: '-12px',
-                right: '24px',
-                width: '110px',
-                height: '24px',
-                backgroundColor: '#E89EB8',
-                transform: 'rotate(4deg)',
-                opacity: 0.92,
-                boxShadow: '0 2px 6px rgba(0,0,0,0.12)',
+                top: '-14px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '44px',
+                height: '20px',
+                borderRadius: '6px',
+                backgroundColor: '#E64A8C',
+                boxShadow: '0 3px 8px rgba(0,0,0,0.18)',
               }}
             />
-            <div style={{ display: 'flex', gap: '6px', marginBottom: '16px' }}>
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#E85046' }} />
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#F2BD34' }} />
-              <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#1FA35B' }} />
+
+            {/* < Notes header */}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                color: '#C5A13E',
+                fontSize: '13px',
+                fontWeight: 700,
+                marginBottom: '12px',
+              }}
+            >
+              <span>‹ Notes</span>
+              <span>•••</span>
             </div>
 
-            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: `${Math.round(34 * fontScale)}px`,
-                  fontWeight: 800,
-                  lineHeight: 1.06,
-                  letterSpacing: '-0.03em',
-                  color: '#1C1C1C',
-                }}
-              >
-                {headlineText}
-              </h2>
-            </InlineText>
-
-            {subText && (
-              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                <div
-                  style={{
-                    marginTop: '12px',
-                    fontSize: `${Math.round(15 * fontScale)}px`,
-                    fontStyle: 'italic',
-                    fontWeight: 600,
-                    color: '#3A3A3A',
-                  }}
-                >
-                  [ {subText} ]
-                </div>
-              </InlineText>
-            )}
-
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              style={{ position: 'absolute', bottom: '-10px', right: '14px' }}
-              aria-hidden="true"
-            >
-              <path d="M4 2L20 11L12 13L15 21L12 22L9 14L4 19V2Z" fill="#1C1C1C" stroke="#F5F4F0" strokeWidth="1.5" />
-            </svg>
+            {renderSlideInnerByTemplate({
+              slide,
+              fontScale,
+              headlineText,
+              headlineField,
+              subText,
+              subField,
+              editable,
+              InlineText,
+              onUpdateSlide,
+              inkColor: '#1A1A1A',
+              accentBg: '#FADCE6',
+              accentInk: '#B91C4A',
+            })}
           </CanvaBox>
 
-          <CanvaBox elementKey="handle" {...boxProps} style={{ zIndex: 2 }}>
-            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+          {/* Bottom-right die-cut photo sticker + second mini note */}
+          <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px' }}>
+            <CanvaBox
+              elementKey="pill"
+              {...boxProps}
+              style={{
+                backgroundColor: '#FFFFFF',
+                borderRadius: '14px',
+                padding: '12px 16px',
+                boxShadow: '0 10px 24px rgba(0,0,0,0.16)',
+                maxWidth: '250px',
+              }}
+            >
+              <div style={{ fontSize: '11px', fontWeight: 700, color: '#C5A13E', marginBottom: '4px' }}>
+                {slide.tag || 'Beauty Tip'}
+              </div>
+              <InlineText value={slide.pillLabel || 'Guarda este tip ✨'} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div style={{ fontSize: '15px', fontWeight: 700, color: '#1A1A1A' }}>
+                  {slide.pillLabel || 'Guarda este tip ✨'}
+                </div>
+              </InlineText>
+            </CanvaBox>
+
+            <CanvaBox elementKey="photo2" {...boxProps}>
               <div
                 style={{
-                  fontFamily: "'Instrument Serif', Georgia, serif",
-                  fontStyle: 'italic',
-                  fontSize: '28px',
-                  color: '#A8C832',
-                  letterSpacing: '-0.01em',
+                  width: '126px',
+                  height: '148px',
+                  borderRadius: '14px',
+                  border: '4px solid #FFFFFF',
+                  overflow: 'hidden',
+                  boxShadow: '0 10px 24px rgba(0,0,0,0.22)',
+                  transform: `rotate(${isFrameB ? -4 : 4}deg)`,
                 }}
               >
-                {handle}
+                <img
+                  src={slide.image2 || photo}
+                  alt=""
+                  draggable={false}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
+                />
               </div>
+            </CanvaBox>
+          </div>
+
+          <CanvaBox elementKey="handle" {...boxProps} style={{ position: 'relative', zIndex: 2, textAlign: 'center' }}>
+            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <span style={{ color: '#FFFFFF', fontSize: '13px', fontWeight: 600, textShadow: '0 1px 4px rgba(0,0,0,0.35)' }}>
+                {handle}
+              </span>
             </InlineText>
           </CanvaBox>
         </div>
       );
 
-    // 2. Figma Social UI (https://pin.it/3Ov5WyTGC)
+    // 2. Rayas Azules & Chic (https://pin.it/7N1Rj81Gt)
+    case 'preppy-stripes':
+      return (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#F6F2EA',
+            backgroundImage:
+              'repeating-linear-gradient(to right, #B4C9EA 0px, #B4C9EA 28px, #F6F2EA 28px, #F6F2EA 56px)',
+            padding: '28px 28px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          {/* Top tilted torn-paper headline strip */}
+          <CanvaBox
+            elementKey="headline"
+            {...boxProps}
+            style={{
+              backgroundColor: '#EDE6D8',
+              padding: '16px 22px',
+              borderRadius: '4px',
+              boxShadow: '0 6px 18px rgba(0,0,0,0.1)',
+              transform: 'rotate(-1.8deg)',
+              alignSelf: 'center',
+              textAlign: 'center',
+              maxWidth: '92%',
+            }}
+          >
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: "'Instrument Serif', Georgia, serif",
+                  fontSize: `${Math.round(38 * fontScale)}px`,
+                  fontWeight: 400,
+                  lineHeight: 1.05,
+                  color: '#111111',
+                }}
+              >
+                {headlineText}
+              </h2>
+            </InlineText>
+          </CanvaBox>
+
+          {/* Center Photo + ♥ ON ♥ pill */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '14px', position: 'relative' }}>
+            <CanvaBox elementKey="photo1" {...boxProps}>
+              <div
+                style={{
+                  width: '215px',
+                  height: '250px',
+                  borderRadius: '10px',
+                  border: '6px solid #F6F2EA',
+                  boxShadow: '0 12px 26px rgba(0,0,0,0.16)',
+                  overflow: 'hidden',
+                  transform: `rotate(${isFrameB ? 3 : -2}deg)`,
+                  backgroundColor: '#FFFFFF',
+                }}
+              >
+                <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
+              </div>
+            </CanvaBox>
+
+            <CanvaBox elementKey="pill" {...boxProps}>
+              <InlineText value={slide.pillLabel || '♥ ON ♥'} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    backgroundColor: '#F6F2EA',
+                    border: '1.5px solid #111111',
+                    borderRadius: '999px',
+                    padding: '6px 14px',
+                    fontSize: '12px',
+                    fontWeight: 700,
+                    letterSpacing: '0.08em',
+                    color: '#5E1B1E',
+                    transform: `rotate(${isFrameB ? -5 : 4}deg)`,
+                  }}
+                >
+                  {slide.pillLabel || '♥ ON ♥'}
+                </div>
+              </InlineText>
+            </CanvaBox>
+          </div>
+
+          {/* Bottom taped cream note */}
+          <CanvaBox
+            elementKey="body"
+            {...boxProps}
+            style={{
+              backgroundColor: '#EDE6D8',
+              padding: '16px 20px',
+              borderRadius: '4px',
+              boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
+              transform: 'rotate(1.2deg)',
+              position: 'relative',
+            }}
+          >
+            <div
+              style={{
+                position: 'absolute',
+                top: '-10px',
+                left: '50%',
+                transform: 'translateX(-50%)',
+                width: '76px',
+                height: '18px',
+                backgroundColor: '#8FA8CC',
+                opacity: 0.85,
+              }}
+            />
+            {subText && (
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Caveat', cursive",
+                    fontSize: `${Math.round(23 * fontScale)}px`,
+                    fontWeight: 700,
+                    color: '#1D2B44',
+                    lineHeight: 1.18,
+                    textAlign: 'center',
+                  }}
+                >
+                  {subText}
+                </p>
+              </InlineText>
+            )}
+            <div style={{ textAlign: 'center', marginTop: '6px', fontSize: '12px', fontWeight: 700, color: '#5E1B1E' }}>
+              {handle}
+            </div>
+          </CanvaBox>
+        </div>
+      );
+
+    // 3. Carpeta Favoritos (https://pin.it/5q3SNfIZv)
+    case 'folder-favorites':
+      return (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#D4E0E8',
+            padding: '28px 28px 24px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            color: '#243952',
+          }}
+        >
+          {/* Top display header */}
+          <CanvaBox elementKey="headline" {...boxProps} style={{ textAlign: 'center', zIndex: 2 }}>
+            <div style={{ fontSize: '14px', fontWeight: 800, letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+              {slide.tag || 'FAVORITOS'}
+            </div>
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <h2
+                style={{
+                  margin: '2px 0 0',
+                  fontFamily: "'Caveat', cursive",
+                  fontSize: `${Math.round(42 * fontScale)}px`,
+                  fontWeight: 700,
+                  lineHeight: 0.98,
+                  color: '#243952',
+                }}
+              >
+                {headlineText}
+              </h2>
+            </InlineText>
+          </CanvaBox>
+
+          {/* Pinstriped Sky-Blue Folder Pocket stuffed with photos */}
+          <div style={{ position: 'relative', width: '100%', height: '390px', display: 'flex', justifyContent: 'center', alignItems: 'flex-end' }}>
+            {/* Polaroid / Photo peeking out of folder */}
+            <CanvaBox
+              elementKey="photo1"
+              {...boxProps}
+              style={{
+                position: 'absolute',
+                top: '0px',
+                left: '48px',
+                width: '185px',
+                backgroundColor: '#FFFFFF',
+                padding: '10px 10px 26px',
+                borderRadius: '6px',
+                boxShadow: '0 10px 24px rgba(36,57,82,0.18)',
+                transform: `rotate(${isFrameB ? -4 : -8}deg)`,
+                zIndex: 1,
+              }}
+            >
+              <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '190px', objectFit: 'cover', pointerEvents: 'none' }} />
+            </CanvaBox>
+
+            {slide.image2 && (
+              <CanvaBox
+                elementKey="photo2"
+                {...boxProps}
+                style={{
+                  position: 'absolute',
+                  top: '18px',
+                  right: '42px',
+                  width: '160px',
+                  backgroundColor: '#FFFFFF',
+                  padding: '8px 8px 22px',
+                  borderRadius: '6px',
+                  boxShadow: '0 10px 24px rgba(36,57,82,0.18)',
+                  transform: `rotate(${isFrameB ? 9 : 6}deg)`,
+                  zIndex: 1,
+                }}
+              >
+                <img src={slide.image2} alt="" draggable={false} style={{ width: '100%', height: '160px', objectFit: 'cover', pointerEvents: 'none' }} />
+              </CanvaBox>
+            )}
+
+            {/* Folder front pocket */}
+            <div
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                width: '92%',
+                height: '220px',
+                backgroundColor: '#94C2E2',
+                backgroundImage: 'repeating-linear-gradient(to right, #94C2E2 0px, #94C2E2 12px, #A8CFE9 12px, #A8CFE9 24px)',
+                borderRadius: '14px',
+                border: '2px solid #243952',
+                padding: '20px 22px',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                boxShadow: '0 14px 30px rgba(36,57,82,0.18)',
+              }}
+            >
+              {/* Butter-yellow star */}
+              <StarburstBackdrop
+                color="#F9E8B2"
+                size={68}
+                style={{
+                  position: 'absolute',
+                  top: '-24px',
+                  right: '20px',
+                  transform: `rotate(${isFrameB ? 18 : 0}deg)`,
+                }}
+              />
+              {subText && (
+                <CanvaBox elementKey="body" {...boxProps}>
+                  <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: `${Math.round(17 * fontScale)}px`,
+                        fontWeight: 700,
+                        lineHeight: 1.38,
+                        color: '#243952',
+                        backgroundColor: 'rgba(255,255,255,0.72)',
+                        padding: '10px 14px',
+                        borderRadius: '10px',
+                      }}
+                    >
+                      {subText}
+                    </p>
+                  </InlineText>
+                </CanvaBox>
+              )}
+            </div>
+          </div>
+
+          <CanvaBox elementKey="handle" {...boxProps}>
+            <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+              <span style={{ fontFamily: "'Caveat', cursive", fontSize: '22px', fontWeight: 700, color: '#243952' }}>
+                {handle}
+              </span>
+            </InlineText>
+          </CanvaBox>
+        </div>
+      );
+
+    // 4. Split Editorial Crema (https://pin.it/6jmHRiOyh)
+    case 'split-editorial':
+      return (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundColor: '#F7F0BC',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          {/* Upper 56% Full-bleed Photo with scattered butter-cream starbursts */}
+          <div style={{ position: 'relative', height: '56%', width: '100%', overflow: 'hidden' }}>
+            <img
+              src={photo}
+              alt=""
+              draggable={false}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }}
+            />
+            <StarburstBackdrop
+              color="#FAF3C0"
+              size={64}
+              style={{
+                position: 'absolute',
+                top: '22px',
+                left: '22px',
+                transform: `rotate(${isFrameB ? 20 : 0}deg)`,
+              }}
+            />
+            <StarburstBackdrop
+              color="#FAF3C0"
+              size={54}
+              style={{
+                position: 'absolute',
+                bottom: '22px',
+                right: '26px',
+                transform: `rotate(${isFrameB ? -18 : 8}deg)`,
+              }}
+            />
+          </div>
+
+          {/* Lower 44% Textured Pale Butter-Cream Editorial Panel */}
+          <div
+            style={{
+              flex: 1,
+              backgroundColor: '#F7F0BC',
+              backgroundImage: 'repeating-linear-gradient(to right, rgba(27,17,11,0.03) 0px, rgba(27,17,11,0.03) 14px, transparent 14px, transparent 28px)',
+              padding: '22px 30px 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'space-between',
+              textAlign: 'center',
+            }}
+          >
+            <CanvaBox elementKey="headline" {...boxProps}>
+              <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: `${Math.round(32 * fontScale)}px`,
+                    fontWeight: 800,
+                    lineHeight: 1.04,
+                    letterSpacing: '-0.03em',
+                    color: '#1B110B',
+                  }}
+                >
+                  {headlineText}{' '}
+                  <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic', color: '#DC5B2A', fontWeight: 400 }}>
+                    {slide.pillLabel || 'glow'}
+                  </span>
+                </h2>
+              </InlineText>
+            </CanvaBox>
+
+            {subText && (
+              <CanvaBox elementKey="body" {...boxProps}>
+                <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                  <p style={{ margin: '6px 0', fontSize: `${Math.round(15 * fontScale)}px`, fontWeight: 500, color: '#1B110B', lineHeight: 1.35 }}>
+                    {subText}
+                  </p>
+                </InlineText>
+              </CanvaBox>
+            )}
+
+            <CanvaBox elementKey="handle" {...boxProps}>
+              <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <span style={{ fontFamily: "'Instrument Serif', Georgia, serif", fontStyle: 'italic', fontSize: '16px', color: '#1B110B', opacity: 0.78 }}>
+                  {handle}
+                </span>
+              </InlineText>
+            </CanvaBox>
+          </div>
+        </div>
+      );
+
+    // 5. Figma Social UI (https://pin.it/3Ov5WyTGC)
     case 'figma-social':
       return (
         <div
@@ -311,30 +829,23 @@ export function renderThemeSpecificSlide({
             >
               <InlineText value={slide.tag || 'Makeup Notes'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
                 <div style={{ fontSize: '11px', fontWeight: 700, color: '#8E8E93', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  {slide.tag || 'Makeup Notes'}
+                  {slide.tag || slide.scriptTitle || 'Makeup Notes'}
                 </div>
               </InlineText>
-              <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                <h2
-                  style={{
-                    margin: 0,
-                    fontSize: `${Math.round(30 * fontScale)}px`,
-                    fontWeight: 800,
-                    lineHeight: 1.08,
-                    letterSpacing: '-0.03em',
-                    color: '#1E1E1E',
-                  }}
-                >
-                  {headlineText}
-                </h2>
-              </InlineText>
-              {subText && (
-                <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                  <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
-                    {subText}
-                  </p>
-                </InlineText>
-              )}
+              {renderSlideInnerByTemplate({
+                slide,
+                fontScale,
+                headlineText,
+                headlineField,
+                subText,
+                subField,
+                editable,
+                InlineText,
+                onUpdateSlide,
+                inkColor: '#1E1E1E',
+                accentBg: '#2E9BF0',
+                accentInk: '#FFFFFF',
+              })}
             </CanvaBox>
           </div>
 
@@ -646,133 +1157,6 @@ export function renderThemeSpecificSlide({
         </div>
       );
     }
-
-    // 5. Planner Verde & Hot Pink (https://pin.it/6quiZothR)
-    case 'green-planner':
-      return (
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            backgroundColor: '#1E6F38',
-            backgroundImage:
-              'linear-gradient(125deg, rgba(255,255,255,0.06) 0%, transparent 45%, rgba(0,0,0,0.18) 100%)',
-            padding: '34px 32px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <CanvaBox elementKey="star1" {...boxProps} style={{ position: 'absolute', top: '26px', left: '26px', zIndex: 3 }}>
-            <svg
-              width="52"
-              height="52"
-              viewBox="0 0 64 64"
-              style={{ transform: `rotate(${isFrameB ? -14 : 6}deg)` }}
-              aria-hidden="true"
-            >
-              <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
-            </svg>
-          </CanvaBox>
-          <CanvaBox elementKey="star2" {...boxProps} style={{ position: 'absolute', bottom: '28px', right: '28px', zIndex: 3 }}>
-            <svg
-              width="46"
-              height="46"
-              viewBox="0 0 64 64"
-              style={{ transform: `rotate(${isFrameB ? 16 : -8}deg)` }}
-              aria-hidden="true"
-            >
-              <path d="M32 4L39.8 21.8L59 24.1L44.6 37.3L48.4 56.5L32 47L15.6 56.5L19.4 37.3L5 24.1L24.2 21.8L32 4Z" fill="#F2D87A" stroke="#C69C2B" strokeWidth="2" />
-            </svg>
-          </CanvaBox>
-
-          <CanvaBox
-            elementKey="headline"
-            {...boxProps}
-            style={{
-              width: '100%',
-              height: '100%',
-              backgroundColor: '#141414',
-              borderRadius: '26px',
-              padding: '14px',
-              boxShadow: '0 22px 46px rgba(0,0,0,0.4)',
-              position: 'relative',
-              zIndex: 2,
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                height: '100%',
-                backgroundColor: '#F2F3F5',
-                backgroundImage: 'repeating-linear-gradient(to bottom, transparent, transparent 31px, #BDBFC4 32px)',
-                borderRadius: '14px',
-                padding: '24px 22px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                textAlign: 'center',
-              }}
-            >
-              <InlineText value={slide.tag || 'PLANNER DE MAKEUP'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
-                <div style={{ fontSize: '11.5px', fontWeight: 700, color: '#6C6C70', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-                  {slide.tag || 'PLANNER DE MAKEUP'}
-                </div>
-              </InlineText>
-
-              <div>
-                <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                  <h2
-                    style={{
-                      margin: 0,
-                      fontSize: `${Math.round(34 * fontScale)}px`,
-                      fontWeight: 800,
-                      lineHeight: 1.06,
-                      letterSpacing: '-0.03em',
-                      color: '#F555A8',
-                    }}
-                  >
-                    {headlineText}
-                  </h2>
-                </InlineText>
-
-                {subText && (
-                  <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                    <p style={{ margin: '12px auto 0', maxWidth: '340px', fontSize: `${Math.round(15 * fontScale)}px`, fontWeight: 500, color: '#262626', lineHeight: 1.4 }}>
-                      {subText}
-                    </p>
-                  </InlineText>
-                )}
-
-                {slide.image1 && (
-                  <div style={{ margin: '12px auto 0', width: '130px', height: '130px', borderRadius: '12px', overflow: 'hidden', border: '2px solid #141414' }}>
-                    <img src={slide.image1} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
-                  </div>
-                )}
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
-                  <span
-                    style={{
-                      backgroundColor: '#F2D016',
-                      color: '#141414',
-                      padding: '4px 12px',
-                      borderRadius: '999px',
-                      fontSize: '11.5px',
-                      fontWeight: 800,
-                    }}
-                  >
-                    {handle}
-                  </span>
-                </InlineText>
-                <span style={{ fontSize: '11.5px', fontWeight: 600, color: '#6C6C70' }}>2026</span>
-              </div>
-            </div>
-          </CanvaBox>
-        </div>
-      );
 
     default:
       return null;
