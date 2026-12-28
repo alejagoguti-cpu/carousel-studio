@@ -14,6 +14,7 @@ import {
   Smartphone,
   Sparkles,
   Trash2,
+  Wand2,
   X,
 } from 'lucide-react';
 import SlideCanvas from './components/SlideCanvas';
@@ -31,8 +32,9 @@ import {
   exportSingleSlidePng,
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
+import { generateCarouselFromTopic } from './utils/generateCarousel';
 
-const STORAGE_KEY = 'carousel_studio_v12';
+const STORAGE_KEY = 'carousel_studio_v13';
 
 function readInitialState() {
   try {
@@ -50,6 +52,8 @@ function readInitialState() {
 
 export default function App() {
   const saved = readInitialState();
+  const [customPacks, setCustomPacks] = useState(saved?.customPacks || []);
+  const allPacks = [...customPacks, ...CAROUSEL_PACKS];
   const [activePackId, setActivePackId] = useState(saved?.activePackId || CAROUSEL_PACKS[0].id);
   const [slides, setSlides] = useState(saved?.slides || DEFAULT_CAROUSEL);
   const [igCaption, setIgCaption] = useState(
@@ -65,6 +69,10 @@ export default function App() {
   const [igPreview, setIgPreview] = useState(false);
   const [selectedEl, setSelectedEl] = useState(null);
   const [animFrame, setAnimFrame] = useState(0);
+  const [showTopicModal, setShowTopicModal] = useState(false);
+  const [topicInput, setTopicInput] = useState('');
+  const [topicStyle, setTopicStyle] = useState('collage');
+  const [topicAnimated, setTopicAnimated] = useState(true);
   const [viewportWidth, setViewportWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -90,23 +98,47 @@ export default function App() {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ activePackId, slides, igCaption, igHashtags, theme })
+        JSON.stringify({ customPacks, activePackId, slides, igCaption, igHashtags, theme })
       );
     } catch {
       // Ignore quota errors on large base64 images
     }
-  }, [activePackId, slides, igCaption, igHashtags, theme]);
+  }, [customPacks, activePackId, slides, igCaption, igHashtags, theme]);
 
   const handleSelectPack = (packId) => {
-    const pack = CAROUSEL_PACKS.find((p) => p.id === packId);
+    const pack = allPacks.find((p) => p.id === packId);
     if (!pack) return;
     setActivePackId(pack.id);
     setSlides(pack.slides);
     setIgCaption(pack.igCaption || '');
     setIgHashtags(pack.igHashtags || '');
+    if (pack.theme) setTheme(pack.theme);
     setActiveIndex(0);
     setStatusMsg(`Carrusel "${pack.name}" cargado`);
     setTimeout(() => setStatusMsg(''), 2200);
+  };
+
+  const handleGenerateFromTopic = (e) => {
+    if (e) e.preventDefault();
+    if (!topicInput.trim()) return;
+    const generated = generateCarouselFromTopic({
+      topic: topicInput,
+      styleId: topicStyle,
+      animated: topicAnimated,
+      handle: currentSlide?.handle || '@alejita_makeup',
+    });
+    setCustomPacks((prev) => [generated, ...prev]);
+    setActivePackId(generated.id);
+    setSlides(generated.slides);
+    setTheme(generated.theme);
+    setIgCaption(generated.igCaption);
+    setIgHashtags(generated.igHashtags);
+    setActiveIndex(0);
+    setSelectedEl(null);
+    setShowTopicModal(false);
+    setTopicInput('');
+    setStatusMsg(`¡Carrusel "${generated.name}" creado!`);
+    setTimeout(() => setStatusMsg(''), 3000);
   };
 
   const currentSlide = slides[activeIndex] || slides[0];
@@ -306,6 +338,15 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
+          <button
+            type="button"
+            className="btn btn-soft"
+            onClick={() => setShowTopicModal(true)}
+            title="Escribe un tema y crea un carrusel completo automáticamente"
+          >
+            <Wand2 size={15} />
+            Crear Tema
+          </button>
           <select
             aria-label="Seleccionar carrusel listo"
             className="btn"
@@ -313,7 +354,7 @@ export default function App() {
             onChange={(e) => handleSelectPack(e.target.value)}
             style={{ paddingRight: '10px' }}
           >
-            {CAROUSEL_PACKS.map((pack) => (
+            {allPacks.map((pack) => (
               <option key={pack.id} value={pack.id}>
                 Carrusel: {pack.name}
               </option>
@@ -1079,6 +1120,101 @@ export default function App() {
           </div>
         </aside>
       </main>
+
+      {/* Topic Generator Modal */}
+      {showTopicModal && (
+        <div className="modal-backdrop" onClick={() => setShowTopicModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Wand2 size={18} style={{ color: 'var(--ui-accent)' }} />
+                <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
+                  Crear carrusel desde un tema
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="mini-icon-btn"
+                onClick={() => setShowTopicModal(false)}
+                aria-label="Cerrar"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleGenerateFromTopic}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="topic-prompt-input">
+                  Dime qué tema quieres para tu carrusel
+                </label>
+                <textarea
+                  id="topic-prompt-input"
+                  autoFocus
+                  className="form-textarea"
+                  style={{ minHeight: '84px' }}
+                  value={topicInput}
+                  onChange={(e) => setTopicInput(e.target.value)}
+                  placeholder="Ej: cómo evitar que la base se cuartee en piel mixta..."
+                />
+              </div>
+
+              <div className="topic-chips">
+                {[
+                  'Cómo evitar que la base se cuartee',
+                  'Mi rutina de skin prep en 3 pasos',
+                  'Rubor líquido vs en polvo',
+                  '5 básicos de mi kit de makeup',
+                ].map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    className="topic-chip"
+                    onClick={() => setTopicInput(idea)}
+                  >
+                    {idea}
+                  </button>
+                ))}
+              </div>
+
+              <div className="form-group">
+                <label className="form-label" htmlFor="topic-style-select">
+                  Estilo visual
+                </label>
+                <select
+                  id="topic-style-select"
+                  className="form-select"
+                  value={topicStyle}
+                  onChange={(e) => setTopicStyle(e.target.value)}
+                >
+                  <option value="collage">Collage Pinterest (Recortes + Estrellita)</option>
+                  <option value="y2k-pink">Y2K Scrapbook Pink</option>
+                  <option value="editorial-cream">Editorial Crema</option>
+                  <option value="matcha-notes">Matcha Notes</option>
+                </select>
+              </div>
+
+              <label className="toggle-row" style={{ marginBottom: '16px' }}>
+                <span>Incluir animación Stop-Motion</span>
+                <input
+                  type="checkbox"
+                  checked={topicAnimated}
+                  onChange={(e) => setTopicAnimated(e.target.checked)}
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="btn btn-primary"
+                style={{ width: '100%', height: '42px', fontSize: '13.5px' }}
+                disabled={!topicInput.trim()}
+              >
+                <Sparkles size={15} />
+                Generar carrusel completo (5 slides + Copy IG)
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Floating Toast */}
       {statusMsg && <div className="studio-toast">{statusMsg}</div>}
