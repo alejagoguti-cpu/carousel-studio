@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import SlideCanvas from './components/SlideCanvas';
 import {
+  CAROUSEL_PACKS,
   DEFAULT_CAROUSEL,
   SLIDE_TEMPLATES,
   THEME_PRESETS,
@@ -23,7 +24,7 @@ import {
 } from './data/presets';
 import { exportAllSlidesZip, exportSingleSlidePng } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v3';
+const STORAGE_KEY = 'carousel_studio_v4';
 
 function readInitialState() {
   try {
@@ -41,6 +42,7 @@ function readInitialState() {
 
 export default function App() {
   const saved = readInitialState();
+  const [activePackId, setActivePackId] = useState(saved?.activePackId || CAROUSEL_PACKS[0].id);
   const [slides, setSlides] = useState(saved?.slides || DEFAULT_CAROUSEL);
   const [theme, setTheme] = useState(saved?.theme || THEME_PRESETS[0]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -53,11 +55,21 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ slides, theme }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ activePackId, slides, theme }));
     } catch {
       // Ignore quota errors on large base64 images
     }
-  }, [slides, theme]);
+  }, [activePackId, slides, theme]);
+
+  const handleSelectPack = (packId) => {
+    const pack = CAROUSEL_PACKS.find((p) => p.id === packId);
+    if (!pack) return;
+    setActivePackId(pack.id);
+    setSlides(pack.slides);
+    setActiveIndex(0);
+    setStatusMsg(`Carrusel "${pack.name}" cargado`);
+    setTimeout(() => setStatusMsg(''), 2200);
+  };
 
   const currentSlide = slides[activeIndex] || slides[0];
 
@@ -203,6 +215,19 @@ export default function App() {
               {statusMsg}
             </span>
           )}
+          <select
+            aria-label="Seleccionar carrusel listo"
+            className="btn"
+            value={activePackId}
+            onChange={(e) => handleSelectPack(e.target.value)}
+            style={{ paddingRight: '10px' }}
+          >
+            {CAROUSEL_PACKS.map((pack) => (
+              <option key={pack.id} value={pack.id}>
+                Carrusel: {pack.name}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             className="btn"
