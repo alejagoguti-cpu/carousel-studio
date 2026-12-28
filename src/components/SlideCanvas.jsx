@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   PinkStarDoodle,
   FavsFolderSticker,
@@ -11,6 +11,148 @@ import {
   SkyBlueBubble,
   ReceiptDoodle,
 } from './Stickers';
+
+function CanvaBox({
+  elementKey,
+  slide,
+  scale = 1,
+  editable = false,
+  selectedEl = null,
+  onSelectEl,
+  onUpdateSlide,
+  style = {},
+  children,
+}) {
+  const pos = slide.positions?.[elementKey] || { x: 0, y: 0 };
+  const dragRef = useRef(null);
+
+  const handlePointerDown = (e) => {
+    if (!editable) return;
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    e.stopPropagation();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origX = pos.x;
+    const origY = pos.y;
+    let moved = false;
+
+    dragRef.current = true;
+
+    const onMove = (ev) => {
+      const dx = (ev.clientX - startX) / scale;
+      const dy = (ev.clientY - startY) / scale;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+      if (moved && onUpdateSlide) {
+        onUpdateSlide({
+          positions: {
+            ...(slide.positions || {}),
+            [elementKey]: { x: Math.round(origX + dx), y: Math.round(origY + dy) },
+          },
+        });
+      }
+    };
+
+    const onUp = () => {
+      dragRef.current = false;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if (!moved && onSelectEl) {
+        onSelectEl(elementKey);
+      }
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const isSelected = editable && selectedEl === elementKey;
+
+  return (
+    <div
+      className={editable ? `canva-editable ${isSelected ? 'selected' : ''}` : undefined}
+      onPointerDown={handlePointerDown}
+      style={{
+        ...style,
+        transform: `translate(${pos.x}px, ${pos.y}px) ${style.transform || ''}`.trim(),
+        touchAction: editable ? 'none' : undefined,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+function InlineText({
+  value,
+  field,
+  editable = false,
+  multiline = false,
+  onUpdateSlide,
+  style = {},
+  children,
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value || '');
+
+  if (!editable) return children;
+
+  const commit = () => {
+    setEditing(false);
+    if (onUpdateSlide && draft !== value) {
+      onUpdateSlide({ [field]: draft });
+    }
+  };
+
+  if (editing) {
+    return multiline ? (
+      <textarea
+        autoFocus
+        className="canva-inline-input"
+        rows={3}
+        value={draft}
+        style={style}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setDraft(value || '');
+            setEditing(false);
+          }
+        }}
+      />
+    ) : (
+      <input
+        autoFocus
+        type="text"
+        className="canva-inline-input"
+        value={draft}
+        style={style}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') commit();
+          if (e.key === 'Escape') {
+            setDraft(value || '');
+            setEditing(false);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      title="Doble clic para editar texto o arrastra para mover"
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        setDraft(value || '');
+        setEditing(true);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 function HandleBadge({ handle, theme, rotate = -2.5, style = {} }) {
   if (!handle) return null;
@@ -199,7 +341,17 @@ function PhotoFrame({
   );
 }
 
-export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }) {
+export default function SlideCanvas({
+  slide,
+  theme,
+  scale = 1,
+  slideRef = null,
+  editable = false,
+  selectedEl = null,
+  onSelectEl = null,
+  onUpdateSlide = null,
+}) {
+  const fontScale = slide.fontScale || 1;
   const baseStyle = {
     width: '540px',
     height: '675px',
@@ -214,6 +366,8 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
     justifyContent: 'space-between',
     userSelect: 'none',
   };
+
+  const boxProps = { slide, scale, editable, selectedEl, onSelectEl, onUpdateSlide };
 
   const renderContent = () => {
     switch (slide.template) {
@@ -238,34 +392,40 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
             {/* Top decorations */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
               {slide.collageStyle ? (
-                <ReceiptDoodle
-                  title="Alejita MUA"
-                  ink={theme.ink}
-                  style={{ transform: 'rotate(-7deg)' }}
-                />
+                <CanvaBox elementKey="receipt" {...boxProps}>
+                  <ReceiptDoodle
+                    title="Alejita MUA"
+                    ink={theme.ink}
+                    style={{ transform: 'rotate(-7deg)' }}
+                  />
+                </CanvaBox>
               ) : slide.showCamera ? (
-                <RetroCameraSticker
-                  ink={theme.ink}
-                  burstColor={theme.secondary}
-                  accentBg={theme.accentBg}
-                  style={{ transform: 'rotate(-8deg)' }}
-                />
+                <CanvaBox elementKey="camera" {...boxProps}>
+                  <RetroCameraSticker
+                    ink={theme.ink}
+                    burstColor={theme.secondary}
+                    accentBg={theme.accentBg}
+                    style={{ transform: 'rotate(-8deg)' }}
+                  />
+                </CanvaBox>
               ) : (
                 <div />
               )}
 
               {slide.collageStyle ? (
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
+                <CanvaBox elementKey="bubbles" {...boxProps} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
                   <SkyBlueBubble text="HAVE A NICE DAY" color="#64B5E8" style={{ fontSize: '18px', transform: 'rotate(2deg)' }} />
                   <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '20px', transform: 'rotate(-3deg)' }} />
-                </div>
+                </CanvaBox>
               ) : slide.showFolder ? (
-                <FavsFolderSticker
-                  accentBg={theme.accentBg}
-                  accentInk={theme.accentInk}
-                  label="favs"
-                  style={{ transform: 'rotate(5deg)' }}
-                />
+                <CanvaBox elementKey="folder" {...boxProps}>
+                  <FavsFolderSticker
+                    accentBg={theme.accentBg}
+                    accentInk={theme.accentInk}
+                    label="favs"
+                    style={{ transform: 'rotate(5deg)' }}
+                  />
+                </CanvaBox>
               ) : (
                 <div />
               )}
@@ -301,39 +461,47 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
                 </>
               )}
 
-              <h1
-                style={{
-                  margin: 0,
-                  fontSize: '46px',
-                  fontWeight: 800,
-                  lineHeight: 1.04,
-                  letterSpacing: '-0.035em',
-                  color: theme.ink,
-                }}
-              >
-                {slide.headline || 'Tu titular aquí'}
-              </h1>
-
-              {slide.pillLabel && (
-                slide.collageStyle ? (
-                  <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '26px', transform: 'rotate(-2deg)' }} />
-                ) : (
-                  <div
+              <CanvaBox elementKey="headline" {...boxProps} style={{ width: '100%' }}>
+                <InlineText value={slide.headline} field="headline" editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                  <h1
                     style={{
-                      backgroundColor: theme.accentBg,
-                      color: theme.accentInk,
-                      padding: '8px 20px',
-                      borderRadius: '6px',
-                      fontFamily: theme.serifFont,
-                      fontStyle: 'italic',
-                      fontSize: '25px',
-                      transform: 'rotate(-2deg)',
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                      margin: 0,
+                      fontSize: `${Math.round(46 * fontScale)}px`,
+                      fontWeight: 800,
+                      lineHeight: 1.04,
+                      letterSpacing: '-0.035em',
+                      color: theme.ink,
                     }}
                   >
-                    {slide.pillLabel}
-                  </div>
-                )
+                    {slide.headline || 'Tu titular aquí'}
+                  </h1>
+                </InlineText>
+              </CanvaBox>
+
+              {slide.pillLabel && (
+                <CanvaBox elementKey="pill" {...boxProps}>
+                  <InlineText value={slide.pillLabel} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    {slide.collageStyle ? (
+                      <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '26px', transform: 'rotate(-2deg)' }} />
+                    ) : (
+                      <div
+                        style={{
+                          backgroundColor: theme.accentBg,
+                          color: theme.accentInk,
+                          padding: '8px 20px',
+                          borderRadius: '6px',
+                          fontFamily: theme.serifFont,
+                          fontStyle: 'italic',
+                          fontSize: '25px',
+                          transform: 'rotate(-2deg)',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
+                        }}
+                      >
+                        {slide.pillLabel}
+                      </div>
+                    )}
+                  </InlineText>
+                </CanvaBox>
               )}
             </div>
 
@@ -347,7 +515,11 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
                   style={{ transform: 'rotate(10deg)' }}
                 />
               )}
-              <HandleBadge handle={slide.handle} theme={theme} rotate={2} />
+              <CanvaBox elementKey="handle" {...boxProps}>
+                <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <HandleBadge handle={slide.handle} theme={theme} rotate={2} />
+                </InlineText>
+              </CanvaBox>
               <div style={{ width: '28px' }} />
             </div>
           </>
@@ -368,67 +540,93 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
           >
             {/* Full-bleed seamless cutout image */}
             {slide.image1 && (
-              <img
-                src={slide.image1}
-                alt={slide.label1 || 'Collage'}
+              <CanvaBox
+                elementKey="photo1"
+                {...boxProps}
                 style={{
                   position: 'absolute',
                   inset: 0,
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'contain',
-                  objectPosition: 'center 22%',
-                  mixBlendMode: 'multiply',
-                  pointerEvents: 'none',
+                  zIndex: 1,
                 }}
-              />
+              >
+                <img
+                  src={slide.image1}
+                  alt={slide.label1 || 'Collage'}
+                  draggable={false}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'contain',
+                    objectPosition: 'center 22%',
+                    mixBlendMode: 'multiply',
+                    pointerEvents: 'none',
+                  }}
+                />
+              </CanvaBox>
             )}
 
             {/* Top-left receipt doodle */}
             <div style={{ position: 'relative', zIndex: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-              <ReceiptDoodle
-                title={slide.label1 || 'Alejita'}
-                ink="#3A261E"
-                style={{ transform: 'rotate(-7deg)', marginTop: '14px' }}
-              />
+              <CanvaBox elementKey="receipt" {...boxProps}>
+                <InlineText value={slide.label1} field="label1" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <ReceiptDoodle
+                    title={slide.label1 || 'Alejita'}
+                    ink="#3A261E"
+                    style={{ transform: 'rotate(-7deg)', marginTop: '14px' }}
+                  />
+                </InlineText>
+              </CanvaBox>
             </div>
 
             {/* Mid-left serif copy */}
             <div style={{ position: 'relative', zIndex: 2, maxWidth: '215px', marginTop: 'auto', marginBottom: '26px' }}>
               {slide.body && (
-                <p
-                  style={{
-                    margin: 0,
-                    fontFamily: "'Instrument Serif', Georgia, serif",
-                    fontSize: '25px',
-                    lineHeight: 1.15,
-                    color: '#3A261E',
-                    letterSpacing: '-0.01em',
-                    backgroundColor: 'rgba(246, 246, 242, 0.78)',
-                    padding: '4px 6px',
-                    borderRadius: '6px',
-                    display: 'inline-block',
-                  }}
-                >
-                  {slide.body}
-                </p>
+                <CanvaBox elementKey="body" {...boxProps}>
+                  <InlineText value={slide.body} field="body" editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontFamily: "'Instrument Serif', Georgia, serif",
+                        fontSize: `${Math.round(25 * fontScale)}px`,
+                        lineHeight: 1.15,
+                        color: '#3A261E',
+                        letterSpacing: '-0.01em',
+                        backgroundColor: 'rgba(246, 246, 242, 0.78)',
+                        padding: '4px 6px',
+                        borderRadius: '6px',
+                        display: 'inline-block',
+                      }}
+                    >
+                      {slide.body}
+                    </p>
+                  </InlineText>
+                </CanvaBox>
               )}
             </div>
 
             {/* Bottom-center italic handle */}
-            <div
+            <CanvaBox
+              elementKey="handle"
+              {...boxProps}
               style={{
                 position: 'relative',
                 zIndex: 2,
                 textAlign: 'center',
-                fontFamily: "'Instrument Serif', Georgia, serif",
-                fontStyle: 'italic',
-                fontSize: '22px',
-                color: '#3A261E',
               }}
             >
-              {slide.handle || '@alejita_makeup'}
-            </div>
+              <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    fontFamily: "'Instrument Serif', Georgia, serif",
+                    fontStyle: 'italic',
+                    fontSize: '22px',
+                    color: '#3A261E',
+                  }}
+                >
+                  {slide.handle || '@alejita_makeup'}
+                </div>
+              </InlineText>
+            </CanvaBox>
           </div>
         );
 
@@ -624,9 +822,13 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               />
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', position: 'relative', zIndex: 1 }}>
-              <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+              <CanvaBox elementKey="header" {...boxProps}>
+                <SectionHeader tag={slide.tag} scriptTitle={slide.scriptTitle} theme={theme} />
+              </CanvaBox>
               {slide.collageStyle ? (
-                <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(5deg)' }} />
+                <CanvaBox elementKey="bubble" {...boxProps}>
+                  <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(5deg)' }} />
+                </CanvaBox>
               ) : slide.showStars && (
                 <PinkStarDoodle
                   color={theme.accentBg}
@@ -637,7 +839,7 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               )}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '10px 0', position: 'relative', zIndex: 1 }}>
+            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '12px', margin: '10px 0', position: 'relative', zIndex: 1 }}>
               {(slide.bullets && slide.bullets.length > 0
                 ? slide.bullets
                 : ['Punto clave 1', 'Punto clave 2', 'Punto clave 3']
@@ -671,24 +873,32 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
                   >
                     {idx + 1}
                   </span>
-                  <span style={{ fontSize: '17px', fontWeight: 600, lineHeight: 1.35 }}>{item}</span>
+                  <span style={{ fontSize: `${Math.round(17 * fontScale)}px`, fontWeight: 600, lineHeight: 1.35 }}>{item}</span>
                 </div>
               ))}
-            </div>
+            </CanvaBox>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
-              <HandleBadge handle={slide.handle} theme={theme} rotate={-2} />
+              <CanvaBox elementKey="handle" {...boxProps}>
+                <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <HandleBadge handle={slide.handle} theme={theme} rotate={-2} />
+                </InlineText>
+              </CanvaBox>
               {slide.pillLabel && (
-                <span
-                  style={{
-                    fontFamily: theme.scriptFont,
-                    fontSize: '26px',
-                    fontWeight: 700,
-                    color: theme.accentInk,
-                  }}
-                >
-                  {slide.pillLabel}
-                </span>
+                <CanvaBox elementKey="pill" {...boxProps}>
+                  <InlineText value={slide.pillLabel} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    <span
+                      style={{
+                        fontFamily: theme.scriptFont,
+                        fontSize: '26px',
+                        fontWeight: 700,
+                        color: theme.accentInk,
+                      }}
+                    >
+                      {slide.pillLabel}
+                    </span>
+                  </InlineText>
+                </CanvaBox>
               )}
             </div>
           </>
@@ -714,7 +924,9 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
             )}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
               {slide.collageStyle ? (
-                <ReceiptDoodle title="Gracias!" ink={theme.ink} style={{ transform: 'rotate(-6deg)' }} />
+                <CanvaBox elementKey="receipt" {...boxProps}>
+                  <ReceiptDoodle title="Gracias!" ink={theme.ink} style={{ transform: 'rotate(-6deg)' }} />
+                </CanvaBox>
               ) : slide.showStars ? (
                 <PinkStarDoodle
                   color={theme.accentBg}
@@ -725,7 +937,11 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
               ) : (
                 <div />
               )}
-              <HandleBadge handle={slide.handle} theme={theme} rotate={2} />
+              <CanvaBox elementKey="handle" {...boxProps}>
+                <InlineText value={slide.handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <HandleBadge handle={slide.handle} theme={theme} rotate={2} />
+                </InlineText>
+              </CanvaBox>
             </div>
 
             <div
@@ -740,38 +956,46 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
                 padding: '0 10px',
               }}
             >
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: '42px',
-                  fontWeight: 800,
-                  lineHeight: 1.08,
-                  letterSpacing: '-0.03em',
-                  color: theme.ink,
-                }}
-              >
-                {slide.headline || 'Guarda este post para la próxima vez'}
-              </h2>
-
-              {slide.pillLabel && (
-                slide.collageStyle ? (
-                  <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '25px', transform: 'rotate(-2deg)' }} />
-                ) : (
-                  <div
+              <CanvaBox elementKey="headline" {...boxProps} style={{ width: '100%' }}>
+                <InlineText value={slide.headline} field="headline" editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                  <h2
                     style={{
-                      backgroundColor: theme.accentBg,
-                      color: theme.accentInk,
-                      padding: '8px 22px',
-                      borderRadius: '6px',
-                      fontFamily: theme.serifFont,
-                      fontStyle: 'italic',
-                      fontSize: '24px',
-                      transform: 'rotate(-1.5deg)',
+                      margin: 0,
+                      fontSize: `${Math.round(42 * fontScale)}px`,
+                      fontWeight: 800,
+                      lineHeight: 1.08,
+                      letterSpacing: '-0.03em',
+                      color: theme.ink,
                     }}
                   >
-                    {slide.pillLabel}
-                  </div>
-                )
+                    {slide.headline || 'Guarda este post para la próxima vez'}
+                  </h2>
+                </InlineText>
+              </CanvaBox>
+
+              {slide.pillLabel && (
+                <CanvaBox elementKey="pill" {...boxProps}>
+                  <InlineText value={slide.pillLabel} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                    {slide.collageStyle ? (
+                      <SkyBlueBubble text={slide.pillLabel} color="#64B5E8" style={{ fontSize: '25px', transform: 'rotate(-2deg)' }} />
+                    ) : (
+                      <div
+                        style={{
+                          backgroundColor: theme.accentBg,
+                          color: theme.accentInk,
+                          padding: '8px 22px',
+                          borderRadius: '6px',
+                          fontFamily: theme.serifFont,
+                          fontStyle: 'italic',
+                          fontSize: '24px',
+                          transform: 'rotate(-1.5deg)',
+                        }}
+                      >
+                        {slide.pillLabel}
+                      </div>
+                    )}
+                  </InlineText>
+                </CanvaBox>
               )}
             </div>
 
@@ -787,7 +1011,9 @@ export default function SlideCanvas({ slide, theme, scale = 1, slideRef = null }
                 <div />
               )}
               {slide.collageStyle ? (
-                <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(4deg)' }} />
+                <CanvaBox elementKey="bubble" {...boxProps}>
+                  <SkyBlueBubble text=":)" color="#64B5E8" style={{ fontSize: '22px', transform: 'rotate(4deg)' }} />
+                </CanvaBox>
               ) : slide.showCamera && (
                 <RetroCameraSticker
                   ink={theme.ink}

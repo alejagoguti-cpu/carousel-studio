@@ -61,6 +61,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('content');
   const [previewScale, setPreviewScale] = useState(0.76);
   const [igPreview, setIgPreview] = useState(false);
+  const [selectedEl, setSelectedEl] = useState(null);
   const [viewportWidth, setViewportWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -429,6 +430,45 @@ export default function App() {
 
             <button
               type="button"
+              className="mini-icon-btn"
+              title="Texto más pequeño"
+              onClick={() =>
+                updateCurrentSlide({
+                  fontScale: Math.max(0.75, Number(((currentSlide.fontScale || 1) - 0.08).toFixed(2))),
+                })
+              }
+              style={{ fontSize: '11px', fontWeight: 700, width: '26px' }}
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              className="mini-icon-btn"
+              title="Texto más grande"
+              onClick={() =>
+                updateCurrentSlide({
+                  fontScale: Math.min(1.35, Number(((currentSlide.fontScale || 1) + 0.08).toFixed(2))),
+                })
+              }
+              style={{ fontSize: '12px', fontWeight: 700, width: '26px' }}
+            >
+              A+
+            </button>
+            {currentSlide.positions && Object.keys(currentSlide.positions).length > 0 && (
+              <button
+                type="button"
+                className="ig-toggle-btn"
+                title="Devolver elementos a su posición original"
+                onClick={() => updateCurrentSlide({ positions: {} })}
+              >
+                Reacomodar
+              </button>
+            )}
+
+            <span style={{ width: '1px', height: '16px', background: 'var(--ui-border)' }} />
+
+            <button
+              type="button"
               className={`ig-toggle-btn ${igPreview ? 'active' : ''}`}
               onClick={() => setIgPreview((v) => !v)}
               title="Previsualizar en marco de Instagram"
@@ -474,13 +514,29 @@ export default function App() {
                   {activeIndex + 1}/{slides.length}
                 </span>
               </div>
-              <div className="canvas-frame-wrapper">
-                <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
+              <div className="canvas-frame-wrapper" onClick={() => setSelectedEl(null)}>
+                <SlideCanvas
+                  slide={currentSlide}
+                  theme={theme}
+                  scale={effectiveScale}
+                  editable
+                  selectedEl={selectedEl}
+                  onSelectEl={setSelectedEl}
+                  onUpdateSlide={updateCurrentSlide}
+                />
               </div>
             </div>
           ) : (
-            <div className="canvas-frame-wrapper">
-              <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
+            <div className="canvas-frame-wrapper" onClick={() => setSelectedEl(null)}>
+              <SlideCanvas
+                slide={currentSlide}
+                theme={theme}
+                scale={effectiveScale}
+                editable
+                selectedEl={selectedEl}
+                onSelectEl={setSelectedEl}
+                onUpdateSlide={updateCurrentSlide}
+              />
             </div>
           )}
 
