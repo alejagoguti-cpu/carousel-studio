@@ -1630,6 +1630,31 @@ export default function App() {
                     </label>
                   )}
 
+                  {theme.id === 'reel-scrapbook' && (
+                    <div className="form-group" style={{ marginTop: '10px' }}>
+                      <label className="form-label" htmlFor="reel-scene-bg-select">
+                        Recorte / Fondo de escena
+                      </label>
+                      <select
+                        id="reel-scene-bg-select"
+                        className="form-select"
+                        value={currentSlide.sceneBg || 'navy-kraft'}
+                        onChange={(e) => updateCurrentSlide({ sceneBg: e.target.value })}
+                      >
+                        <option value="navy-kraft">Papel Kraft + Megáfono (Azul Marino)</option>
+                        <option value="navy-bubble">Grilla Azul + Burbuja + Megáfono</option>
+                        <option value="crimson-note">Nota con Cinta + Papel Vinotinto</option>
+                        <option value="lamp-spotlight">Lámpara Colgante + Spotlight</option>
+                        <option value="emerald-grid">Tapete de Corte Verde Esmeralda</option>
+                        <option value="stripes">Rayas Azul Cielo &amp; Blanco</option>
+                        <option value="grid-yellow">Cuadrícula Amarilla</option>
+                        <option value="clouds">Cielo con Nubes</option>
+                        <option value="navy-stars">Azul Marino + Estrellas Doradas</option>
+                        <option value="gingham">Cuadros Gingham Pastel</option>
+                      </select>
+                    </div>
+                  )}
+
                   {currentSlide.template === 'diagram' && (
                     <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                       <label className="toggle-row">

@@ -1705,10 +1705,37 @@ export function renderThemeSpecificSlide({
       );
     }
 
-    // 9. Reel Scrapbook 9:16 (https://www.instagram.com/reel/Dg0CpS2CuUZ/)
+    // 9. Reel Scrapbook 9:16 (https://www.instagram.com/reel/Dg0CpS2CuUZ/ + https://pin.it/69eQiTTxn)
     case 'reel-scrapbook': {
-      const sceneBg = slide.sceneBg || 'stripes';
+      const sceneBg = slide.sceneBg || 'navy-kraft';
       const bgStyles = {
+        'navy-kraft': {
+          backgroundColor: '#313D65',
+          color: '#172554',
+        },
+        'navy-bubble': {
+          backgroundColor: '#1E294B',
+          backgroundImage:
+            'linear-gradient(to right, rgba(147,197,253,0.18) 1.5px, transparent 1.5px), linear-gradient(to bottom, rgba(147,197,253,0.18) 1.5px, transparent 1.5px)',
+          backgroundSize: '34px 34px',
+          color: '#172554',
+        },
+        'crimson-note': {
+          backgroundColor: '#5B1320',
+          backgroundImage: 'repeating-linear-gradient(90deg, #5B1320, #5B1320 6px, #4A0D18 6px, #4A0D18 12px)',
+          color: '#1F1F1F',
+        },
+        'lamp-spotlight': {
+          backgroundColor: '#3E0B16',
+          color: '#1F1F1F',
+        },
+        'emerald-grid': {
+          backgroundColor: '#14532D',
+          backgroundImage:
+            'linear-gradient(to right, rgba(220,252,231,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(220,252,231,0.22) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          color: '#FFFFFF',
+        },
         stripes: {
           backgroundColor: '#CBE3F5',
           backgroundImage: 'repeating-linear-gradient(90deg, #CBE3F5, #CBE3F5 26px, #FFFFFF 26px, #FFFFFF 52px)',
@@ -1741,8 +1768,8 @@ export function renderThemeSpecificSlide({
           color: '#172554',
         },
       };
-      const activeBg = bgStyles[sceneBg] || bgStyles.stripes;
-      const isDarkScene = sceneBg === 'navy-stars';
+      const activeBg = bgStyles[sceneBg] || bgStyles['navy-kraft'];
+      const isDarkScene = sceneBg === 'navy-stars' || sceneBg === 'navy-kraft' || sceneBg === 'navy-bubble' || sceneBg === 'crimson-note' || sceneBg === 'lamp-spotlight' || sceneBg === 'emerald-grid';
       const items =
         slide.bullets && slide.bullets.length > 0
           ? slide.bullets
@@ -1760,6 +1787,129 @@ export function renderThemeSpecificSlide({
             justifyContent: 'space-between',
           }}
         >
+          {/* Pinterest Board Cutout Layer */}
+          {sceneBg === 'navy-kraft' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '16%',
+                left: '9%',
+                right: '9%',
+                bottom: '18%',
+                backgroundColor: '#D6B88D',
+                border: '6px solid #FFFFFF',
+                borderRadius: '6px',
+                boxShadow: '0 18px 40px rgba(0,0,0,0.35)',
+                transform: `rotate(${isFrameB ? 1 : -1}deg)`,
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            >
+              <div style={{ position: 'absolute', top: '-22px', right: '-14px', fontSize: '38px', transform: `rotate(${isFrameB ? -8 : 6}deg)` }}>
+                📢⚡
+              </div>
+              <div style={{ position: 'absolute', bottom: '-18px', left: '-14px', fontSize: '30px' }}>
+                ✴️
+              </div>
+            </div>
+          )}
+
+          {sceneBg === 'navy-bubble' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '14%',
+                left: '8%',
+                right: '8%',
+                bottom: '22%',
+                backgroundColor: '#FAF7F0',
+                borderRadius: '26px',
+                border: '3px solid #FFFFFF',
+                boxShadow: '0 16px 36px rgba(0,0,0,0.32)',
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            >
+              <div style={{ position: 'absolute', bottom: '-32px', left: '14px', fontSize: '36px' }}>
+                📢💛
+              </div>
+            </div>
+          )}
+
+          {sceneBg === 'crimson-note' && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '17%',
+                left: '10%',
+                right: '10%',
+                bottom: '18%',
+                backgroundColor: '#FBF8F1',
+                borderRadius: '4px',
+                boxShadow: '0 18px 40px rgba(0,0,0,0.4)',
+                zIndex: 1,
+                pointerEvents: 'none',
+              }}
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '-16px',
+                  left: '50%',
+                  transform: 'translateX(-50%) rotate(-2deg)',
+                  width: '110px',
+                  height: '28px',
+                  backgroundColor: 'rgba(210, 210, 205, 0.78)',
+                  boxShadow: '0 2px 6px rgba(0,0,0,0.15)',
+                }}
+              />
+            </div>
+          )}
+
+          {sceneBg === 'lamp-spotlight' && (
+            <>
+              <div
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '4px',
+                  height: '78px',
+                  backgroundColor: '#111111',
+                  zIndex: 1,
+                  pointerEvents: 'none',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '76px',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '86px',
+                  height: '38px',
+                  backgroundColor: '#111111',
+                  borderRadius: '44px 44px 6px 6px',
+                  zIndex: 2,
+                  pointerEvents: 'none',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '112px',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: '#FFFFFF',
+                  clipPath: 'polygon(42% 0%, 58% 0%, 100% 100%, 0% 100%)',
+                  zIndex: 1,
+                  pointerEvents: 'none',
+                }}
+              />
+            </>
+          )}
           {/* Top kinetic scene badge + handle */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 3 }}>
             <CanvaBox elementKey="tag" {...boxProps}>
