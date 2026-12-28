@@ -533,6 +533,23 @@ export function buildReelFromStoryboard({
   const theme = THEME_PRESETS.find((t) => t.id === styleId) || THEME_PRESETS.find((t) => t.id === 'reel-scrapbook') || THEME_PRESETS[0];
   const defaultImgs = ['./images/alejita-2.jpg', './images/alejita-1.jpg', './images/alejita-3.jpg', './images/folclore-1.jpg'];
 
+  const defaultBodies = [
+    './images/reel/body-sit-beige.png',
+    './images/reel/body-stand-blue.png',
+    './images/reel/body-jump-blue.png',
+    './images/reel/body-stand-beige.png',
+    './images/reel/body-sit-stripes.png',
+    './images/reel/body-stand-beige-front.png',
+  ];
+  const defaultHeads = [
+    './images/reel/head-smile-big.png',
+    './images/reel/head-smirk-1.png',
+    './images/reel/head-laugh.png',
+    './images/reel/head-calm.png',
+    './images/reel/head-sideeye.png',
+    './images/reel/head-sweet.png',
+  ];
+
   const slides = (script?.scenes || []).map((sc, idx) => ({
     id: `reel-${uid}-${idx + 1}`,
     template: sc.template || 'cover',
@@ -549,6 +566,8 @@ export function buildReelFromStoryboard({
     diagramType: 'flowchart',
     diagramNodes: sc.diagramNodes || undefined,
     handle,
+    reelBody: images.length === 0 ? defaultBodies[idx % defaultBodies.length] : undefined,
+    reelHead: images.length === 0 ? defaultHeads[idx % defaultHeads.length] : undefined,
     image1: images[idx % Math.max(1, images.length)] || defaultImgs[idx % defaultImgs.length],
     image2: images[(idx + 1) % Math.max(1, images.length)] || defaultImgs[(idx + 1) % defaultImgs.length],
     showStars: true,

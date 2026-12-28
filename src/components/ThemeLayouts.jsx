@@ -2066,6 +2066,79 @@ export function renderThemeSpecificSlide({
             <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', padding: '12px', border: '2.5px solid #172554', position: 'relative', zIndex: 3, margin: '0 10px' }}>
               <LightingDiagramSVG slide={slide} ink="#172554" accentBg="#DBEAFE" accentInk="#F97316" secondary="#FDE047" />
             </CanvaBox>
+          ) : slide.reelBody && slide.reelHead ? (
+            <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '340px' }}>
+              {(sceneBg === 'stripes' || sceneBg === 'navy-stars' || sceneBg === 'clouds') && (
+                <StarburstBackdrop
+                  color="#F97316"
+                  size={300}
+                  style={{
+                    position: 'absolute',
+                    top: '54%',
+                    left: '50%',
+                    transform: `translate(-50%, -50%) rotate(${isFrameB ? 16 : 0}deg)`,
+                    zIndex: 1,
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+              <div style={{ position: 'relative', width: '270px', height: '360px', zIndex: 2 }}>
+                {/* Headless Outfit Cutout */}
+                <CanvaBox
+                  elementKey="photo1"
+                  {...boxProps}
+                  style={{
+                    position: 'absolute',
+                    bottom: '0px',
+                    left: '50%',
+                    transform: `translateX(-50%) rotate(${isFrameB ? 1.5 : -1.5}deg)`,
+                    width: '250px',
+                    zIndex: 2,
+                  }}
+                >
+                  <img
+                    src={slide.reelBody}
+                    alt="Outfit"
+                    draggable={false}
+                    style={{
+                      width: '100%',
+                      height: '255px',
+                      objectFit: 'contain',
+                      filter: 'drop-shadow(0 8px 16px rgba(0,0,0,0.22))',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </CanvaBox>
+
+                {/* Oversized Bobblehead Face Expression Cutout */}
+                <CanvaBox
+                  elementKey="head"
+                  {...boxProps}
+                  style={{
+                    position: 'absolute',
+                    top: '4px',
+                    left: '50%',
+                    transform: `translateX(-50%) rotate(${isFrameB ? -6 : 5}deg) scale(${isFrameB ? 1.04 : 1})`,
+                    width: '148px',
+                    zIndex: 3,
+                    transformOrigin: '50% 85%',
+                  }}
+                >
+                  <img
+                    src={slide.reelHead}
+                    alt="Alejandra Gómez"
+                    draggable={false}
+                    style={{
+                      width: '100%',
+                      height: '148px',
+                      objectFit: 'contain',
+                      filter: 'drop-shadow(0 6px 12px rgba(0,0,0,0.22))',
+                      pointerEvents: 'none',
+                    }}
+                  />
+                </CanvaBox>
+              </div>
+            </div>
           ) : (
             <div className="reel-anim-pop" style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '290px' }}>
               <StarburstBackdrop

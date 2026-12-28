@@ -89,6 +89,7 @@ export default function App() {
   const [reelAudioUrl, setReelAudioUrl] = useState(null);
   const [reelAudioName, setReelAudioName] = useState('');
   const [reelPaceMs, setReelPaceMs] = useState(1100);
+  const [reelVoicePreset, setReelVoicePreset] = useState('sweet');
   const [showRedesignModal, setShowRedesignModal] = useState(false);
   const [topicInput, setTopicInput] = useState('');
   const [topicFormat, setTopicFormat] = useState('4:5');
@@ -2126,8 +2127,8 @@ export default function App() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '6px', marginBottom: '16px' }}>
               {[
                 { num: 1, label: '1. Guion' },
-                { num: 2, label: '2. Storyboard' },
-                { num: 3, label: '3. Audio' },
+                { num: 2, label: '2. Tipos de Voz' },
+                { num: 3, label: '3. Storyboard' },
                 { num: 4, label: '4. Animación' },
               ].map((st) => {
                 const active = reelStep === st.num;
@@ -2169,13 +2170,13 @@ export default function App() {
                     style={{ minHeight: '80px' }}
                     value={topicInput}
                     onChange={(e) => setTopicInput(e.target.value)}
-                    placeholder="Ej: cómo empezó mi pasión por el maquillaje siendo bailarina..."
+                    placeholder="Ej: Esta es Alejandra Gómez, arquitecta que ama el maquillaje..."
                   />
                 </div>
 
                 <div className="topic-chips">
                   {[
-                    'Mi historia en el maquillaje en 15s',
+                    'Esta es Alejandra Gómez, arquitecta que ama el maquillaje',
                     '3 errores de makeup que ya no hago',
                     'Un día conmigo en mi estudio',
                     'Lo que compro por "inversión de negocio"',
@@ -2205,7 +2206,7 @@ export default function App() {
                     <div style={{ fontSize: '12px', fontWeight: 600 }}>
                       {topicImages.length > 0
                         ? `${topicImages.length} foto(s) lista(s)`
-                        : 'Toca aquí para subir fotos de tu galería'}
+                        : 'Toca aquí para subir fotos (o usa tus recortes guardados)'}
                     </div>
                   </label>
                 </div>
@@ -2230,13 +2231,147 @@ export default function App() {
               </div>
             )}
 
-            {/* STEP 2: STORYBOARD */}
+            {/* STEP 2: TIPOS DE VOZ & AUDIO */}
             {reelStep === 2 && reelScript && (
               <div>
-                <p style={{ margin: '0 0 10px', fontSize: '12px', color: 'var(--ui-text-muted)' }}>
-                  Paso 2: Revisa o edita el guion y el recorte de cada escena del Storyboard:
+                <p style={{ margin: '0 0 10px', fontSize: '12.5px', color: 'var(--ui-text-muted)' }}>
+                  Paso 2: Escucha los tipos de voz leyendo tu guion y elige tu favorita:
                 </p>
-                <div style={{ maxHeight: '46vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px', marginBottom: '14px' }}>
+
+                <div
+                  style={{
+                    border: '1px solid var(--ui-border)',
+                    borderRadius: '12px',
+                    padding: '10px 12px',
+                    backgroundColor: '#FAF8F6',
+                    marginBottom: '12px',
+                    maxHeight: '90px',
+                    overflowY: 'auto',
+                  }}
+                >
+                  <div style={{ fontSize: '11px', fontWeight: 800, color: 'var(--ui-accent)', marginBottom: '4px' }}>
+                    GUION GENERADO
+                  </div>
+                  <p style={{ fontSize: '12px', margin: 0, lineHeight: 1.4, color: '#44403C' }}>
+                    {reelScript.voiceoverFull}
+                  </p>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '12px' }}>
+                  {[
+                    { id: 'sweet', name: '🌸 Dulce / Natural', pitch: 1.15, rate: 1.04 },
+                    { id: 'energetic', name: '⚡ Enérgica / TikTok', pitch: 1.24, rate: 1.18 },
+                    { id: 'editorial', name: '🎙️ Editorial / Calmada', pitch: 0.96, rate: 0.94 },
+                    { id: 'dynamic', name: '✨ Juvenil / Dinámica', pitch: 1.32, rate: 1.10 },
+                  ].map((vp) => {
+                    const selected = reelVoicePreset === vp.id;
+                    return (
+                      <div
+                        key={vp.id}
+                        style={{
+                          border: selected ? '2px solid var(--ui-accent)' : '1px solid var(--ui-border)',
+                          borderRadius: '12px',
+                          padding: '8px 10px',
+                          backgroundColor: selected ? 'rgba(107, 45, 70, 0.08)' : '#FFFFFF',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '6px',
+                        }}
+                      >
+                        <div style={{ fontSize: '12px', fontWeight: 700 }}>{vp.name}</div>
+                        <button
+                          type="button"
+                          className="btn btn-soft"
+                          style={{ height: '30px', fontSize: '11.5px', padding: '0 8px' }}
+                          onClick={() => {
+                            setReelVoicePreset(vp.id);
+                            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                              window.speechSynthesis.cancel();
+                              const utter = new SpeechSynthesisUtterance(reelScript.voiceoverFull);
+                              utter.lang = 'es-CO';
+                              utter.pitch = vp.pitch;
+                              utter.rate = vp.rate;
+                              window.speechSynthesis.speak(utter);
+                            }
+                          }}
+                        >
+                          🔊 Escuchar esta voz
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
+                  <button
+                    type="button"
+                    className="btn"
+                    style={{ fontSize: '12px', height: '32px' }}
+                    onClick={() => window.speechSynthesis?.cancel()}
+                  >
+                    ⏹ Detener voz
+                  </button>
+                  <label className="btn" style={{ fontSize: '12px', height: '32px', cursor: 'pointer', flex: 1 }}>
+                    <input
+                      type="file"
+                      accept="audio/*"
+                      style={{ display: 'none' }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        if (reelAudioUrl) URL.revokeObjectURL(reelAudioUrl);
+                        setReelAudioUrl(URL.createObjectURL(file));
+                        setReelAudioName(file.name);
+                      }}
+                    />
+                    {reelAudioName ? `🎧 ${reelAudioName}` : '🎵 Subir música/audio (.mp3)'}
+                  </label>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">⚡ Ritmo de cortes</label>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                    {[
+                      { ms: 900, label: 'Rápido (0.9s)' },
+                      { ms: 1100, label: 'Reel (1.1s)' },
+                      { ms: 1500, label: 'Editorial (1.5s)' },
+                    ].map((p) => (
+                      <button
+                        key={p.ms}
+                        type="button"
+                        className={`btn ${reelPaceMs === p.ms ? 'btn-primary' : ''}`}
+                        style={{ height: '34px', fontSize: '11.5px' }}
+                        onClick={() => setReelPaceMs(p.ms)}
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px' }}>
+                  <button type="button" className="btn" onClick={() => setReelStep(1)}>
+                    ← Guion
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    style={{ flex: 1, height: '40px' }}
+                    onClick={() => setReelStep(3)}
+                  >
+                    2. Ir a Storyboard →
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: STORYBOARD */}
+            {reelStep === 3 && reelScript && (
+              <div>
+                <p style={{ margin: '0 0 10px', fontSize: '12px', color: 'var(--ui-text-muted)' }}>
+                  Paso 3: Revisa o edita el texto y el recorte de cada escena del Storyboard:
+                </p>
+                <div style={{ maxHeight: '44vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px', marginBottom: '14px' }}>
                   {reelScript.scenes.map((sc, idx) => (
                     <div
                       key={sc.id}
@@ -2310,118 +2445,8 @@ export default function App() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" className="btn" onClick={() => setReelStep(1)}>
-                    ← Guion
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ flex: 1, height: '40px' }}
-                    onClick={() => setReelStep(3)}
-                  >
-                    2. Ir a Audio →
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 3: AUDIO */}
-            {reelStep === 3 && reelScript && (
-              <div>
-                <p style={{ margin: '0 0 12px', fontSize: '12.5px', color: 'var(--ui-text-muted)' }}>
-                  Paso 3: Genera la locución del guion o sube tu canción/audio y elige el ritmo de cortes:
-                </p>
-
-                <div
-                  style={{
-                    border: '1px solid var(--ui-border)',
-                    borderRadius: '12px',
-                    padding: '12px',
-                    backgroundColor: '#FAF8F6',
-                    marginBottom: '12px',
-                  }}
-                >
-                  <div style={{ fontSize: '12px', fontWeight: 700, marginBottom: '6px' }}>
-                    🎙️ Voz en Off (Guion completo)
-                  </div>
-                  <p style={{ fontSize: '12px', margin: '0 0 10px', lineHeight: 1.4, color: '#44403C' }}>
-                    {reelScript.voiceoverFull}
-                  </p>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                      type="button"
-                      className="btn btn-soft"
-                      style={{ fontSize: '12px', height: '34px' }}
-                      onClick={() => {
-                        if (typeof window !== 'undefined' && window.speechSynthesis) {
-                          window.speechSynthesis.cancel();
-                          const utter = new SpeechSynthesisUtterance(reelScript.voiceoverFull);
-                          utter.lang = 'es-CO';
-                          utter.rate = 1.05;
-                          window.speechSynthesis.speak(utter);
-                        }
-                      }}
-                    >
-                      🔊 Escuchar locución
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      style={{ fontSize: '12px', height: '34px' }}
-                      onClick={() => window.speechSynthesis?.cancel()}
-                    >
-                      ⏹ Detener
-                    </button>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">🎵 Música o Audio de fondo (opcional, .mp3 / .m4a / .wav)</label>
-                  <label className="upload-box" style={{ display: 'block', padding: '10px' }}>
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      style={{ display: 'none' }}
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (!file) return;
-                        if (reelAudioUrl) URL.revokeObjectURL(reelAudioUrl);
-                        setReelAudioUrl(URL.createObjectURL(file));
-                        setReelAudioName(file.name);
-                      }}
-                    />
-                    <div style={{ fontSize: '12px', fontWeight: 600 }}>
-                      {reelAudioName
-                        ? `🎧 ${reelAudioName} (listo para mezclar en el video)`
-                        : 'Toca para subir audio (si no subes, incluye efecto pop por corte)'}
-                    </div>
-                  </label>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">⚡ Ritmo de animación y cortes</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
-                    {[
-                      { ms: 900, label: 'Rápido (0.9s)' },
-                      { ms: 1100, label: 'TikTok/Reel (1.1s)' },
-                      { ms: 1500, label: 'Editorial (1.5s)' },
-                    ].map((p) => (
-                      <button
-                        key={p.ms}
-                        type="button"
-                        className={`btn ${reelPaceMs === p.ms ? 'btn-primary' : ''}`}
-                        style={{ height: '36px', fontSize: '11.5px' }}
-                        onClick={() => setReelPaceMs(p.ms)}
-                      >
-                        {p.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" className="btn" onClick={() => setReelStep(2)}>
-                    ← Storyboard
+                    ← Tipos de Voz
                   </button>
                   <button
                     type="button"
@@ -2473,7 +2498,7 @@ export default function App() {
 
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <button type="button" className="btn" onClick={() => setReelStep(3)}>
-                    ← Audio
+                    ← Storyboard
                   </button>
                   <button
                     type="button"
