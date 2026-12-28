@@ -1,12 +1,14 @@
 import { toPng } from 'html-to-image';
 import JSZip from 'jszip';
 
-const EXPORT_OPTS = {
-  width: 540,
-  height: 675,
-  pixelRatio: 3, // 1620 x 2025 px (ultra-sharp 4:5 Instagram resolution)
-  cacheBust: true,
-};
+function getExportOpts(aspect = '4:5', pixelRatio = 3) {
+  return {
+    width: 540,
+    height: aspect === '9:16' ? 960 : 675,
+    pixelRatio,
+    cacheBust: true,
+  };
+}
 
 function triggerDownload(url, filename) {
   const link = document.createElement('a');
@@ -35,9 +37,9 @@ export function canShareFiles(count = 1) {
   }
 }
 
-export async function exportSingleSlidePng(node, filename = 'slide-1.png', preferShare = false) {
+export async function exportSingleSlidePng(node, filename = 'slide-1.png', preferShare = false, aspect = '4:5') {
   if (!node) throw new Error('No se encontró el lienzo del slide para exportar.');
-  const dataUrl = await toPng(node, EXPORT_OPTS);
+  const dataUrl = await toPng(node, getExportOpts(aspect, 3));
 
   if (preferShare && canShareFiles(1)) {
     const file = await dataUrlToFile(dataUrl, filename);
@@ -56,7 +58,7 @@ export async function exportSingleSlidePng(node, filename = 'slide-1.png', prefe
   return 'downloaded';
 }
 
-export async function shareAllSlidesAsPhotos(nodes, prefix = 'carrusel-ig') {
+export async function shareAllSlidesAsPhotos(nodes, prefix = 'carrusel-ig', aspect = '4:5') {
   if (!nodes || nodes.length === 0) {
     throw new Error('No hay slides para exportar.');
   }
@@ -65,7 +67,7 @@ export async function shareAllSlidesAsPhotos(nodes, prefix = 'carrusel-ig') {
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
     if (!node) continue;
-    const dataUrl = await toPng(node, EXPORT_OPTS);
+    const dataUrl = await toPng(node, getExportOpts(aspect, 3));
     const indexStr = String(i + 1).padStart(2, '0');
     const file = await dataUrlToFile(dataUrl, `${prefix}-slide-${indexStr}.png`);
     files.push(file);
@@ -93,7 +95,7 @@ export async function shareAllSlidesAsPhotos(nodes, prefix = 'carrusel-ig') {
   return 'downloaded';
 }
 
-export async function exportAllSlidesZip(nodes, prefix = 'carrusel-ig') {
+export async function exportAllSlidesZip(nodes, prefix = 'carrusel-ig', aspect = '4:5') {
   if (!nodes || nodes.length === 0) {
     throw new Error('No hay slides para exportar.');
   }
@@ -102,7 +104,7 @@ export async function exportAllSlidesZip(nodes, prefix = 'carrusel-ig') {
   for (let i = 0; i < nodes.length; i += 1) {
     const node = nodes[i];
     if (!node) continue;
-    const dataUrl = await toPng(node, EXPORT_OPTS);
+    const dataUrl = await toPng(node, getExportOpts(aspect, 3));
     const base64 = dataUrl.split(',')[1];
     const indexStr = String(i + 1).padStart(2, '0');
     zip.file(`${prefix}-slide-${indexStr}.png`, base64, { base64: true });
@@ -127,7 +129,8 @@ export async function exportAnimatedSlideVideo(
   nodeA,
   nodeB,
   filenameBase = 'slide-animado',
-  preferShare = false
+  preferShare = false,
+  aspect = '4:5'
 ) {
   if (!nodeA || !nodeB) {
     throw new Error('No se encontraron los frames para el video.');
@@ -136,15 +139,17 @@ export async function exportAnimatedSlideVideo(
     throw new Error('Tu navegador no soporta grabación de video.');
   }
 
-  const videoOpts = { width: 540, height: 675, pixelRatio: 2, cacheBust: true };
+  const outW = 1080;
+  const outH = aspect === '9:16' ? 1920 : 1350;
+  const videoOpts = getExportOpts(aspect, 2);
   const [urlA, urlB] = await Promise.all([toPng(nodeA, videoOpts), toPng(nodeB, videoOpts)]);
   const [imgA, imgB] = await Promise.all([loadImage(urlA), loadImage(urlB)]);
 
   const canvas = document.createElement('canvas');
-  canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.width = outW;
+  canvas.height = outH;
   const ctx = canvas.getContext('2d');
-  ctx.drawImage(imgA, 0, 0, 1080, 1350);
+  ctx.drawImage(imgA, 0, 0, outW, outH);
 
   const mimeTypes = [
     'video/mp4;codecs=avc1.42E01E',
@@ -178,7 +183,7 @@ export async function exportAnimatedSlideVideo(
   let frame = 0;
   const timer = setInterval(() => {
     frame = frame === 0 ? 1 : 0;
-    ctx.drawImage(frame === 0 ? imgA : imgB, 0, 0, 1080, 1350);
+    ctx.drawImage(frame === 0 ? imgA : imgB, 0, 0, outW, outH);
   }, 220);
 
   await new Promise((r) => setTimeout(r, 3960));
@@ -191,6 +196,96 @@ export async function exportAnimatedSlideVideo(
   if (preferShare && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: 'Reel / Slide Animado' });
+      return 'shared';
+    } catch (err) {
+      if (err?.name === 'AbortError') return 'cancelled';
+    }
+  }
+
+  const blobUrl = URL.createObjectURL(blob);
+  triggerDownload(blobUrl, `${filenameBase}.${ext}`);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+  return 'downloaded';
+}
+
+export async function exportFullReelVideo(
+  nodesA,
+  nodesB,
+  filenameBase = 'reel-alejita-makeup',
+  aspect = '9:16',
+  sceneDurationMs = 1500,
+  preferShare = false
+) {
+  const validPairs = nodesA
+    .map((a, idx) => ({ a, b: nodesB[idx] || a }))
+    .filter((pair) => Boolean(pair.a));
+  if (validPairs.length === 0) {
+    throw new Error('No hay escenas para exportar el Reel.');
+  }
+  if (typeof MediaRecorder === 'undefined') {
+    throw new Error('Tu navegador no soporta grabación de video.');
+  }
+
+  const outW = 1080;
+  const outH = aspect === '9:16' ? 1920 : 1350;
+  const videoOpts = getExportOpts(aspect, 2);
+
+  const sceneImages = [];
+  for (const pair of validPairs) {
+    const [urlA, urlB] = await Promise.all([toPng(pair.a, videoOpts), toPng(pair.b, videoOpts)]);
+    const [imgA, imgB] = await Promise.all([loadImage(urlA), loadImage(urlB)]);
+    sceneImages.push({ imgA, imgB });
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(sceneImages[0].imgA, 0, 0, outW, outH);
+
+  const mimeTypes = [
+    'video/mp4;codecs=avc1.42E01E',
+    'video/mp4',
+    'video/webm;codecs=vp9',
+    'video/webm',
+  ];
+  const mimeType = mimeTypes.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+  const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+  const stream = canvas.captureStream(30);
+  const recorder = mimeType
+    ? new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6500000 })
+    : new MediaRecorder(stream);
+
+  const chunks = [];
+  recorder.ondataavailable = (e) => {
+    if (e.data && e.data.size > 0) chunks.push(e.data);
+  };
+
+  const donePromise = new Promise((resolve) => {
+    recorder.onstop = () => {
+      resolve(new Blob(chunks, { type: mimeType || 'video/webm' }));
+    };
+  });
+
+  recorder.start();
+
+  for (let s = 0; s < sceneImages.length; s += 1) {
+    const { imgA, imgB } = sceneImages[s];
+    const beats = Math.max(2, Math.round(sceneDurationMs / 300));
+    for (let b = 0; b < beats; b += 1) {
+      ctx.drawImage(b % 2 === 0 ? imgA : imgB, 0, 0, outW, outH);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  }
+
+  recorder.stop();
+  const blob = await donePromise;
+  const file = new File([blob], `${filenameBase}.${ext}`, { type: blob.type });
+
+  if (preferShare && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: 'Reel 9:16 @alejita_makeup' });
       return 'shared';
     } catch (err) {
       if (err?.name === 'AbortError') return 'cancelled';

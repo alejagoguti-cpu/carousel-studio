@@ -1705,6 +1705,271 @@ export function renderThemeSpecificSlide({
       );
     }
 
+    // 9. Reel Scrapbook 9:16 (https://www.instagram.com/reel/Dg0CpS2CuUZ/)
+    case 'reel-scrapbook': {
+      const sceneBg = slide.sceneBg || 'stripes';
+      const bgStyles = {
+        stripes: {
+          backgroundColor: '#CBE3F5',
+          backgroundImage: 'repeating-linear-gradient(90deg, #CBE3F5, #CBE3F5 26px, #FFFFFF 26px, #FFFFFF 52px)',
+          color: '#172554',
+        },
+        'grid-yellow': {
+          backgroundColor: '#FEF9C3',
+          backgroundImage:
+            'linear-gradient(to right, rgba(23,37,84,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(23,37,84,0.08) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+          color: '#172554',
+        },
+        clouds: {
+          background: 'linear-gradient(180deg, #93C5FD 0%, #DBEAFE 55%, #86EFAC 100%)',
+          color: '#172554',
+        },
+        'navy-stars': {
+          backgroundColor: '#172554',
+          backgroundImage:
+            'radial-gradient(#FDE047 1.5px, transparent 1.5px), radial-gradient(#FFFFFF 1px, transparent 1px)',
+          backgroundSize: '42px 42px',
+          backgroundPosition: '0 0, 21px 21px',
+          color: '#FFFFFF',
+        },
+        gingham: {
+          backgroundColor: '#E0F2FE',
+          backgroundImage:
+            'linear-gradient(90deg, rgba(147,197,253,0.45) 50%, transparent 50%), linear-gradient(rgba(147,197,253,0.45) 50%, transparent 50%)',
+          backgroundSize: '36px 36px',
+          color: '#172554',
+        },
+      };
+      const activeBg = bgStyles[sceneBg] || bgStyles.stripes;
+      const isDarkScene = sceneBg === 'navy-stars';
+      const items =
+        slide.bullets && slide.bullets.length > 0
+          ? slide.bullets
+          : [subText || 'Ideas grandes', 'Recortes reales', 'Cero filtros'];
+
+      return (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            ...activeBg,
+            padding: '42px 30px',
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          {/* Top kinetic scene badge + handle */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 3 }}>
+            <CanvaBox elementKey="tag" {...boxProps}>
+              <InlineText value={slide.tag || 'REEL SCRAPBOOK'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    backgroundColor: isDarkScene ? '#F97316' : '#172554',
+                    color: '#FFFFFF',
+                    padding: '4px 12px',
+                    borderRadius: '999px',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {slide.tag || 'REEL SCRAPBOOK'}
+                </div>
+              </InlineText>
+            </CanvaBox>
+
+            <CanvaBox elementKey="handle" {...boxProps}>
+              <InlineText value={handle} field="handle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    color: '#172554',
+                    padding: '4px 12px',
+                    borderRadius: '999px',
+                    fontSize: '11.5px',
+                    fontWeight: 700,
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.1)',
+                  }}
+                >
+                  {handle}
+                </div>
+              </InlineText>
+            </CanvaBox>
+          </div>
+
+          {/* Kinetic Two-Font Pairing in Upper Third */}
+          <CanvaBox elementKey="headline" {...boxProps} style={{ textAlign: 'center', position: 'relative', zIndex: 4, marginTop: '8px' }}>
+            <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+              <h2
+                style={{
+                  margin: 0,
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: `${Math.round(38 * fontScale)}px`,
+                  fontWeight: 800,
+                  lineHeight: 1.04,
+                  letterSpacing: '-0.03em',
+                  color: isDarkScene ? '#FFFFFF' : '#172554',
+                  textShadow: isDarkScene ? '0 3px 12px rgba(0,0,0,0.35)' : '0 2px 0 rgba(255,255,255,0.85)',
+                }}
+              >
+                {headlineText}
+              </h2>
+            </InlineText>
+            {slide.scriptTitle && (
+              <InlineText value={slide.scriptTitle} field="scriptTitle" editable={editable} onUpdateSlide={onUpdateSlide}>
+                <div
+                  style={{
+                    fontFamily: "'Caveat', cursive",
+                    fontSize: `${Math.round(44 * fontScale)}px`,
+                    fontWeight: 700,
+                    lineHeight: 0.96,
+                    color: isDarkScene ? '#FDE047' : '#0284C7',
+                    textShadow: isDarkScene ? '0 3px 0 #F97316' : '2px 2px 0 #FEF08A',
+                    transform: `rotate(${isFrameB ? -2 : 1}deg)`,
+                    marginTop: '4px',
+                  }}
+                >
+                  {slide.scriptTitle}
+                </div>
+              </InlineText>
+            )}
+          </CanvaBox>
+
+          {/* Center Cutout / Starburst / Reaction Cards */}
+          {isComparison ? (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', position: 'relative', zIndex: 3, alignItems: 'center' }}>
+              <CanvaBox
+                elementKey="photo1"
+                {...boxProps}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  padding: '8px 8px 22px',
+                  borderRadius: '10px',
+                  boxShadow: '0 14px 28px rgba(0,0,0,0.2)',
+                  transform: `rotate(${isFrameB ? -5 : -2}deg)`,
+                }}
+              >
+                <img src={photo} alt="" draggable={false} style={{ width: '100%', height: '230px', objectFit: 'cover', borderRadius: '6px', pointerEvents: 'none' }} />
+                <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#F97316', textAlign: 'center' }}>
+                  {slide.label1 || '2024'}
+                </div>
+              </CanvaBox>
+              <CanvaBox
+                elementKey="photo2"
+                {...boxProps}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  padding: '8px 8px 22px',
+                  borderRadius: '10px',
+                  boxShadow: '0 14px 28px rgba(0,0,0,0.2)',
+                  transform: `rotate(${isFrameB ? 5 : 2}deg)`,
+                }}
+              >
+                <img src={photo2} alt="" draggable={false} style={{ width: '100%', height: '230px', objectFit: 'cover', borderRadius: '6px', pointerEvents: 'none' }} />
+                <div style={{ marginTop: '6px', fontSize: '15px', fontWeight: 800, color: '#0284C7', textAlign: 'center' }}>
+                  {slide.label2 || '2026'}
+                </div>
+              </CanvaBox>
+            </div>
+          ) : isQuote ? (
+            <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '12px', position: 'relative', zIndex: 3 }}>
+              {items.slice(0, 3).map((txt, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    backgroundColor: '#FFFFFF',
+                    color: '#172554',
+                    padding: '14px 18px',
+                    borderRadius: '14px',
+                    border: '2.5px solid #172554',
+                    boxShadow: '4px 4px 0 #F97316',
+                    fontSize: '15px',
+                    fontWeight: 800,
+                    transform: `rotate(${idx % 2 === 0 ? (isFrameB ? -2 : -1) : (isFrameB ? 2 : 1)}deg)`,
+                  }}
+                >
+                  ✦ {txt}
+                </div>
+              ))}
+            </CanvaBox>
+          ) : isDiagram ? (
+            <CanvaBox elementKey="diagram" {...boxProps} style={{ backgroundColor: '#FFFFFF', borderRadius: '18px', padding: '12px', border: '2.5px solid #172554', position: 'relative', zIndex: 3 }}>
+              <LightingDiagramSVG slide={slide} ink="#172554" accentBg="#DBEAFE" accentInk="#F97316" secondary="#FDE047" />
+            </CanvaBox>
+          ) : (
+            <div style={{ position: 'relative', flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
+              <StarburstBackdrop
+                color="#F97316"
+                size={310}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: `translate(-50%, -50%) rotate(${isFrameB ? 16 : 0}deg)`,
+                  zIndex: 1,
+                  pointerEvents: 'none',
+                }}
+              />
+              <CanvaBox
+                elementKey="photo1"
+                {...boxProps}
+                style={{
+                  position: 'relative',
+                  zIndex: 2,
+                  width: '260px',
+                  backgroundColor: '#FFFFFF',
+                  padding: '10px 10px 26px',
+                  borderRadius: '16px',
+                  border: '3px solid #172554',
+                  boxShadow: '0 18px 38px rgba(0,0,0,0.22)',
+                  transform: `rotate(${isFrameB ? 3 : -3}deg)`,
+                }}
+              >
+                <img
+                  src={photo}
+                  alt=""
+                  draggable={false}
+                  style={{ width: '100%', height: '270px', objectFit: 'cover', borderRadius: '10px', pointerEvents: 'none' }}
+                />
+                <div style={{ marginTop: '8px', textAlign: 'center', fontFamily: "'Caveat', cursive", fontSize: '24px', fontWeight: 700, color: '#172554' }}>
+                  {slide.pillLabel || 'scrapbook ✨'}
+                </div>
+              </CanvaBox>
+            </div>
+          )}
+
+          {/* Bottom punchline + sticker */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', position: 'relative', zIndex: 3 }}>
+            <CanvaBox
+              elementKey="body"
+              {...boxProps}
+              style={{
+                backgroundColor: isDarkScene ? '#FDE047' : '#FFFFFF',
+                color: '#172554',
+                padding: '10px 16px',
+                borderRadius: '14px',
+                border: '2px solid #172554',
+                boxShadow: '0 6px 16px rgba(0,0,0,0.12)',
+                flex: 1,
+              }}
+            >
+              <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                <p style={{ margin: 0, fontSize: '14px', fontWeight: 700, lineHeight: 1.35 }}>
+                  {subText || 'Quédate para ver todo el proceso 🫶🏽'}
+                </p>
+              </InlineText>
+            </CanvaBox>
+
+            <CanvaBox elementKey="star" {...boxProps}>
+              <PinkStarDoodle color="#FDE047" size={56} />
+            </CanvaBox>
+          </div>
+        </div>
+      );
+    }
+
     default:
       return null;
   }

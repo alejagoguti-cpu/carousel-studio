@@ -570,6 +570,7 @@ export default function SlideCanvas({
   slide,
   theme,
   scale = 1,
+  aspect = '4:5',
   slideRef = null,
   editable = false,
   selectedEl = null,
@@ -581,9 +582,10 @@ export default function SlideCanvas({
 }) {
   const fontScale = slide.fontScale || 1;
   const isFrameB = Boolean(slide.animated) && animFrame === 1;
+  const canvasHeight = aspect === '9:16' ? 960 : 675;
   const baseStyle = {
     width: '540px',
-    height: '675px',
+    height: `${canvasHeight}px`,
     backgroundColor: theme.bg,
     ...(theme.gridBg
       ? {
@@ -595,7 +597,7 @@ export default function SlideCanvas({
     fontFamily: theme.headingFont,
     position: 'relative',
     overflow: 'hidden',
-    padding: '40px 38px',
+    padding: aspect === '9:16' ? '56px 36px' : '40px 38px',
     display: 'flex',
     flexDirection: 'column',
     justifyContent: 'space-between',
@@ -1483,7 +1485,7 @@ export default function SlideCanvas({
     <div
       style={{
         width: `${540 * scale}px`,
-        height: `${675 * scale}px`,
+        height: `${canvasHeight * scale}px`,
         overflow: 'hidden',
         position: 'relative',
       }}

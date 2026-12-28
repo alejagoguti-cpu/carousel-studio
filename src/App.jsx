@@ -11,11 +11,13 @@ import {
   FolderArchive,
   ImagePlus,
   Palette,
+  Play,
   Plus,
   RotateCcw,
   RotateCw,
   Smartphone,
   Sparkles,
+  Square,
   Trash2,
   Type,
   Wand2,
@@ -33,6 +35,7 @@ import {
   canShareFiles,
   exportAllSlidesZip,
   exportAnimatedSlideVideo,
+  exportFullReelVideo,
   exportSingleSlidePng,
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
@@ -67,6 +70,8 @@ export default function App() {
     saved?.igHashtags ?? CAROUSEL_PACKS[0].igHashtags
   );
   const [theme, setTheme] = useState(saved?.theme || THEME_PRESETS[0]);
+  const [aspect, setAspect] = useState(saved?.aspect || '4:5');
+  const [isPlayingReel, setIsPlayingReel] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('content');
   const [previewScale, setPreviewScale] = useState(0.76);
@@ -86,6 +91,7 @@ export default function App() {
   const [statusMsg, setStatusMsg] = useState('');
 
   const exportRefs = useRef([]);
+  const exportRefsB = useRef([]);
   const animRefA = useRef(null);
   const animRefB = useRef(null);
 
@@ -95,21 +101,31 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
+  useEffect(() => {
+    if (!isPlayingReel || slides.length <= 1) return undefined;
+    const id = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, 1500);
+    return () => clearInterval(id);
+  }, [isPlayingReel, slides.length]);
+
   const effectiveScale =
     viewportWidth <= 600
-      ? Math.min(previewScale, Math.max(0.45, (viewportWidth - 28) / 540))
-      : previewScale;
+      ? Math.min(previewScale, Math.max(0.42, (viewportWidth - 28) / 540))
+      : aspect === '9:16'
+        ? Math.min(previewScale, 0.58)
+        : previewScale;
 
   useEffect(() => {
     try {
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ customPacks, activePackId, slides, igCaption, igHashtags, theme })
+        JSON.stringify({ customPacks, activePackId, slides, igCaption, igHashtags, theme, aspect })
       );
     } catch {
       // Ignore quota errors on large base64 images
     }
-  }, [customPacks, activePackId, slides, igCaption, igHashtags, theme]);
+  }, [customPacks, activePackId, slides, igCaption, igHashtags, theme, aspect]);
 
   const handleSelectPack = (packId) => {
     const pack = allPacks.find((p) => p.id === packId);
@@ -118,9 +134,16 @@ export default function App() {
     setSlides(pack.slides);
     setIgCaption(pack.igCaption || '');
     setIgHashtags(pack.igHashtags || '');
-    if (pack.theme) setTheme(pack.theme);
+    setAspect(pack.aspect || '4:5');
+    setIsPlayingReel(false);
+    if (pack.theme) {
+      setTheme(pack.theme);
+    } else if (pack.themeId) {
+      const found = THEME_PRESETS.find((t) => t.id === pack.themeId);
+      if (found) setTheme(found);
+    }
     setActiveIndex(0);
-    setStatusMsg(`Carrusel "${pack.name}" cargado`);
+    setStatusMsg(`"${pack.name}" cargado`);
     setTimeout(() => setStatusMsg(''), 2200);
   };
 
@@ -497,17 +520,18 @@ export default function App() {
   const handleExportCurrent = async () => {
     try {
       setExporting(true);
-      setStatusMsg('Generando imagen HD (1620×2025 px)...');
+      setStatusMsg('Generando imagen HD...');
       const node = exportRefs.current[activeIndex];
       const result = await exportSingleSlidePng(
         node,
-        `carrusel-slide-${activeIndex + 1}.png`,
-        viewportWidth <= 860
+        `${aspect === '9:16' ? 'reel' : 'carrusel'}-slide-${activeIndex + 1}.png`,
+        viewportWidth <= 860,
+        aspect
       );
       if (result === 'shared') {
         setStatusMsg('Listo: elige "Guardar imagen" para enviarla a Fotos');
       } else if (result === 'downloaded') {
-        setStatusMsg('Slide descargado en HD (1620×2025 px)');
+        setStatusMsg(`Slide descargado en HD (${aspect})`);
       } else {
         setStatusMsg('');
       }
@@ -524,7 +548,7 @@ export default function App() {
       setExporting(true);
       setStatusMsg('Preparando todas las fotos en HD...');
       const nodes = slides.map((_, idx) => exportRefs.current[idx]);
-      const result = await shareAllSlidesAsPhotos(nodes, 'carrusel-alejita');
+      const result = await shareAllSlidesAsPhotos(nodes, 'carrusel-alejita', aspect);
       if (result === 'shared') {
         setStatusMsg('Toca "Guardar imágenes" para enviarlas a Fotos');
       } else if (result === 'downloaded') {
@@ -543,15 +567,44 @@ export default function App() {
   const handleExportAll = async () => {
     try {
       setExporting(true);
-      setStatusMsg('Generando ZIP en HD (1620×2025 px)...');
+      setStatusMsg('Generando ZIP en HD...');
       const nodes = slides.map((_, idx) => exportRefs.current[idx]);
-      await exportAllSlidesZip(nodes, 'carrusel-instagram');
+      await exportAllSlidesZip(nodes, 'carrusel-instagram', aspect);
       setStatusMsg(`${slides.length} slides exportados en ZIP (HD)`);
     } catch (err) {
       setStatusMsg(err.message || 'Error al exportar ZIP');
     } finally {
       setExporting(false);
       setTimeout(() => setStatusMsg(''), 3000);
+    }
+  };
+
+  const handleExportFullReel = async () => {
+    try {
+      setExporting(true);
+      setStatusMsg(`Renderizando Reel completo (${slides.length} escenas, ~${Math.round(slides.length * 1.5)}s)...`);
+      const nodesA = slides.map((_, idx) => exportRefs.current[idx]);
+      const nodesB = slides.map((_, idx) => exportRefsB.current[idx]);
+      const result = await exportFullReelVideo(
+        nodesA,
+        nodesB,
+        `reel-alejita-${aspect === '9:16' ? '9x16' : '4x5'}`,
+        aspect,
+        1500,
+        viewportWidth <= 860
+      );
+      if (result === 'shared') {
+        setStatusMsg('Reel listo para guardar o subir a Instagram');
+      } else if (result === 'downloaded') {
+        setStatusMsg('Reel completo descargado en HD');
+      } else {
+        setStatusMsg('');
+      }
+    } catch (err) {
+      setStatusMsg(err.message || 'Error al exportar Reel');
+    } finally {
+      setExporting(false);
+      setTimeout(() => setStatusMsg(''), 3600);
     }
   };
 
@@ -573,7 +626,9 @@ export default function App() {
           <div className="brand-mark">CS</div>
           <div>
             <h1 className="brand-title">Carousel Studio</h1>
-            <p className="brand-sub">Creador de carruseles 4:5 para Instagram</p>
+            <p className="brand-sub">
+              {aspect === '9:16' ? 'Modo Reels 9:16 para Instagram' : 'Creador de carruseles 4:5 para Instagram'}
+            </p>
           </div>
         </div>
 
@@ -611,6 +666,37 @@ export default function App() {
           </select>
           <button
             type="button"
+            className="btn"
+            onClick={() => {
+              const next = aspect === '4:5' ? '9:16' : '4:5';
+              setAspect(next);
+              setIsPlayingReel(false);
+            }}
+            title="Cambiar entre formato Carrusel 4:5 y Reel vertical 9:16"
+          >
+            {aspect === '9:16' ? '🎬 9:16 Reel' : '🖼️ 4:5 Carrusel'}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => setIsPlayingReel((p) => !p)}
+            title="Reproducir todas las escenas en secuencia"
+          >
+            {isPlayingReel ? <Square size={14} /> : <Play size={14} />}
+            {isPlayingReel ? 'Stop' : 'Play'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-soft"
+            onClick={handleExportFullReel}
+            disabled={exporting}
+            title="Exportar todas las escenas juntas como un Reel en video (9:16 / 4:5)"
+          >
+            <Film size={15} />
+            Reel Video
+          </button>
+          <button
+            type="button"
             className="btn btn-soft"
             onClick={handleExportCurrent}
             disabled={exporting}
@@ -624,10 +710,10 @@ export default function App() {
               className="btn btn-soft"
               onClick={handleExportVideo}
               disabled={exporting}
-              title="Descargar este slide como video animado (Stop-Motion)"
+              title="Descargar solo este slide como video animado"
             >
               <Film size={15} />
-              Video
+              Clip
             </button>
           )}
           {viewportWidth <= 860 || canShareFiles(slides.length) ? (
@@ -1165,6 +1251,7 @@ export default function App() {
                   slide={currentSlide}
                   theme={theme}
                   scale={effectiveScale}
+                  aspect={aspect}
                   editable
                   selectedEl={selectedEl}
                   onSelectEl={setSelectedEl}
@@ -1181,6 +1268,7 @@ export default function App() {
                 slide={currentSlide}
                 theme={theme}
                 scale={effectiveScale}
+                aspect={aspect}
                 editable
                 selectedEl={selectedEl}
                 onSelectEl={setSelectedEl}
@@ -1985,24 +2073,38 @@ export default function App() {
       {/* Floating Toast */}
       {statusMsg && <div className="studio-toast">{statusMsg}</div>}
 
-      {/* Offscreen 1:1 Export Stage (540x675 -> exported at 2x/3x) */}
+      {/* Offscreen 1:1 Export Stage (540x675 or 540x960 -> exported at 2x/3x) */}
       <div className="export-stage-hidden" aria-hidden="true">
         {slides.map((s, idx) => (
-          <SlideCanvas
-            key={`export-${s.id}`}
-            slide={s}
-            theme={theme}
-            scale={1}
-            slideRef={(el) => {
-              exportRefs.current[idx] = el;
-            }}
-          />
+          <React.Fragment key={`export-${s.id}`}>
+            <SlideCanvas
+              slide={s}
+              theme={theme}
+              scale={1}
+              aspect={aspect}
+              animFrame={0}
+              slideRef={(el) => {
+                exportRefs.current[idx] = el;
+              }}
+            />
+            <SlideCanvas
+              slide={s}
+              theme={theme}
+              scale={1}
+              aspect={aspect}
+              animFrame={1}
+              slideRef={(el) => {
+                exportRefsB.current[idx] = el;
+              }}
+            />
+          </React.Fragment>
         ))}
         <SlideCanvas
           key="export-anim-a"
           slide={currentSlide}
           theme={theme}
           scale={1}
+          aspect={aspect}
           animFrame={0}
           slideRef={animRefA}
         />
@@ -2011,6 +2113,7 @@ export default function App() {
           slide={currentSlide}
           theme={theme}
           scale={1}
+          aspect={aspect}
           animFrame={1}
           slideRef={animRefB}
         />
