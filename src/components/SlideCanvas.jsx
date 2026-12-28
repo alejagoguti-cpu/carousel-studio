@@ -21,16 +21,32 @@ function CanvaBox({
   selectedEl = null,
   onSelectEl,
   onUpdateSlide,
+  onDuplicateEl,
+  onDeleteEl,
   style = {},
   children,
 }) {
+  if (slide.hiddenElements?.[elementKey]) {
+    return null;
+  }
+
   const pos = slide.positions?.[elementKey] || { x: 0, y: 0 };
+  const tr = slide.transforms?.[elementKey] || {};
+  const elScale = tr.scale ?? 1;
+  const elRotate = tr.rotate ?? 0;
+  const elZ = tr.zIndex;
+  const elStyle = slide.elementStyles?.[elementKey] || {};
   const dragRef = useRef(null);
+  const boxRef = useRef(null);
 
   const handlePointerDown = (e) => {
     if (!editable) return;
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.target.closest('[data-canva-control]')) return;
     e.stopPropagation();
+    if (onSelectEl && selectedEl !== elementKey) {
+      onSelectEl(elementKey);
+    }
     const startX = e.clientX;
     const startY = e.clientY;
     const origX = pos.x;
@@ -57,7 +73,7 @@ function CanvaBox({
       dragRef.current = false;
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
-      if (!moved && onSelectEl) {
+      if (onSelectEl) {
         onSelectEl(elementKey);
       }
     };
@@ -66,19 +82,227 @@ function CanvaBox({
     window.addEventListener('pointerup', onUp);
   };
 
+  const handleResizeDown = (e, corner) => {
+    if (!editable || !onUpdateSlide) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startScale = elScale;
+    const dirX = corner.includes('e') ? 1 : -1;
+    const dirY = corner.includes('s') ? 1 : -1;
+
+    const onMove = (ev) => {
+      const dx = ((ev.clientX - startX) / scale) * dirX;
+      const dy = ((ev.clientY - startY) / scale) * dirY;
+      const delta = (dx + dy) / 220;
+      const nextScale = Math.max(0.35, Math.min(2.6, Number((startScale + delta).toFixed(2))));
+      onUpdateSlide({
+        transforms: {
+          ...(slide.transforms || {}),
+          [elementKey]: { ...tr, scale: nextScale },
+        },
+      });
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
+  const handleRotateDown = (e) => {
+    if (!editable || !onUpdateSlide || !boxRef.current) return;
+    e.stopPropagation();
+    e.preventDefault();
+    const rect = boxRef.current.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const onMove = (ev) => {
+      const rad = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+      const deg = Math.round((rad * 180) / Math.PI - 90);
+      onUpdateSlide({
+        transforms: {
+          ...(slide.transforms || {}),
+          [elementKey]: { ...tr, rotate: deg },
+        },
+      });
+    };
+
+    const onUp = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   const isSelected = editable && selectedEl === elementKey;
+
+  const cornerHandleStyle = (posStyle) => ({
+    position: 'absolute',
+    width: '12px',
+    height: '12px',
+    borderRadius: '50%',
+    backgroundColor: '#FFFFFF',
+    border: '2px solid #7C3AED',
+    boxShadow: '0 1px 4px rgba(0,0,0,0.25)',
+    zIndex: 40,
+    ...posStyle,
+  });
 
   return (
     <div
+      ref={boxRef}
       className={editable ? `canva-editable ${isSelected ? 'selected' : ''}` : undefined}
       onPointerDown={handlePointerDown}
+      onClick={(e) => {
+        if (editable) e.stopPropagation();
+      }}
       style={{
         ...style,
-        transform: `translate(${pos.x}px, ${pos.y}px) ${style.transform || ''}`.trim(),
+        ...(elStyle.color ? { color: elStyle.color } : {}),
+        ...(elStyle.textAlign ? { textAlign: elStyle.textAlign } : {}),
+        ...(elStyle.opacity !== undefined ? { opacity: elStyle.opacity } : {}),
+        ...(elZ !== undefined ? { zIndex: elZ } : {}),
+        transform: `translate(${pos.x}px, ${pos.y}px) scale(${elScale}) rotate(${elRotate}deg) ${style.transform || ''}`.trim(),
         touchAction: editable ? 'none' : undefined,
       }}
     >
       {children}
+      {isSelected && (
+        <>
+          {/* 4 Canva corner resize handles */}
+          <div
+            data-canva-control="resize"
+            title="Arrastra para cambiar tamaño"
+            onPointerDown={(e) => handleResizeDown(e, 'nw')}
+            style={cornerHandleStyle({ top: '-7px', left: '-7px', cursor: 'nwse-resize' })}
+          />
+          <div
+            data-canva-control="resize"
+            title="Arrastra para cambiar tamaño"
+            onPointerDown={(e) => handleResizeDown(e, 'ne')}
+            style={cornerHandleStyle({ top: '-7px', right: '-7px', cursor: 'nesw-resize' })}
+          />
+          <div
+            data-canva-control="resize"
+            title="Arrastra para cambiar tamaño"
+            onPointerDown={(e) => handleResizeDown(e, 'sw')}
+            style={cornerHandleStyle({ bottom: '-7px', left: '-7px', cursor: 'nesw-resize' })}
+          />
+          <div
+            data-canva-control="resize"
+            title="Arrastra para cambiar tamaño"
+            onPointerDown={(e) => handleResizeDown(e, 'se')}
+            style={cornerHandleStyle({ bottom: '-7px', right: '-7px', cursor: 'nwse-resize' })}
+          />
+
+          {/* Bottom rotate handle */}
+          <div
+            data-canva-control="rotate"
+            title="Arrastra para rotar"
+            onPointerDown={handleRotateDown}
+            style={{
+              position: 'absolute',
+              bottom: '-28px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: '20px',
+              height: '20px',
+              borderRadius: '50%',
+              backgroundColor: '#FFFFFF',
+              border: '2px solid #7C3AED',
+              color: '#7C3AED',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '11px',
+              fontWeight: 800,
+              cursor: 'grab',
+              boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
+              zIndex: 40,
+            }}
+          >
+            ↻
+          </div>
+
+          {/* Floating quick actions pill on element */}
+          {(onDuplicateEl || onDeleteEl) && (
+            <div
+              data-canva-control="actions"
+              onPointerDown={(e) => e.stopPropagation()}
+              style={{
+                position: 'absolute',
+                top: '-34px',
+                right: '0',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px',
+                backgroundColor: '#1E1B2E',
+                color: '#FFFFFF',
+                padding: '3px 6px',
+                borderRadius: '999px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+                zIndex: 50,
+                fontSize: '11px',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {onDuplicateEl && (
+                <button
+                  type="button"
+                  title="Duplicar elemento"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDuplicateEl(elementKey);
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: '#FFFFFF',
+                    cursor: 'pointer',
+                    padding: '2px 5px',
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                  }}
+                >
+                  ⧉ Duplicar
+                </button>
+              )}
+              {onDeleteEl && (
+                <button
+                  type="button"
+                  title="Eliminar elemento"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDeleteEl(elementKey);
+                  }}
+                  style={{
+                    border: 'none',
+                    background: 'rgba(239,68,68,0.22)',
+                    color: '#FCA5A5',
+                    cursor: 'pointer',
+                    padding: '2px 6px',
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                  }}
+                >
+                  🗑
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }
@@ -351,6 +575,8 @@ export default function SlideCanvas({
   selectedEl = null,
   onSelectEl = null,
   onUpdateSlide = null,
+  onDuplicateEl = null,
+  onDeleteEl = null,
   animFrame = 0,
 }) {
   const fontScale = slide.fontScale || 1;
@@ -376,7 +602,7 @@ export default function SlideCanvas({
     userSelect: 'none',
   };
 
-  const boxProps = { slide, scale, editable, selectedEl, onSelectEl, onUpdateSlide };
+  const boxProps = { slide, scale, editable, selectedEl, onSelectEl, onUpdateSlide, onDuplicateEl, onDeleteEl };
 
   const renderContent = () => {
     const customThemeView = renderThemeSpecificSlide({
@@ -1270,6 +1496,111 @@ export default function SlideCanvas({
         }}
       >
         {renderContent()}
+        {(slide.customElements || []).map((el) => {
+          const updateCustom = (patch) => {
+            if (!onUpdateSlide) return;
+            onUpdateSlide({
+              customElements: (slide.customElements || []).map((item) =>
+                item.id === el.id ? { ...item, ...patch } : item
+              ),
+            });
+          };
+          return (
+            <CanvaBox
+              key={el.id}
+              elementKey={el.id}
+              {...boxProps}
+              style={{
+                position: 'absolute',
+                left: `${el.x ?? 80}px`,
+                top: `${el.y ?? 140}px`,
+                zIndex: el.zIndex ?? 25,
+                maxWidth: '460px',
+              }}
+            >
+              {el.type === 'text' && (
+                <InlineText
+                  value={el.text}
+                  field="text"
+                  editable={editable}
+                  multiline
+                  onUpdateSlide={(patch) => updateCustom(patch)}
+                >
+                  <div
+                    style={{
+                      fontFamily: el.fontFamily || theme.headingFont,
+                      fontSize: `${el.fontSize || 28}px`,
+                      fontWeight: el.fontWeight || 700,
+                      fontStyle: el.fontStyle || 'normal',
+                      color: el.color || theme.ink,
+                      backgroundColor: el.bg || 'transparent',
+                      padding: el.bg ? '6px 14px' : '2px 4px',
+                      borderRadius: el.borderRadius || '8px',
+                      lineHeight: 1.2,
+                      textAlign: el.textAlign || 'left',
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {el.text || 'Texto nuevo'}
+                  </div>
+                </InlineText>
+              )}
+
+              {el.type === 'photo' && (
+                <img
+                  src={el.src}
+                  alt=""
+                  draggable={false}
+                  style={{
+                    width: `${el.width || 190}px`,
+                    height: `${el.height || 220}px`,
+                    objectFit: 'cover',
+                    borderRadius: `${el.borderRadius ?? 12}px`,
+                    boxShadow: '0 8px 20px rgba(0,0,0,0.14)',
+                    display: 'block',
+                    pointerEvents: 'none',
+                  }}
+                />
+              )}
+
+              {el.type === 'sticker' && (
+                <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                  {el.kind === 'star' && <PinkStarDoodle color={el.color || '#F5C7D8'} size={72} />}
+                  {el.kind === 'camera' && (
+                    <RetroCameraSticker
+                      ink={theme.ink}
+                      burstColor={theme.secondary}
+                      accentBg={theme.accentBg}
+                    />
+                  )}
+                  {el.kind === 'bubble' && (
+                    <SkyBlueBubble text={el.label || ':)'} color={el.color || '#64B5E8'} style={{ fontSize: '22px' }} />
+                  )}
+                  {el.kind === 'emoji' && (
+                    <span style={{ fontSize: '46px', lineHeight: 1, filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.15))' }}>
+                      {el.label || '💋'}
+                    </span>
+                  )}
+                  {el.kind === 'badge' && (
+                    <div
+                      style={{
+                        backgroundColor: el.bg || theme.accentBg,
+                        color: el.color || theme.accentInk,
+                        padding: '6px 16px',
+                        borderRadius: '999px',
+                        fontSize: '14px',
+                        fontWeight: 700,
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.12)',
+                      }}
+                    >
+                      {el.label || 'NEW'}
+                    </div>
+                  )}
+                </div>
+              )}
+            </CanvaBox>
+          );
+        })}
       </div>
     </div>
   );

@@ -6,15 +6,18 @@ import {
   ChevronRight,
   Copy,
   Download,
+  Eye,
   Film,
   FolderArchive,
   ImagePlus,
   Palette,
   Plus,
   RotateCcw,
+  RotateCw,
   Smartphone,
   Sparkles,
   Trash2,
+  Type,
   Wand2,
   X,
 } from 'lucide-react';
@@ -217,6 +220,204 @@ export default function App() {
       prev.map((s, idx) => (idx === activeIndex ? { ...s, ...patch } : s))
     );
   };
+
+  const handleDeleteElement = (elKey) => {
+    if (!elKey || !currentSlide) return;
+    const isCustom = (currentSlide.customElements || []).some((el) => el.id === elKey);
+    if (isCustom) {
+      updateCurrentSlide({
+        customElements: (currentSlide.customElements || []).filter((el) => el.id !== elKey),
+      });
+    } else {
+      updateCurrentSlide({
+        hiddenElements: { ...(currentSlide.hiddenElements || {}), [elKey]: true },
+      });
+    }
+    setSelectedEl(null);
+    setStatusMsg('Elemento eliminado');
+    setTimeout(() => setStatusMsg(''), 1800);
+  };
+
+  const handleDuplicateElement = (elKey) => {
+    if (!elKey || !currentSlide) return;
+    const existingCustom = (currentSlide.customElements || []).find((el) => el.id === elKey);
+    const newId = `el-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+    let newEl = null;
+
+    if (existingCustom) {
+      const pos = currentSlide.positions?.[elKey] || { x: 0, y: 0 };
+      newEl = {
+        ...existingCustom,
+        id: newId,
+        x: (existingCustom.x ?? 80) + pos.x + 24,
+        y: (existingCustom.y ?? 140) + pos.y + 24,
+      };
+    } else {
+      const pos = currentSlide.positions?.[elKey] || { x: 0, y: 0 };
+      const baseX = 70 + pos.x + 24;
+      const baseY = 160 + pos.y + 24;
+      if (elKey === 'photo1' || elKey === 'photo2') {
+        const src = elKey === 'photo1' ? currentSlide.photo1 : currentSlide.photo2;
+        if (src) {
+          newEl = { id: newId, type: 'photo', src, width: 200, height: 240, borderRadius: 12, x: baseX, y: baseY };
+        }
+      } else if (elKey === 'star') {
+        newEl = { id: newId, type: 'sticker', kind: 'star', color: '#F5C7D8', x: baseX, y: baseY };
+      } else if (elKey === 'bubble') {
+        newEl = { id: newId, type: 'sticker', kind: 'bubble', label: ':)', color: '#64B5E8', x: baseX, y: baseY };
+      } else {
+        const textMap = {
+          headline: currentSlide.headline || currentSlide.title || 'Titular',
+          body: currentSlide.body || currentSlide.subtext || currentSlide.subtitle || 'Texto editable',
+          handle: currentSlide.handle || '@alejita_makeup',
+          pill: currentSlide.pill || currentSlide.label1 || 'Destacado',
+          tag: currentSlide.tag || 'Nuevo',
+          caption: currentSlide.caption || 'Nota editorial',
+          header: currentSlide.scriptTitle || currentSlide.tag || 'Sección',
+        };
+        const txt = textMap[elKey] || 'Elemento duplicado';
+        newEl = {
+          id: newId,
+          type: 'text',
+          text: txt,
+          fontSize: elKey === 'headline' ? 32 : elKey === 'body' ? 18 : 16,
+          fontWeight: elKey === 'headline' ? 800 : 600,
+          color: theme.ink,
+          bg: elKey === 'pill' || elKey === 'handle' ? theme.accentBg : undefined,
+          x: baseX,
+          y: baseY,
+        };
+      }
+    }
+
+    if (!newEl) return;
+    updateCurrentSlide({
+      customElements: [...(currentSlide.customElements || []), newEl],
+    });
+    setSelectedEl(newId);
+    setStatusMsg('Elemento duplicado');
+    setTimeout(() => setStatusMsg(''), 1800);
+  };
+
+  const handleTransformElement = (elKey, patch) => {
+    if (!elKey || !currentSlide) return;
+    const prevTr = currentSlide.transforms?.[elKey] || {};
+    updateCurrentSlide({
+      transforms: {
+        ...(currentSlide.transforms || {}),
+        [elKey]: { ...prevTr, ...patch },
+      },
+    });
+  };
+
+  const handleStyleElement = (elKey, patch) => {
+    if (!elKey || !currentSlide) return;
+    const isCustom = (currentSlide.customElements || []).some((el) => el.id === elKey);
+    if (isCustom) {
+      updateCurrentSlide({
+        customElements: (currentSlide.customElements || []).map((el) =>
+          el.id === elKey ? { ...el, ...patch } : el
+        ),
+      });
+    } else {
+      const prevStyle = currentSlide.elementStyles?.[elKey] || {};
+      updateCurrentSlide({
+        elementStyles: {
+          ...(currentSlide.elementStyles || {}),
+          [elKey]: { ...prevStyle, ...patch },
+        },
+      });
+    }
+  };
+
+  const handleResetElement = (elKey) => {
+    if (!elKey || !currentSlide) return;
+    const nextPos = { ...(currentSlide.positions || {}) };
+    delete nextPos[elKey];
+    const nextTr = { ...(currentSlide.transforms || {}) };
+    delete nextTr[elKey];
+    const nextStyles = { ...(currentSlide.elementStyles || {}) };
+    delete nextStyles[elKey];
+    updateCurrentSlide({ positions: nextPos, transforms: nextTr, elementStyles: nextStyles });
+  };
+
+  const handleAddTextElement = () => {
+    const id = `el-${Date.now()}`;
+    const newEl = {
+      id,
+      type: 'text',
+      text: 'Doble clic para editar',
+      fontSize: 26,
+      fontWeight: 700,
+      color: theme.ink,
+      x: 110,
+      y: 260,
+    };
+    updateCurrentSlide({ customElements: [...(currentSlide.customElements || []), newEl] });
+    setSelectedEl(id);
+  };
+
+  const handleAddPhotoElement = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      if (!ev.target?.result) return;
+      const id = `el-${Date.now()}`;
+      const newEl = {
+        id,
+        type: 'photo',
+        src: ev.target.result,
+        width: 210,
+        height: 250,
+        borderRadius: 14,
+        x: 150,
+        y: 200,
+      };
+      updateCurrentSlide({ customElements: [...(currentSlide.customElements || []), newEl] });
+      setSelectedEl(id);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddStickerElement = (kind, label) => {
+    const id = `el-${Date.now()}`;
+    const newEl = {
+      id,
+      type: 'sticker',
+      kind,
+      label,
+      color: kind === 'star' ? '#F5C7D8' : '#64B5E8',
+      x: 200,
+      y: 260,
+    };
+    updateCurrentSlide({ customElements: [...(currentSlide.customElements || []), newEl] });
+    setSelectedEl(id);
+  };
+
+  const handleRestoreHiddenElements = () => {
+    updateCurrentSlide({ hiddenElements: {} });
+    setStatusMsg('Elementos restaurados');
+    setTimeout(() => setStatusMsg(''), 1800);
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (!selectedEl) return;
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        handleDeleteElement(selectedEl);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        handleDuplicateElement(selectedEl);
+      } else if (e.key === 'Escape') {
+        setSelectedEl(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const applyHandleToAll = (newHandle) => {
     setSlides((prev) => prev.map((s) => ({ ...s, handle: newHandle })));
@@ -651,6 +852,226 @@ export default function App() {
             )}
           </div>
 
+          {/* Canva Contextual Toolbar & Add Elements Bar */}
+          <div
+            className="canva-toolbar-bar"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+              padding: '6px 10px',
+              marginBottom: '10px',
+              borderRadius: '999px',
+              backgroundColor: 'rgba(255,255,255,0.92)',
+              border: '1px solid rgba(28, 25, 23, 0.1)',
+              boxShadow: '0 4px 16px rgba(0,0,0,0.06)',
+              maxWidth: '100%',
+            }}
+          >
+            {selectedEl ? (
+              <>
+                <span style={{ fontSize: '11px', fontWeight: 700, color: '#7C3AED', padding: '0 4px' }}>
+                  Editando elemento
+                </span>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 8px', fontSize: '11.5px' }}
+                  onClick={() => handleDuplicateElement(selectedEl)}
+                  title="Duplicar (Ctrl+D)"
+                >
+                  <Copy size={13} /> Duplicar
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 8px', fontSize: '11.5px', color: '#DC2626' }}
+                  onClick={() => handleDeleteElement(selectedEl)}
+                  title="Eliminar (Supr)"
+                >
+                  <Trash2 size={13} /> Eliminar
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      zIndex: (currentSlide.transforms?.[selectedEl]?.zIndex ?? 10) + 1,
+                    })
+                  }
+                  title="Traer adelante"
+                >
+                  <ArrowUp size={13} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      zIndex: Math.max(0, (currentSlide.transforms?.[selectedEl]?.zIndex ?? 10) - 1),
+                    })
+                  }
+                  title="Enviar atrás"
+                >
+                  <ArrowDown size={13} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      scale: Math.max(0.35, Number(((currentSlide.transforms?.[selectedEl]?.scale ?? 1) - 0.1).toFixed(2))),
+                    })
+                  }
+                  title="Reducir tamaño"
+                >
+                  A-
+                </button>
+                <span style={{ fontSize: '11px', fontWeight: 700, minWidth: '34px', textAlign: 'center' }}>
+                  {Math.round((currentSlide.transforms?.[selectedEl]?.scale ?? 1) * 100)}%
+                </span>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      scale: Math.min(2.6, Number(((currentSlide.transforms?.[selectedEl]?.scale ?? 1) + 0.1).toFixed(2))),
+                    })
+                  }
+                  title="Aumentar tamaño"
+                >
+                  A+
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      rotate: (currentSlide.transforms?.[selectedEl]?.rotate ?? 0) - 15,
+                    })
+                  }
+                  title="Rotar -15°"
+                >
+                  <RotateCcw size={13} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11.5px' }}
+                  onClick={() =>
+                    handleTransformElement(selectedEl, {
+                      rotate: (currentSlide.transforms?.[selectedEl]?.rotate ?? 0) + 15,
+                    })
+                  }
+                  title="Rotar +15°"
+                >
+                  <RotateCw size={13} />
+                </button>
+                <label
+                  title="Cambiar color"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer', padding: '0 4px' }}
+                >
+                  <input
+                    type="color"
+                    value={
+                      currentSlide.elementStyles?.[selectedEl]?.color ||
+                      (currentSlide.customElements || []).find((el) => el.id === selectedEl)?.color ||
+                      theme.ink
+                    }
+                    onChange={(e) => handleStyleElement(selectedEl, { color: e.target.value })}
+                    style={{ width: '20px', height: '20px', border: 'none', background: 'none', cursor: 'pointer', padding: 0 }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11px' }}
+                  onClick={() => handleResetElement(selectedEl)}
+                  title="Restablecer posición y tamaño"
+                >
+                  Reset
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 7px', fontSize: '11px' }}
+                  onClick={() => setSelectedEl(null)}
+                  title="Deseleccionar"
+                >
+                  <X size={13} />
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '11.5px' }}
+                  onClick={handleAddTextElement}
+                >
+                  <Type size={13} /> + Texto
+                </button>
+                <label
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '11.5px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                >
+                  <ImagePlus size={13} /> + Foto
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => {
+                      if (e.target.files?.[0]) handleAddPhotoElement(e.target.files[0]);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '11.5px' }}
+                  onClick={() => handleAddStickerElement('star', '★')}
+                >
+                  <Sparkles size={13} /> + Estrella
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '11.5px' }}
+                  onClick={() => handleAddStickerElement('emoji', '💋')}
+                >
+                  💋 + Beso
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '4px 9px', fontSize: '11.5px' }}
+                  onClick={() => handleAddStickerElement('emoji', '🎀')}
+                >
+                  🎀 + Moño
+                </button>
+                {Object.keys(currentSlide.hiddenElements || {}).some((k) => currentSlide.hiddenElements[k]) && (
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    style={{ padding: '4px 9px', fontSize: '11.5px', color: '#7C3AED' }}
+                    onClick={handleRestoreHiddenElements}
+                  >
+                    <Eye size={13} /> Restaurar ocultos
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
           {igPreview ? (
             <div className="ig-frame-shell">
               <div className="ig-frame-header">
@@ -673,6 +1094,8 @@ export default function App() {
                   selectedEl={selectedEl}
                   onSelectEl={setSelectedEl}
                   onUpdateSlide={updateCurrentSlide}
+                  onDuplicateEl={handleDuplicateElement}
+                  onDeleteEl={handleDeleteElement}
                   animFrame={animFrame}
                 />
               </div>
@@ -687,6 +1110,8 @@ export default function App() {
                 selectedEl={selectedEl}
                 onSelectEl={setSelectedEl}
                 onUpdateSlide={updateCurrentSlide}
+                onDuplicateEl={handleDuplicateElement}
+                onDeleteEl={handleDeleteElement}
                 animFrame={animFrame}
               />
             </div>
@@ -1327,6 +1752,10 @@ export default function App() {
                   <option value="folder-favorites">Carpeta Favoritos</option>
                   <option value="split-editorial">Split Editorial Crema</option>
                   <option value="ios-moodboard">iOS Selection Grid</option>
+                  <option value="calendar-favs">Calendario Scrapbook</option>
+                  <option value="coquette-cam">Coquette Digicam</option>
+                  <option value="butter-sticker">Sticker Mantequilla</option>
+                  <option value="ios-stories">iOS Stories Selection</option>
                   <option value="collage">Collage Pinterest (Recortes + Estrellita)</option>
                 </select>
               </div>
