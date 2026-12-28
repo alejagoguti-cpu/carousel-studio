@@ -297,6 +297,8 @@ select {
   background: var(--ui-accent-soft);
   padding: 2px 7px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .slide-thumb-actions {
@@ -811,7 +813,7 @@ select {
   }
 
   .slide-thumb-card {
-    width: 210px;
+    width: 245px;
     flex-shrink: 0;
     padding: 8px;
   }
