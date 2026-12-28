@@ -2683,9 +2683,9 @@ export default function App() {
                       setActiveIndex(0);
                       setSelectedEl(null);
                       setShowReelWizard(false);
-                      setIsPlayingReel(true);
-                      setStatusMsg('🎬 Reel animado generado — reproduciendo vista previa');
-                      setTimeout(() => setStatusMsg(''), 2800);
+                      setIsPlayingReel(false);
+                      setStatusMsg('🎬 Reel generado — presiona Play ▶ para reproducir');
+                      setTimeout(() => setStatusMsg(''), 3200);
                     }}
                   >
                     <Sparkles size={14} style={{ flexShrink: 0 }} />
