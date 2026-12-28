@@ -873,9 +873,63 @@ export default function App() {
           >
             {selectedEl ? (
               <>
-                <span style={{ fontSize: '11px', fontWeight: 700, color: '#7C3AED', padding: '0 4px' }}>
-                  Editando elemento
-                </span>
+                {(() => {
+                  const customTextEl = (currentSlide.customElements || []).find(
+                    (el) => el.id === selectedEl && el.type === 'text'
+                  );
+                  const builtInFieldMap = {
+                    tag: 'tag',
+                    headline: currentSlide.headline !== undefined ? 'headline' : 'title',
+                    body: currentSlide.body !== undefined ? 'body' : 'subtext',
+                    handle: 'handle',
+                    pill: currentSlide.pillLabel !== undefined ? 'pillLabel' : 'pill',
+                    caption: 'caption',
+                  };
+                  const field = builtInFieldMap[selectedEl];
+                  const val = customTextEl
+                    ? customTextEl.text || ''
+                    : field
+                      ? currentSlide[field] ?? (selectedEl === 'tag' ? 'Makeup Notes' : '')
+                      : null;
+
+                  if (val === null) {
+                    return (
+                      <span style={{ fontSize: '11px', fontWeight: 700, color: '#7C3AED', padding: '0 4px' }}>
+                        Editando elemento
+                      </span>
+                    );
+                  }
+                  return (
+                    <input
+                      type="text"
+                      value={val}
+                      placeholder="Editar texto..."
+                      onChange={(e) => {
+                        const nextVal = e.target.value;
+                        if (customTextEl) {
+                          updateCurrentSlide({
+                            customElements: (currentSlide.customElements || []).map((el) =>
+                              el.id === selectedEl ? { ...el, text: nextVal } : el
+                            ),
+                          });
+                        } else if (field) {
+                          updateCurrentSlide({ [field]: nextVal });
+                        }
+                      }}
+                      style={{
+                        border: '1.5px solid #7C3AED',
+                        borderRadius: '999px',
+                        padding: '3px 10px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        maxWidth: '170px',
+                        outline: 'none',
+                        backgroundColor: '#FFFFFF',
+                        color: '#1E1E1E',
+                      }}
+                    />
+                  );
+                })()}
                 <button
                   type="button"
                   className="btn-ghost"

@@ -709,9 +709,7 @@ export function renderThemeSpecificSlide({
               </InlineText>
             </CanvaBox>
 
-            <CanvaBox
-              elementKey="headline"
-              {...boxProps}
+            <div
               style={{
                 width: '100%',
                 backgroundColor: '#F4F4F4',
@@ -722,64 +720,70 @@ export function renderThemeSpecificSlide({
                 position: 'relative',
               }}
             >
-              <InlineText value={slide.tag || 'Makeup Notes'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
-                <div style={{ fontSize: '11px', fontWeight: 700, color: '#8E8E93', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  {slide.tag || slide.scriptTitle || 'Makeup Notes'}
-                </div>
-              </InlineText>
+              <CanvaBox elementKey="tag" {...boxProps} style={{ display: 'inline-block', marginBottom: '6px' }}>
+                <InlineText value={slide.tag || 'Makeup Notes'} field="tag" editable={editable} onUpdateSlide={onUpdateSlide}>
+                  <div style={{ fontSize: '11px', fontWeight: 700, color: '#8E8E93', textTransform: 'uppercase' }}>
+                    {slide.tag || slide.scriptTitle || 'Makeup Notes'}
+                  </div>
+                </InlineText>
+              </CanvaBox>
               {slide.template === 'comparison' ? (
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '4px' }}>
                   {[
-                    { src: slide.image1 || './images/alejita-1.jpg', lbl: slide.label1 || 'Frame A' },
-                    { src: slide.image2 || './images/alejita-3.jpg', lbl: slide.label2 || 'Frame B' },
-                  ].map((item, idx) => (
-                    <div key={idx} style={{ border: '1.5px solid #2E9BF0', borderRadius: '10px', padding: '5px', background: '#FFFFFF', position: 'relative' }}>
-                      <img src={item.src} alt="" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '6px' }} />
+                    { key: 'photo1', src: slide.image1 || './images/alejita-1.jpg', lbl: slide.label1 || 'Frame A' },
+                    { key: 'photo2', src: slide.image2 || './images/alejita-3.jpg', lbl: slide.label2 || 'Frame B' },
+                  ].map((item) => (
+                    <CanvaBox key={item.key} elementKey={item.key} {...boxProps} style={{ border: '1.5px solid #2E9BF0', borderRadius: '10px', padding: '5px', background: '#FFFFFF', position: 'relative' }}>
+                      <img src={item.src} alt="" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '6px', pointerEvents: 'none' }} />
                       <div style={{ marginTop: '4px', fontSize: '11.5px', fontWeight: 700, color: '#2E9BF0', textAlign: 'center' }}>
                         {item.lbl}
                       </div>
-                    </div>
+                    </CanvaBox>
                   ))}
                 </div>
               ) : slide.template === 'quote' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
+                <CanvaBox elementKey="bullets" {...boxProps} style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
                   {(slide.bullets && slide.bullets.length > 0 ? slide.bullets : ['Tip 1', 'Tip 2', 'Tip 3']).map((item, idx) => (
                     <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '10px', background: '#FFFFFF', borderRadius: '10px', padding: '9px 12px', borderLeft: '3px solid #2E9BF0' }}>
                       <span style={{ fontSize: '12px', fontWeight: 800, color: '#2E9BF0' }}>0{idx + 1}</span>
                       <span style={{ fontSize: `${Math.round(14 * fontScale)}px`, fontWeight: 600, color: '#1E1E1E' }}>{item}</span>
                     </div>
                   ))}
-                </div>
+                </CanvaBox>
               ) : slide.template === 'diagram' ? (
-                <div style={{ marginTop: '6px', background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1.5px solid #2E9BF0' }}>
+                <CanvaBox elementKey="diagram" {...boxProps} style={{ marginTop: '6px', background: '#FFFFFF', borderRadius: '10px', padding: '6px', border: '1.5px solid #2E9BF0' }}>
                   <LightingDiagramSVG ink="#1E1E1E" accentBg="#EAF1F8" accentInk="#2E9BF0" secondary="#F8D44C" />
-                </div>
+                </CanvaBox>
               ) : (
                 <>
-                  <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                    <h2
-                      style={{
-                        margin: 0,
-                        fontSize: `${Math.round(30 * fontScale)}px`,
-                        fontWeight: 800,
-                        lineHeight: 1.08,
-                        letterSpacing: '-0.03em',
-                        color: '#1E1E1E',
-                      }}
-                    >
-                      {headlineText}
-                    </h2>
-                  </InlineText>
-                  {subText && (
-                    <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
-                      <p style={{ margin: '10px 0 0', fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
-                        {subText}
-                      </p>
+                  <CanvaBox elementKey="headline" {...boxProps}>
+                    <InlineText value={headlineText} field={headlineField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                      <h2
+                        style={{
+                          margin: 0,
+                          fontSize: `${Math.round(30 * fontScale)}px`,
+                          fontWeight: 800,
+                          lineHeight: 1.08,
+                          letterSpacing: '-0.03em',
+                          color: '#1E1E1E',
+                        }}
+                      >
+                        {headlineText}
+                      </h2>
                     </InlineText>
+                  </CanvaBox>
+                  {subText && (
+                    <CanvaBox elementKey="body" {...boxProps} style={{ marginTop: '10px' }}>
+                      <InlineText value={subText} field={subField} editable={editable} multiline onUpdateSlide={onUpdateSlide}>
+                        <p style={{ margin: 0, fontSize: `${Math.round(15 * fontScale)}px`, color: '#4A4A4F', lineHeight: 1.4 }}>
+                          {subText}
+                        </p>
+                      </InlineText>
+                    </CanvaBox>
                   )}
                 </>
               )}
-            </CanvaBox>
+            </div>
           </div>
 
           <CanvaBox
