@@ -1,5 +1,5 @@
 import React from 'react';
-import { LightingDiagramSVG, StarburstBackdrop } from './Stickers';
+import { LightingDiagramSVG, PinkStarDoodle, StarburstBackdrop } from './Stickers';
 
 export function renderThemeSpecificSlide({
   theme,
@@ -32,6 +32,10 @@ export function renderThemeSpecificSlide({
       : 'body';
   const handle = slide.handle || '@alejita_makeup';
   const photo = slide.image1 || './images/alejita-2.jpg';
+  const photo2 = slide.image2 || './images/alejita-3.jpg';
+  const isComparison = slide.template === 'comparison';
+  const isQuote = slide.template === 'quote';
+  const isDiagram = slide.template === 'diagram';
 
   switch (theme.id) {
     // 1. Apple Notes Beauty (https://pin.it/6R03Kw69A)

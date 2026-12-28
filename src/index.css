@@ -935,4 +935,33 @@ select {
   .template-grid {
     grid-template-columns: 1fr 1fr;
   }
+
+  .modal-card {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+    max-height: 85vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .theme-swatch-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    max-height: 50vh !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .theme-card {
+    min-height: 56px;
+    padding: 10px;
+    touch-action: manipulation;
+  }
+
+  .canva-toolbar-bar {
+    border-radius: 14px !important;
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
 }

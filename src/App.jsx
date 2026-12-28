@@ -1551,7 +1551,14 @@ export default function App() {
                         key={preset.id}
                         type="button"
                         className={`theme-card ${theme.id === preset.id ? 'active' : ''}`}
-                        onClick={() => setTheme(preset)}
+                        onClick={() => {
+                          setTheme(preset);
+                          setStatusMsg(`Estilo "${preset.name}" aplicado`);
+                          setTimeout(() => setStatusMsg(''), 2000);
+                          if (viewportWidth <= 860) {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }
+                        }}
                       >
                         <div className="swatch-dots">
                           <span className="swatch-dot" style={{ background: preset.bg }} />
