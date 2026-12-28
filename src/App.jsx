@@ -1271,6 +1271,11 @@ export default function App() {
                 >
                   <option value="collage">Collage Pinterest (Recortes + Estrellita)</option>
                   <option value="y2k-pink">Y2K Scrapbook Pink</option>
+                  <option value="forest-zine">Zine Verde &amp; Rosa (Papel arrugado)</option>
+                  <option value="figma-social">Figma Social UI (Azul &amp; Stickers)</option>
+                  <option value="ios-moodboard">iOS Selection Grid (Editorial Serif)</option>
+                  <option value="swiss-cobalt">Swiss Catálogo Azul (Grilla)</option>
+                  <option value="green-planner">Planner Verde &amp; Hot Pink</option>
                   <option value="editorial-cream">Editorial Crema</option>
                   <option value="matcha-notes">Matcha Notes</option>
                 </select>

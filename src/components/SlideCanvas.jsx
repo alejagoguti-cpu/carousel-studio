@@ -358,6 +358,12 @@ export default function SlideCanvas({
     width: '540px',
     height: '675px',
     backgroundColor: theme.bg,
+    ...(theme.gridBg
+      ? {
+          backgroundImage: `linear-gradient(to right, ${theme.gridBg} 1px, transparent 1px), linear-gradient(to bottom, ${theme.gridBg} 1px, transparent 1px)`,
+          backgroundSize: '24px 24px',
+        }
+      : {}),
     color: theme.ink,
     fontFamily: theme.headingFont,
     position: 'relative',
@@ -1021,7 +1027,7 @@ export default function SlideCanvas({
                   >
                     {idx + 1}
                   </span>
-                  <span style={{ fontSize: `${Math.round(17 * fontScale)}px`, fontWeight: 600, lineHeight: 1.35 }}>{item}</span>
+                  <span style={{ fontSize: `${Math.round(17 * fontScale)}px`, fontWeight: 600, lineHeight: 1.35, color: '#1C1C1C' }}>{item}</span>
                 </div>
               ))}
             </CanvaBox>
