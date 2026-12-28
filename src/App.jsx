@@ -90,6 +90,7 @@ export default function App() {
   const [reelAudioName, setReelAudioName] = useState('');
   const [reelPaceMs, setReelPaceMs] = useState(1100);
   const [reelVoicePreset, setReelVoicePreset] = useState('sweet');
+  const [isRecordingVoice, setIsRecordingVoice] = useState(false);
   const [showRedesignModal, setShowRedesignModal] = useState(false);
   const [topicInput, setTopicInput] = useState('');
   const [topicFormat, setTopicFormat] = useState('4:5');
@@ -105,6 +106,7 @@ export default function App() {
   const exportRefs = useRef([]);
   const exportRefsB = useRef([]);
   const reelAudioRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
   const animRefA = useRef(null);
   const animRefB = useRef(null);
 
@@ -2285,44 +2287,44 @@ export default function App() {
                           onClick={() => {
                             setReelVoicePreset(vp.id);
                             if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-                              setStatusMsg('Tu navegador no soporta voz automática; sube un .mp3 abajo');
+                              setStatusMsg('Tu navegador no soporta voz automática; graba tu voz o sube un .mp3');
                               setTimeout(() => setStatusMsg(''), 2800);
                               return;
                             }
                             const synth = window.speechSynthesis;
-                            const speakNow = () => {
-                              const allVoices = synth.getVoices() || [];
-                              const esVoices = allVoices.filter((v) =>
-                                (v.lang || '').toLowerCase().startsWith('es')
-                              );
-                              const chosenVoice =
-                                esVoices[vp.voiceIdx % Math.max(1, esVoices.length)] ||
-                                allVoices[0] ||
-                                null;
-                              const utter = new SpeechSynthesisUtterance(
-                                reelScript.voiceoverFull || 'Hola, soy Alejandra Gómez.'
-                              );
-                              if (chosenVoice) {
-                                utter.voice = chosenVoice;
-                                utter.lang = chosenVoice.lang;
-                              } else {
-                                utter.lang = 'es-ES';
-                              }
-                              utter.pitch = vp.pitch;
-                              utter.rate = vp.rate;
-                              utter.volume = 1;
-                              utter.onstart = () => setStatusMsg(`🔊 Reproduciendo: ${vp.name}`);
-                              utter.onend = () => setStatusMsg('');
-                              utter.onerror = () => {
-                                setStatusMsg('Activa el volumen del celular o sube tu audio .mp3');
-                                setTimeout(() => setStatusMsg(''), 2600);
-                              };
-                              window.__reelUtterance = utter;
-                              synth.resume();
-                              synth.speak(utter);
+                            if (synth.speaking || synth.pending) {
+                              synth.cancel();
+                            }
+                            const allVoices = synth.getVoices() || [];
+                            const esVoices = allVoices.filter((v) =>
+                              (v.lang || '').toLowerCase().startsWith('es')
+                            );
+                            const chosenVoice =
+                              esVoices[vp.voiceIdx % Math.max(1, esVoices.length)] ||
+                              allVoices[0] ||
+                              null;
+                            const utter = new SpeechSynthesisUtterance(
+                              reelScript.voiceoverFull || 'Hola, soy Alejandra Gómez.'
+                            );
+                            if (chosenVoice) {
+                              utter.voice = chosenVoice;
+                              utter.lang = chosenVoice.lang;
+                            } else {
+                              utter.lang = 'es-ES';
+                            }
+                            utter.pitch = vp.pitch;
+                            utter.rate = vp.rate;
+                            utter.volume = 1;
+                            utter.onstart = () => setStatusMsg(`🔊 Reproduciendo: ${vp.name}`);
+                            utter.onend = () => setStatusMsg('');
+                            utter.onerror = () => {
+                              setStatusMsg('Si no suena, usa "Grabar mi voz" o sube un .mp3 abajo');
+                              setTimeout(() => setStatusMsg(''), 3000);
                             };
-                            synth.cancel();
-                            setTimeout(speakNow, 60);
+                            window.__reelUtterance = utter;
+                            synth.resume();
+                            // Synchronous call inside user gesture for iOS Safari / Android Chrome
+                            synth.speak(utter);
                           }}
                         >
                           🔊 Escuchar esta voz
@@ -2332,14 +2334,52 @@ export default function App() {
                   })}
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                   <button
                     type="button"
                     className="btn"
                     style={{ fontSize: '12px', height: '32px' }}
                     onClick={() => window.speechSynthesis?.cancel()}
                   >
-                    ⏹ Detener voz
+                    ⏹ Detener
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${isRecordingVoice ? 'btn-primary' : 'btn-soft'}`}
+                    style={{ fontSize: '12px', height: '32px' }}
+                    onClick={async () => {
+                      if (isRecordingVoice && mediaRecorderRef.current) {
+                        mediaRecorderRef.current.stop();
+                        setIsRecordingVoice(false);
+                        return;
+                      }
+                      try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        const rec = new MediaRecorder(stream);
+                        const chunks = [];
+                        rec.ondataavailable = (e) => {
+                          if (e.data && e.data.size > 0) chunks.push(e.data);
+                        };
+                        rec.onstop = () => {
+                          stream.getTracks().forEach((t) => t.stop());
+                          const blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+                          if (reelAudioUrl) URL.revokeObjectURL(reelAudioUrl);
+                          const url = URL.createObjectURL(blob);
+                          setReelAudioUrl(url);
+                          setReelAudioName('Mi voz grabada 🎙️');
+                          setStatusMsg('🎙️ Voz grabada y lista para el Reel');
+                          setTimeout(() => setStatusMsg(''), 2400);
+                        };
+                        mediaRecorderRef.current = rec;
+                        rec.start();
+                        setIsRecordingVoice(true);
+                      } catch {
+                        setStatusMsg('Permite el micrófono o sube un archivo .mp3');
+                        setTimeout(() => setStatusMsg(''), 2600);
+                      }
+                    }}
+                  >
+                    {isRecordingVoice ? '⏹ Guardar grabación' : '🎙️ Grabar mi voz'}
                   </button>
                   <label className="btn" style={{ fontSize: '12px', height: '32px', cursor: 'pointer', flex: 1 }}>
                     <input
@@ -2354,9 +2394,15 @@ export default function App() {
                         setReelAudioName(file.name);
                       }}
                     />
-                    {reelAudioName ? `🎧 ${reelAudioName}` : '🎵 Subir música/audio (.mp3)'}
+                    {reelAudioName ? `🎧 ${reelAudioName}` : '🎵 Subir .mp3'}
                   </label>
                 </div>
+
+                {reelAudioUrl && (
+                  <div style={{ marginBottom: '12px' }}>
+                    <audio controls src={reelAudioUrl} style={{ width: '100%', height: '36px' }} />
+                  </div>
+                )}
 
                 <div className="form-group">
                   <label className="form-label">⚡ Ritmo de cortes</label>
@@ -2395,100 +2441,184 @@ export default function App() {
               </div>
             )}
 
-            {/* STEP 3: STORYBOARD */}
-            {reelStep === 3 && reelScript && (
-              <div>
-                <p style={{ margin: '0 0 10px', fontSize: '12px', color: 'var(--ui-text-muted)' }}>
-                  Paso 3: Revisa o edita el texto y el recorte de cada escena del Storyboard:
-                </p>
-                <div style={{ maxHeight: '44vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px', paddingRight: '4px', marginBottom: '14px' }}>
-                  {reelScript.scenes.map((sc, idx) => (
-                    <div
-                      key={sc.id}
-                      style={{
-                        border: '1px solid var(--ui-border)',
-                        borderRadius: '12px',
-                        padding: '10px 12px',
-                        backgroundColor: '#FAF8F6',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px',
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--ui-accent)' }}>
-                          {sc.label}
-                        </span>
-                        <select
-                          className="form-select"
-                          style={{ width: 'auto', fontSize: '11.5px', padding: '3px 8px' }}
-                          value={sc.sceneBg}
-                          onChange={(e) => {
-                            const nextScenes = reelScript.scenes.map((item, i) =>
-                              i === idx ? { ...item, sceneBg: e.target.value } : item
-                            );
-                            setReelScript({ ...reelScript, scenes: nextScenes });
+            {/* STEP 3: STORYBOARD VISUAL EN IMÁGENES */}
+            {reelStep === 3 && reelScript && (() => {
+              const sbTheme =
+                THEME_PRESETS.find((t) => t.id === topicStyle) ||
+                THEME_PRESETS.find((t) => t.id === 'reel-scrapbook') ||
+                THEME_PRESETS[0];
+              const bodyOptions = [
+                { val: './images/reel/body-sit-beige.png', label: 'Sentada beige + jeans' },
+                { val: './images/reel/body-stand-blue.png', label: 'Camisa azul + jean negro' },
+                { val: './images/reel/body-jump-blue.png', label: 'Saltando camisa azul' },
+                { val: './images/reel/body-stand-beige.png', label: 'De pie camiseta beige' },
+                { val: './images/reel/body-sit-stripes.png', label: 'Sentada rayas azules' },
+                { val: './images/reel/body-jump-stripes.png', label: 'Saltando rayas azules' },
+                { val: './images/reel/body-stand-beige-front.png', label: 'Frente camiseta beige' },
+                { val: './images/reel/body-stand-stripes-front.png', label: 'Frente rayas azules' },
+                { val: './images/reel/body-stand-blue-front.png', label: 'Frente camisa azul' },
+                { val: './images/reel/body-stand-beige-heels.png', label: 'Beige + tacones' },
+              ];
+              const headOptions = [
+                { val: './images/reel/head-smile-big.png', label: 'Sonrisa grande' },
+                { val: './images/reel/head-smirk-1.png', label: 'Mirada pícara' },
+                { val: './images/reel/head-laugh.png', label: 'Risa feliz' },
+                { val: './images/reel/head-calm.png', label: 'Sonrisa suave' },
+                { val: './images/reel/head-sideeye.png', label: 'Side-eye' },
+                { val: './images/reel/head-grin.png', label: 'Sonrisa traviesa' },
+                { val: './images/reel/head-smile-soft.png', label: 'Tierna' },
+                { val: './images/reel/head-look-down.png', label: 'Mirando abajo' },
+                { val: './images/reel/head-smirk-2.png', label: 'Cómplice' },
+                { val: './images/reel/head-sweet.png', label: 'Dulce' },
+              ];
+
+              return (
+                <div>
+                  <p style={{ margin: '0 0 10px', fontSize: '12px', color: 'var(--ui-text-muted)' }}>
+                    Paso 3: Storyboard visual — edita cada escena y mira su imagen al instante:
+                  </p>
+                  <div style={{ maxHeight: '48vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '12px', paddingRight: '4px', marginBottom: '14px' }}>
+                    {reelScript.scenes.map((sc, idx) => {
+                      const previewSlide = {
+                        id: sc.id,
+                        template: sc.template || 'cover',
+                        animated: true,
+                        sceneBg: sc.sceneBg || 'stripes',
+                        headline: sc.headline,
+                        scriptTitle: sc.scriptTitle,
+                        tag: sc.label,
+                        pillLabel: sc.pillLabel,
+                        body: sc.body || sc.voiceover,
+                        bullets: sc.bullets || [],
+                        handle: currentSlide?.handle || '@alejita_makeup',
+                        reelBody: sc.reelBody || bodyOptions[idx % bodyOptions.length].val,
+                        reelHead: sc.reelHead || headOptions[idx % headOptions.length].val,
+                        image1: topicImages[idx % Math.max(1, topicImages.length)] || './images/alejita-2.jpg',
+                      };
+                      const updateScene = (patch) => {
+                        const nextScenes = reelScript.scenes.map((item, i) =>
+                          i === idx ? { ...item, ...patch } : item
+                        );
+                        setReelScript({
+                          ...reelScript,
+                          scenes: nextScenes,
+                          voiceoverFull: nextScenes.map((x) => x.voiceover).join(' '),
+                        });
+                      };
+
+                      return (
+                        <div
+                          key={sc.id}
+                          style={{
+                            border: '1px solid var(--ui-border)',
+                            borderRadius: '14px',
+                            padding: '10px',
+                            backgroundColor: '#FAF8F6',
+                            display: 'flex',
+                            gap: '10px',
+                            alignItems: 'flex-start',
                           }}
                         >
-                          <option value="stripes">Rayas Azul &amp; Blanco</option>
-                          <option value="navy-kraft">Papel Kraft + Megáfono</option>
-                          <option value="navy-bubble">Grilla Azul + Burbuja</option>
-                          <option value="crimson-note">Nota con Cinta + Vinotinto</option>
-                          <option value="lamp-spotlight">Lámpara + Spotlight</option>
-                          <option value="emerald-grid">Tapete Verde Esmeralda</option>
-                          <option value="navy-stars">Azul Marino + Estrellas</option>
-                          <option value="gingham">Gingham Pastel</option>
-                        </select>
-                      </div>
-                      <input
-                        type="text"
-                        className="form-input"
-                        style={{ fontSize: '12.5px', padding: '6px 8px', fontWeight: 700 }}
-                        value={sc.headline}
-                        placeholder="Texto principal en pantalla"
-                        onChange={(e) => {
-                          const nextScenes = reelScript.scenes.map((item, i) =>
-                            i === idx ? { ...item, headline: e.target.value } : item
-                          );
-                          setReelScript({ ...reelScript, scenes: nextScenes });
-                        }}
-                      />
-                      <input
-                        type="text"
-                        className="form-input"
-                        style={{ fontSize: '12px', padding: '5px 8px' }}
-                        value={sc.voiceover}
-                        placeholder="Voz en off / guion de esta escena"
-                        onChange={(e) => {
-                          const nextScenes = reelScript.scenes.map((item, i) =>
-                            i === idx ? { ...item, voiceover: e.target.value } : item
-                          );
-                          setReelScript({
-                            ...reelScript,
-                            scenes: nextScenes,
-                            voiceoverFull: nextScenes.map((x) => x.voiceover).join(' '),
-                          });
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
+                          {/* Live Mini Visual Storyboard Frame */}
+                          <div style={{ flexShrink: 0, borderRadius: '10px', overflow: 'hidden', border: '1.5px solid var(--ui-border-strong)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
+                            <SlideCanvas
+                              slide={previewSlide}
+                              theme={sbTheme}
+                              scale={0.22}
+                              aspect="9:16"
+                            />
+                          </div>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="button" className="btn" onClick={() => setReelStep(2)}>
-                    ← Tipos de Voz
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    style={{ flex: 1, height: '40px' }}
-                    onClick={() => setReelStep(4)}
-                  >
-                    3. Ir a Animación →
-                  </button>
+                          {/* Editable Scene Controls */}
+                          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                              <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--ui-accent)' }}>
+                                {sc.label}
+                              </span>
+                            </div>
+                            <select
+                              className="form-select"
+                              style={{ fontSize: '11.5px', padding: '4px 6px' }}
+                              value={sc.sceneBg}
+                              onChange={(e) => updateScene({ sceneBg: e.target.value })}
+                            >
+                              <option value="stripes">Fondo: Rayas Azul &amp; Blanco</option>
+                              <option value="navy-kraft">Fondo: Papel Kraft + Megáfono</option>
+                              <option value="navy-bubble">Fondo: Grilla Azul + Burbuja</option>
+                              <option value="crimson-note">Fondo: Nota + Vinotinto</option>
+                              <option value="lamp-spotlight">Fondo: Lámpara Spotlight</option>
+                              <option value="emerald-grid">Fondo: Tapete Esmeralda</option>
+                              <option value="navy-stars">Fondo: Marino + Estrellas</option>
+                              <option value="gingham">Fondo: Gingham Pastel</option>
+                            </select>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px' }}>
+                              <select
+                                className="form-select"
+                                style={{ fontSize: '11px', padding: '4px 5px' }}
+                                value={previewSlide.reelBody}
+                                onChange={(e) => updateScene({ reelBody: e.target.value })}
+                              >
+                                {bodyOptions.map((o) => (
+                                  <option key={o.val} value={o.val}>{o.label}</option>
+                                ))}
+                              </select>
+                              <select
+                                className="form-select"
+                                style={{ fontSize: '11px', padding: '4px 5px' }}
+                                value={previewSlide.reelHead}
+                                onChange={(e) => updateScene({ reelHead: e.target.value })}
+                              >
+                                {headOptions.map((o) => (
+                                  <option key={o.val} value={o.val}>{o.label}</option>
+                                ))}
+                              </select>
+                            </div>
+                            <input
+                              type="text"
+                              className="form-input"
+                              style={{ fontSize: '12px', padding: '5px 7px', fontWeight: 700 }}
+                              value={sc.headline}
+                              placeholder="Titular"
+                              onChange={(e) => updateScene({ headline: e.target.value })}
+                            />
+                            <input
+                              type="text"
+                              className="form-input"
+                              style={{ fontSize: '11.5px', padding: '5px 7px' }}
+                              value={sc.scriptTitle || ''}
+                              placeholder="Palabra destacada (script)"
+                              onChange={(e) => updateScene({ scriptTitle: e.target.value })}
+                            />
+                            <input
+                              type="text"
+                              className="form-input"
+                              style={{ fontSize: '11px', padding: '4px 7px' }}
+                              value={sc.voiceover}
+                              placeholder="Voz en off"
+                              onChange={(e) => updateScene({ voiceover: e.target.value })}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button type="button" className="btn" onClick={() => setReelStep(2)}>
+                      ← Tipos de Voz
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ flex: 1, height: '40px' }}
+                      onClick={() => setReelStep(4)}
+                    >
+                      3. Ir a Animación →
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* STEP 4: ANIMACIÓN */}
             {reelStep === 4 && reelScript && (
