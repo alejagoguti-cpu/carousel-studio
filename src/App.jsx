@@ -10,6 +10,7 @@ import {
   ImagePlus,
   Plus,
   RotateCcw,
+  Smartphone,
   Sparkles,
   Trash2,
   X,
@@ -22,7 +23,12 @@ import {
   THEME_PRESETS,
   createSlideByTemplate,
 } from './data/presets';
-import { exportAllSlidesZip, exportSingleSlidePng } from './utils/exportSlides';
+import {
+  canShareFiles,
+  exportAllSlidesZip,
+  exportSingleSlidePng,
+  shareAllSlidesAsPhotos,
+} from './utils/exportSlides';
 
 const STORAGE_KEY = 'carousel_studio_v6';
 
@@ -48,6 +54,7 @@ export default function App() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [activeTab, setActiveTab] = useState('content');
   const [previewScale, setPreviewScale] = useState(0.76);
+  const [igPreview, setIgPreview] = useState(false);
   const [viewportWidth, setViewportWidth] = useState(
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
@@ -165,25 +172,56 @@ export default function App() {
   const handleExportCurrent = async () => {
     try {
       setExporting(true);
-      setStatusMsg('Exportando slide PNG...');
+      setStatusMsg('Generando imagen HD (1620×2025 px)...');
       const node = exportRefs.current[activeIndex];
-      await exportSingleSlidePng(node, `carrusel-slide-${activeIndex + 1}.png`);
-      setStatusMsg('Slide descargado (1080×1350px)');
+      const result = await exportSingleSlidePng(
+        node,
+        `carrusel-slide-${activeIndex + 1}.png`,
+        viewportWidth <= 860
+      );
+      if (result === 'shared') {
+        setStatusMsg('Listo: elige "Guardar imagen" para enviarla a Fotos');
+      } else if (result === 'downloaded') {
+        setStatusMsg('Slide descargado en HD (1620×2025 px)');
+      } else {
+        setStatusMsg('');
+      }
     } catch (err) {
       setStatusMsg(err.message || 'Error al exportar');
     } finally {
       setExporting(false);
-      setTimeout(() => setStatusMsg(''), 2800);
+      setTimeout(() => setStatusMsg(''), 3200);
+    }
+  };
+
+  const handleSaveAllToPhotos = async () => {
+    try {
+      setExporting(true);
+      setStatusMsg('Preparando todas las fotos en HD...');
+      const nodes = slides.map((_, idx) => exportRefs.current[idx]);
+      const result = await shareAllSlidesAsPhotos(nodes, 'carrusel-alejita');
+      if (result === 'shared') {
+        setStatusMsg('Toca "Guardar imágenes" para enviarlas a Fotos');
+      } else if (result === 'downloaded') {
+        setStatusMsg(`${slides.length} fotos PNG descargadas en HD`);
+      } else {
+        setStatusMsg('');
+      }
+    } catch (err) {
+      setStatusMsg(err.message || 'Error al exportar fotos');
+    } finally {
+      setExporting(false);
+      setTimeout(() => setStatusMsg(''), 3400);
     }
   };
 
   const handleExportAll = async () => {
     try {
       setExporting(true);
-      setStatusMsg('Generando ZIP con todos los slides...');
+      setStatusMsg('Generando ZIP en HD (1620×2025 px)...');
       const nodes = slides.map((_, idx) => exportRefs.current[idx]);
       await exportAllSlidesZip(nodes, 'carrusel-instagram');
-      setStatusMsg(`${slides.length} slides exportados en ZIP`);
+      setStatusMsg(`${slides.length} slides exportados en ZIP (HD)`);
     } catch (err) {
       setStatusMsg(err.message || 'Error al exportar ZIP');
     } finally {
@@ -215,20 +253,6 @@ export default function App() {
         </div>
 
         <div className="topbar-actions">
-          {statusMsg && (
-            <span
-              style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--ui-accent)',
-                background: 'var(--ui-accent-soft)',
-                padding: '6px 12px',
-                borderRadius: '999px',
-              }}
-            >
-              {statusMsg}
-            </span>
-          )}
           <select
             aria-label="Seleccionar carrusel listo"
             className="btn"
@@ -244,30 +268,42 @@ export default function App() {
           </select>
           <button
             type="button"
-            className="btn"
-            onClick={handleResetTemplate}
-            title="Volver a la plantilla original"
-          >
-            <RotateCcw size={15} />
-            Restablecer
-          </button>
-          <button
-            type="button"
             className="btn btn-soft"
             onClick={handleExportCurrent}
             disabled={exporting}
           >
             <Download size={15} />
-            Exportar Slide
+            PNG
           </button>
+          {viewportWidth <= 860 || canShareFiles(slides.length) ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleSaveAllToPhotos}
+              disabled={exporting}
+            >
+              <ImagePlus size={15} />
+              Guardar Fotos ({slides.length})
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={handleExportAll}
+              disabled={exporting}
+            >
+              <FolderArchive size={15} />
+              Descargar ZIP ({slides.length})
+            </button>
+          )}
           <button
             type="button"
-            className="btn btn-primary"
-            onClick={handleExportAll}
-            disabled={exporting}
+            className="btn btn-icon"
+            onClick={handleResetTemplate}
+            title="Restablecer plantilla original"
+            aria-label="Restablecer"
           >
-            <FolderArchive size={15} />
-            Descargar ZIP ({slides.length})
+            <RotateCcw size={15} />
           </button>
         </div>
       </header>
@@ -278,7 +314,12 @@ export default function App() {
         <aside className="panel-left">
           <div className="panel-header">
             <h2 className="panel-title">Slides ({slides.length})</h2>
-            <button type="button" className="btn btn-soft" style={{ height: '30px', padding: '0 10px' }} onClick={handleAddSlide}>
+            <button
+              type="button"
+              className="btn btn-soft"
+              style={{ height: '30px', padding: '0 10px', fontSize: '12px' }}
+              onClick={handleAddSlide}
+            >
               <Plus size={14} />
               Añadir
             </button>
@@ -294,48 +335,53 @@ export default function App() {
                     className={`slide-thumb-card ${idx === activeIndex ? 'active' : ''}`}
                     onClick={() => setActiveIndex(idx)}
                   >
-                    <div className="slide-thumb-top">
-                      <span className="slide-badge">Slide {idx + 1}</span>
-                      <div className="slide-thumb-actions" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          className="mini-icon-btn"
-                          title="Subir"
-                          disabled={idx === 0}
-                          onClick={() => handleMoveSlide(idx, -1)}
-                        >
-                          <ArrowUp size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          className="mini-icon-btn"
-                          title="Bajar"
-                          disabled={idx === slides.length - 1}
-                          onClick={() => handleMoveSlide(idx, 1)}
-                        >
-                          <ArrowDown size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          className="mini-icon-btn"
-                          title="Duplicar"
-                          onClick={() => handleDuplicateSlide(idx)}
-                        >
-                          <Copy size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          className="mini-icon-btn"
-                          title="Eliminar"
-                          disabled={slides.length <= 1}
-                          onClick={() => handleDeleteSlide(idx)}
-                        >
-                          <Trash2 size={13} />
-                        </button>
-                      </div>
+                    <div className="slide-mini-canvas" aria-hidden="true">
+                      <SlideCanvas slide={s} theme={theme} scale={0.1} />
                     </div>
-                    <div className="slide-thumb-preview">{getSlideSummary(s)}</div>
-                    <div className="slide-thumb-meta">{tpl?.label || s.template}</div>
+                    <div className="slide-thumb-info">
+                      <div className="slide-thumb-top">
+                        <span className="slide-badge">Slide {idx + 1}</span>
+                        <div className="slide-thumb-actions" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className="mini-icon-btn"
+                            title="Subir"
+                            disabled={idx === 0}
+                            onClick={() => handleMoveSlide(idx, -1)}
+                          >
+                            <ArrowUp size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="mini-icon-btn"
+                            title="Bajar"
+                            disabled={idx === slides.length - 1}
+                            onClick={() => handleMoveSlide(idx, 1)}
+                          >
+                            <ArrowDown size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="mini-icon-btn"
+                            title="Duplicar"
+                            onClick={() => handleDuplicateSlide(idx)}
+                          >
+                            <Copy size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            className="mini-icon-btn"
+                            title="Eliminar"
+                            disabled={slides.length <= 1}
+                            onClick={() => handleDeleteSlide(idx)}
+                          >
+                            <Trash2 size={12} />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="slide-thumb-preview">{getSlideSummary(s)}</div>
+                      <div className="slide-thumb-meta">{tpl?.label || s.template}</div>
+                    </div>
                   </div>
                 );
               })}
@@ -370,28 +416,62 @@ export default function App() {
 
             <span style={{ width: '1px', height: '16px', background: 'var(--ui-border)' }} />
 
-            <select
-              aria-label="Zoom de vista previa"
-              value={previewScale}
-              onChange={(e) => setPreviewScale(Number(e.target.value))}
-              style={{
-                border: 'none',
-                background: 'transparent',
-                fontSize: '12px',
-                fontWeight: 600,
-                color: 'var(--ui-text-muted)',
-                cursor: 'pointer',
-              }}
+            <button
+              type="button"
+              className={`ig-toggle-btn ${igPreview ? 'active' : ''}`}
+              onClick={() => setIgPreview((v) => !v)}
+              title="Previsualizar en marco de Instagram"
             >
-              <option value={0.62}>Zoom 62%</option>
-              <option value={0.76}>Zoom 76%</option>
-              <option value={0.9}>Zoom 90%</option>
-            </select>
+              <Smartphone size={13} />
+              Vista IG
+            </button>
+
+            {viewportWidth > 600 && (
+              <>
+                <span style={{ width: '1px', height: '16px', background: 'var(--ui-border)' }} />
+                <select
+                  aria-label="Zoom de vista previa"
+                  value={previewScale}
+                  onChange={(e) => setPreviewScale(Number(e.target.value))}
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    color: 'var(--ui-text-muted)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <option value={0.62}>62%</option>
+                  <option value={0.76}>76%</option>
+                  <option value={0.9}>90%</option>
+                </select>
+              </>
+            )}
           </div>
 
-          <div className="canvas-frame-wrapper">
-            <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
-          </div>
+          {igPreview ? (
+            <div className="ig-frame-shell">
+              <div className="ig-frame-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div className="ig-avatar">AM</div>
+                  <span style={{ fontSize: '12.5px', fontWeight: 700 }}>
+                    {(currentSlide.handle || '@alejita_makeup').replace(/^@/, '')}
+                  </span>
+                </div>
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#8e8e8e' }}>
+                  {activeIndex + 1}/{slides.length}
+                </span>
+              </div>
+              <div className="canvas-frame-wrapper">
+                <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
+              </div>
+            </div>
+          ) : (
+            <div className="canvas-frame-wrapper">
+              <SlideCanvas slide={currentSlide} theme={theme} scale={effectiveScale} />
+            </div>
+          )}
 
           <div className="stage-dots">
             {slides.map((s, idx) => (
@@ -408,28 +488,30 @@ export default function App() {
 
         {/* Right: Inspector */}
         <aside className="panel-right">
-          <div className="tabs-row">
-            <button
-              type="button"
-              className={`tab-btn ${activeTab === 'content' ? 'active' : ''}`}
-              onClick={() => setActiveTab('content')}
-            >
-              Contenido
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${activeTab === 'media' ? 'active' : ''}`}
-              onClick={() => setActiveTab('media')}
-            >
-              Fotos y Stickers
-            </button>
-            <button
-              type="button"
-              className={`tab-btn ${activeTab === 'style' ? 'active' : ''}`}
-              onClick={() => setActiveTab('style')}
-            >
-              Estilo
-            </button>
+          <div className="tabs-wrap">
+            <div className="tabs-row">
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'content' ? 'active' : ''}`}
+                onClick={() => setActiveTab('content')}
+              >
+                Contenido
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'media' ? 'active' : ''}`}
+                onClick={() => setActiveTab('media')}
+              >
+                Fotos y Stickers
+              </button>
+              <button
+                type="button"
+                className={`tab-btn ${activeTab === 'style' ? 'active' : ''}`}
+                onClick={() => setActiveTab('style')}
+              >
+                Estilo
+              </button>
+            </div>
           </div>
 
           <div className="panel-scroll">
@@ -807,6 +889,9 @@ export default function App() {
           </div>
         </aside>
       </main>
+
+      {/* Floating Toast */}
+      {statusMsg && <div className="studio-toast">{statusMsg}</div>}
 
       {/* Offscreen 1:1 Export Stage (540x675 -> exported at 2x = 1080x1350) */}
       <div className="export-stage-hidden" aria-hidden="true">
