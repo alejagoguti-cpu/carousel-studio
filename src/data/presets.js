@@ -58,7 +58,7 @@ export const SLIDE_TEMPLATES = [
   { id: 'cta', label: 'Cierre / CTA', desc: 'Llamado a guardar o comentar' },
 ];
 
-export const createSlideByTemplate = (templateId, handle = '@tu_marca') => {
+export const createSlideByTemplate = (templateId, handle = '@alejita_makeup') => {
   const id = `slide-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   switch (templateId) {
     case 'cover':
@@ -205,7 +205,7 @@ export const DEFAULT_CAROUSEL = [
     scriptTitle: '',
     body: '',
     caption: '',
-    handle: '@tu_marca',
+    handle: '@alejita_makeup',
     image1: '',
     image2: '',
     label1: '',
@@ -225,7 +225,7 @@ export const DEFAULT_CAROUSEL = [
     scriptTitle: 'menos es más',
     body: 'No hace falta llenar tu espacio de reflectores. Un solo punto de luz suave y bien ubicado transforma por completo la textura y el color.',
     caption: 'Setup compacto • Luz continua',
-    handle: '@tu_marca',
+    handle: '@alejita_makeup',
     image1: './images/studio-light.jpg',
     image2: '',
     label1: 'Mi favorito',
@@ -245,7 +245,7 @@ export const DEFAULT_CAROUSEL = [
     scriptTitle: 'controla el entorno',
     body: 'Evita mezclar temperaturas de color: apaga la luz cálida del techo y trabaja solo con tu fuente principal a 45°.',
     caption: 'Esquema con 1 luz a 45°',
-    handle: '@tu_marca',
+    handle: '@alejita_makeup',
     image1: '',
     image2: '',
     label1: '',
@@ -265,7 +265,7 @@ export const DEFAULT_CAROUSEL = [
     scriptTitle: 'mismo ángulo, dos lentes',
     body: '',
     caption: 'La diferencia real está en la luz, no en el equipo',
-    handle: '@tu_marca',
+    handle: '@alejita_makeup',
     image1: './images/phone-portrait.jpg',
     image2: './images/camera-portrait.jpg',
     label1: 'Cámara del celu',
@@ -285,7 +285,7 @@ export const DEFAULT_CAROUSEL = [
     scriptTitle: '',
     body: '',
     caption: '',
-    handle: '@tu_marca',
+    handle: '@alejita_makeup',
     image1: '',
     image2: '',
     label1: '',

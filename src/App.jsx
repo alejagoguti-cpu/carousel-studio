@@ -23,7 +23,7 @@ import {
 } from './data/presets';
 import { exportAllSlidesZip, exportSingleSlidePng } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v2';
+const STORAGE_KEY = 'carousel_studio_v3';
 
 function readInitialState() {
   try {
@@ -74,7 +74,7 @@ export default function App() {
   };
 
   const handleAddSlide = () => {
-    const newSlide = createSlideByTemplate('image-tip', currentSlide?.handle || '@tu_usuario');
+    const newSlide = createSlideByTemplate('image-tip', currentSlide?.handle || '@alejita_makeup');
     setSlides((prev) => {
       const next = [...prev];
       next.splice(activeIndex + 1, 0, newSlide);
