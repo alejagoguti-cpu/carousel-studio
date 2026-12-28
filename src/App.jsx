@@ -640,11 +640,29 @@ export default function App() {
           <button
             type="button"
             className="btn btn-soft"
-            onClick={() => setShowTopicModal(true)}
-            title="Escribe un tema y crea un carrusel completo automáticamente"
+            onClick={() => {
+              setTopicFormat('4:5');
+              if (topicStyle === 'reel-scrapbook') setTopicStyle('collage');
+              setShowTopicModal(true);
+            }}
+            title="Escribe un tema y crea un carrusel 4:5 completo automáticamente"
           >
             <Wand2 size={15} />
-            Crear Tema
+            Crear Carrusel
+          </button>
+          <button
+            type="button"
+            className="btn btn-soft"
+            onClick={() => {
+              setTopicFormat('9:16');
+              setTopicStyle('reel-scrapbook');
+              setTopicAnimated(true);
+              setShowTopicModal(true);
+            }}
+            title="Escribe un tema y crea un Reel 9:16 animado automáticamente"
+          >
+            <Film size={15} />
+            Crear Reel
           </button>
           <button
             type="button"
@@ -1877,7 +1895,9 @@ export default function App() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Wand2 size={18} style={{ color: 'var(--ui-accent)' }} />
                 <h2 style={{ margin: 0, fontSize: '16px', fontWeight: 800 }}>
-                  Crear carrusel desde un tema
+                  {topicFormat === '9:16'
+                    ? '🎬 Crear Reel 9:16 desde un tema'
+                    : '✨ Crear carrusel 4:5 desde un tema'}
                 </h2>
               </div>
               <button
@@ -1891,40 +1911,11 @@ export default function App() {
             </div>
 
             <form onSubmit={handleGenerateFromTopic}>
-              <div className="form-group" style={{ marginBottom: '12px' }}>
-                <label className="form-label">Formato</label>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <button
-                    type="button"
-                    className={`btn ${topicFormat === '4:5' ? 'btn-primary' : ''}`}
-                    style={{ height: '38px', fontSize: '12.5px' }}
-                    onClick={() => {
-                      setTopicFormat('4:5');
-                      if (topicStyle === 'reel-scrapbook') setTopicStyle('collage');
-                    }}
-                  >
-                    🖼️ Carrusel (4:5)
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn ${topicFormat === '9:16' ? 'btn-primary' : ''}`}
-                    style={{ height: '38px', fontSize: '12.5px' }}
-                    onClick={() => {
-                      setTopicFormat('9:16');
-                      setTopicStyle('reel-scrapbook');
-                      setTopicAnimated(true);
-                    }}
-                  >
-                    🎬 Reel (9:16)
-                  </button>
-                </div>
-              </div>
-
               <div className="form-group">
                 <label className="form-label" htmlFor="topic-prompt-input">
                   {topicFormat === '9:16'
-                    ? 'Dime qué tema quieres para tu Reel'
-                    : 'Dime qué tema quieres para tu carrusel'}
+                    ? 'Dime qué tema quieres para tu Reel (6 escenas animadas)'
+                    : 'Dime qué tema quieres para tu carrusel (5 slides)'}
                 </label>
                 <textarea
                   id="topic-prompt-input"
@@ -1933,17 +1924,29 @@ export default function App() {
                   style={{ minHeight: '84px' }}
                   value={topicInput}
                   onChange={(e) => setTopicInput(e.target.value)}
-                  placeholder="Ej: cómo evitar que la base se cuartee en piel mixta..."
+                  placeholder={
+                    topicFormat === '9:16'
+                      ? 'Ej: cómo empezó mi pasión por el maquillaje siendo bailarina...'
+                      : 'Ej: cómo evitar que la base se cuartee en piel mixta...'
+                  }
                 />
               </div>
 
               <div className="topic-chips">
-                {[
-                  'Cómo evitar que la base se cuartee',
-                  'Mi rutina de skin prep en 3 pasos',
-                  'Rubor líquido vs en polvo',
-                  '5 básicos de mi kit de makeup',
-                ].map((idea) => (
+                {(topicFormat === '9:16'
+                  ? [
+                      'Mi historia en el maquillaje en 15s',
+                      '3 errores de makeup que ya no hago',
+                      'Un día conmigo en mi estudio',
+                      'Lo que compro por "inversión de negocio"',
+                    ]
+                  : [
+                      'Cómo evitar que la base se cuartee',
+                      'Mi rutina de skin prep en 3 pasos',
+                      'Rubor líquido vs en polvo',
+                      '5 básicos de mi kit de makeup',
+                    ]
+                ).map((idea) => (
                   <button
                     key={idea}
                     type="button"
