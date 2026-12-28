@@ -23,7 +23,7 @@ import {
 } from './data/presets';
 import { exportAllSlidesZip, exportSingleSlidePng } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v1';
+const STORAGE_KEY = 'carousel_studio_v2';
 
 function readInitialState() {
   try {
