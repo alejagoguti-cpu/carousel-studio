@@ -548,32 +548,162 @@ export default function SlideCanvas({
               padding: '28px 30px 26px',
             }}
           >
-            {/* Full-bleed seamless cutout image */}
-            {slide.image1 && (
-              <CanvaBox
-                elementKey="photo1"
-                {...boxProps}
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  zIndex: 1,
-                }}
-              >
-                <img
-                  src={slide.image1}
-                  alt={slide.label1 || 'Collage'}
-                  draggable={false}
+            {slide.cutoutPrefix ? (
+              <>
+                {/* Starburst behind character */}
+                <StarburstBackdrop
+                  color={slide.cutoutPrefix === 'makeup' ? '#F5C7D8' : '#FBE8A6'}
+                  size={390}
                   style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'contain',
-                    objectPosition: 'center 22%',
-                    mixBlendMode: 'multiply',
+                    position: 'absolute',
+                    top: '48%',
+                    left: '52%',
+                    transform: `translate(-50%, -50%) rotate(${isFrameB ? 18 : 0}deg)`,
+                    zIndex: 0,
                     pointerEvents: 'none',
-                    transform: isFrameB ? 'rotate(3.5deg) translateY(-5px)' : 'rotate(0deg)',
                   }}
                 />
-              </CanvaBox>
+
+                {/* Multi-piece character rig: bottom (skirt/legs), torso (anchor), head (bobble) */}
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '44px',
+                    left: '50%',
+                    transform: 'translateX(-47%)',
+                    width: slide.cutoutPrefix === 'dancer' ? '345px' : '215px',
+                    height: '515px',
+                    zIndex: 1,
+                    pointerEvents: editable ? 'auto' : 'none',
+                  }}
+                >
+                  {/* Skirt / Bottom */}
+                  <CanvaBox
+                    elementKey="bottom"
+                    {...boxProps}
+                    style={{
+                      position: 'absolute',
+                      top: slide.cutoutPrefix === 'dancer' ? '220px' : '225px',
+                      left: 0,
+                      width: '100%',
+                      zIndex: 1,
+                    }}
+                  >
+                    <img
+                      src={`./images/${slide.cutoutPrefix}-bottom.png`}
+                      alt="Falda o pantalón"
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        display: 'block',
+                        transformOrigin: '50% 8%',
+                        transform: isFrameB ? 'rotate(-6deg) translateY(-3px)' : 'rotate(0deg)',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </CanvaBox>
+
+                  {/* Torso / Shirt (stationary anchor) */}
+                  <CanvaBox
+                    elementKey="torso"
+                    {...boxProps}
+                    style={{
+                      position: 'absolute',
+                      top: slide.cutoutPrefix === 'dancer' ? '122px' : '128px',
+                      left: 0,
+                      width: '100%',
+                      zIndex: 2,
+                    }}
+                  >
+                    <img
+                      src={`./images/${slide.cutoutPrefix}-torso.png`}
+                      alt="Camisa o blusa"
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        display: 'block',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </CanvaBox>
+
+                  {/* Head / Face (independent bobblehead snap) */}
+                  <CanvaBox
+                    elementKey="head"
+                    {...boxProps}
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: 0,
+                      width: '100%',
+                      zIndex: 3,
+                    }}
+                  >
+                    <img
+                      src={`./images/${slide.cutoutPrefix}-head.png`}
+                      alt="Rostro"
+                      draggable={false}
+                      style={{
+                        width: '100%',
+                        height: 'auto',
+                        display: 'block',
+                        transformOrigin: '50% 85%',
+                        transform: isFrameB ? 'rotate(9deg) translateY(3px)' : 'rotate(0deg)',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </CanvaBox>
+                </div>
+
+                {/* Top-right speech bubble */}
+                {slide.pillLabel && (
+                  <CanvaBox
+                    elementKey="bubble"
+                    {...boxProps}
+                    style={{ position: 'absolute', top: '48px', right: '28px', zIndex: 3 }}
+                  >
+                    <InlineText value={slide.pillLabel} field="pillLabel" editable={editable} onUpdateSlide={onUpdateSlide}>
+                      <SkyBlueBubble
+                        text={slide.pillLabel}
+                        color="#64B5E8"
+                        style={{
+                          fontSize: '21px',
+                          transform: `rotate(${isFrameB ? -6 : 3}deg) translateY(${isFrameB ? -4 : 0}px)`,
+                        }}
+                      />
+                    </InlineText>
+                  </CanvaBox>
+                )}
+              </>
+            ) : (
+              slide.image1 && (
+                <CanvaBox
+                  elementKey="photo1"
+                  {...boxProps}
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    zIndex: 1,
+                  }}
+                >
+                  <img
+                    src={slide.image1}
+                    alt={slide.label1 || 'Collage'}
+                    draggable={false}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'contain',
+                      objectPosition: 'center 22%',
+                      mixBlendMode: 'multiply',
+                      pointerEvents: 'none',
+                      transform: isFrameB ? 'rotate(3.5deg) translateY(-5px)' : 'rotate(0deg)',
+                    }}
+                  />
+                </CanvaBox>
+              )
             )}
 
             {/* Top-left receipt doodle */}

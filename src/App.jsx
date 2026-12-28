@@ -32,7 +32,7 @@ import {
   shareAllSlidesAsPhotos,
 } from './utils/exportSlides';
 
-const STORAGE_KEY = 'carousel_studio_v11';
+const STORAGE_KEY = 'carousel_studio_v12';
 
 function readInitialState() {
   try {
